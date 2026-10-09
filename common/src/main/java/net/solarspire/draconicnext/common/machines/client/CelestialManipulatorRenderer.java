@@ -25,29 +25,29 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Celestial manipulator renderer and client effects (effect trackers, sparks and looping sounds):
- * the weather ritual (eight linked orbs rising, expanding and shooting into the sky) and the sun dial (sun and moon orbs
- * orbiting with the time of day, ten coloured orbs and attracted sparks), with their looping and one-shot sounds.
+ * Celestial manipulator renderer and client effects (orbs, sparks and looping sounds):
+ * the weather ritual (eight linked orbs climb, bloom into a rocking ring and spiral up into the sky) and the time warp
+ * (sun and moon orbs on a tilted day circle, two counter-rotating orb rings, swirling sparks), with their sounds.
  */
 public final class CelestialManipulatorRenderer implements BlockEntityRenderer<CelestialManipulatorBlockEntity, CelestialManipulatorRenderer.State> {
 
-    static final class Tracker {
+    /** One glowing orb of an effect: its place, the point it arcs to, the orb it links to and its colour. */
+    static final class Orb {
         final Random random = new Random();
         Vec3 pos, prevPos, focus, link;
-        float rotation = random.nextInt(1000), rotationSpeed = 2, scale = 1, red = .1F, green = .1F, blue = 1, alpha = 1;
-        boolean renderBolts = true;
+        float spin = random.nextFloat() * 360, spinRate = -1, scale = 1, red = .1F, green = .1F, blue = 1, alpha = 1;
+        boolean bolts = true;
         long boltSeed;
-        Tracker(Vec3 pos) { this.pos = prevPos = focus = pos; }
-        void update(Effects effects) {
+        Orb(Vec3 pos) { this.pos = prevPos = focus = pos; }
+        /** Begins a tick: keeps the last position for interpolation, reseeds its bolts and sheds a spark where it is. */
+        void step(Effects effects) {
             prevPos = pos;
             boltSeed = random.nextLong();
-            effects.sparks.add(DEEffects.Spark.sub(effects.random, focus, 1));
-            rotationSpeed = -1;
-            rotation += rotationSpeed;
+            spin += spinRate;
+            effects.sparks.add(DEEffects.Spark.sub(effects.random, pos, .8F));
         }
     }
 
-    /** Sparks drawn into one of the sun/moon orbs. */
     /** Orb radius at full scale. */
     static final float ORB_RADIUS = .32F;
     /** Spark gradient: blue at the ritual's heart, violet far out. */
@@ -79,29 +79,32 @@ public final class CelestialManipulatorRenderer implements BlockEntityRenderer<C
         }
     }
 
-    static final class AttractedSpark extends DEEffects.Spark {
-        private final Tracker target;
-        private boolean targetMode;
-        AttractedSpark(Random random, Vec3 pos, Tracker target) {
+    /**
+     * A spark caught by the sun or moon orb: it swirls in, its sideways speed bleeding off as it closes, and is gone once
+     * it reaches the orb.
+     */
+    static final class SwirlSpark extends DEEffects.Spark {
+        private final Orb target;
+        private final double swirl;
+        SwirlSpark(Random random, Vec3 pos, Orb target) {
             super(random, pos);
             this.target = target;
-            mx = -.5 + random.nextDouble(); my = -.5 + random.nextDouble(); mz = -.5 + random.nextDouble();
-            maxAge = 150 + random.nextInt(10);
-            red = 0;
+            swirl = random.nextBoolean() ? .18 : -.18;
+            maxAge = 60 + random.nextInt(40);
         }
         @Override protected void update() {
-            Vec3 here = new Vec3(x, y, z), dir = target.pos.subtract(here);
+            Vec3 here = new Vec3(x, y, z), toward = target.pos.subtract(here);
             tint(this, here, target.focus);
-            double distance = dir.length() * .8;
-            dir = dir.normalize();
-            if (distance > 2 && random.nextInt(90) == 0) targetMode = true;
-            double drag = distance <= 0 ? 0 : .95 / distance, speed = .01 * distance;
-            mx = mx * drag + dir.x * speed; my = my * drag + dir.y * speed; mz = mz * drag + dir.z * speed;
-            if (targetMode) { mx = dir.x * .1; my = dir.y * .1; mz = dir.z * .1; }
-            int remaining = maxAge - age;
-            if (remaining < 10) scale = remaining / 10F;
+            double distance = toward.length();
+            if (distance < .35) { age = maxAge + 1; return; }
+            Vec3 in = toward.scale(1 / distance), side = in.cross(new Vec3(0, 1, 0));
+            if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
+            side = side.normalize().scale(swirl * Math.min(1, distance / 3));
+            double pull = .04 + .02 * Math.min(distance, 4);
+            mx = mx * .82 + in.x * pull + side.x; my = my * .82 + in.y * pull + side.y; mz = mz * .82 + in.z * pull + side.z;
             x += mx; y += my; z += mz;
-            if (distance < .5) age += 4;
+            int left = maxAge - age;
+            if (left < 8) scale = left / 8F;
         }
     }
 
@@ -124,7 +127,7 @@ public final class CelestialManipulatorRenderer implements BlockEntityRenderer<C
     static final class Effects {
         final Random random = new Random();
         final DEEffects.SparkList sparks = new DEEffects.SparkList();
-        final List<Tracker> trackers = new ArrayList<>();
+        final List<Orb> orbs = new ArrayList<>();
         LoopSound sound;
         boolean weather, finished;
     }
@@ -150,98 +153,114 @@ public final class CelestialManipulatorRenderer implements BlockEntityRenderer<C
         }
     }
     private static void clear(Effects effects) {
-        effects.trackers.clear();
+        effects.orbs.clear();
         if (effects.sound != null) { effects.sound.kill(); effects.sound = null; }
     }
     private static void start(Effects effects, Vec3 centre, int count, boolean weather, SoundEvent loop, float volume) {
         clear(effects);
         effects.weather = weather;
-        for (int i = 0; i < count; i++) effects.trackers.add(new Tracker(centre.add(0, 1.5, 0)));
+        for (int i = 0; i < count; i++) effects.orbs.add(new Orb(centre.add(0, 1, 0)));
         effects.sound = new LoopSound(loop);
-        effects.sound.update(weather ? centre.add(0, 1, 0) : centre, volume, .5F);
+        effects.sound.update(centre.add(0, 1, 0), volume, .5F);
         Minecraft.getInstance().getSoundManager().play(effects.sound);
     }
+    /** 0 below 0, 1 above 1, eased in between. */
+    private static double ease(double x) {
+        x = Math.clamp(x, 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+    private static final int WEATHER_ORBS = 8, WARP_RING = 5;
 
-    /** Weather ritual: orbs rise, spread into a ring, then shoot into the sky; timings scale with the ritual length. */
+    /**
+     * Weather ritual, as fractions of its length: the orbs climb out of the block (first eighth), bloom into a ring that
+     * rocks and breathes (a fifth to a half), then launch: the ring spirals wider as it races into the sky, and bursts
+     * as the weather turns at the end.
+     */
     private static void weather(Level level, Effects effects, Vec3 centre, int timer) {
-        if (!effects.weather || effects.trackers.size() < 8 || effects.sound == null) {
-            start(effects, centre, 8, true, DEEffects.ELECTRIC_BUZZ, .01F);
-            Vec3 above = centre.add(0, 1, 0);
-            level.playLocalSound(above.x, above.y, above.z, DEEffects.FUSION_COMPLETE, SoundSource.BLOCKS, loudVolume(), .5F, false);
+        if (!effects.weather || effects.orbs.size() != WEATHER_ORBS || effects.sound == null) {
+            start(effects, centre, WEATHER_ORBS, true, DEEffects.ELECTRIC_BUZZ, .01F);
+            level.playLocalSound(centre.x, centre.y + 1, centre.z, DEEffects.FUSION_COMPLETE, SoundSource.BLOCKS, loudVolume(), .5F, false);
             return;
         }
-        double ritual = MachinesContent.rules().ritualTicks();
-        int riseEnd = (int) (ritual * .1), boomAt = (int) (ritual * .97);
-        double expandStart = ritual * .25, expandEnd = ritual * .45, ascendStop = ritual * .9, ascendHeight = 500;
-        int ascendStart = (int) (ritual * .62);
-        double height = Math.min(riseEnd, timer) / (double) riseEnd * 3, expansion = timer > expandStart ? (Math.min(expandEnd, timer) - expandStart) / (expandEnd - expandStart) : 0;
-        double secondary = 0, ascent = 0;
-        if (timer > ascendStart) {
-            ascent = (timer - ascendStart) / (ascendStop - ascendStart);
-            height += ascent * (ascendHeight * ascent);
-            secondary = ascent * ascent * 100;
-        }
+        int ritual = MachinesContent.rules().ritualTicks(), launchTick = (int) (ritual * .6);
+        double t = timer / (double) ritual;
+        double climb = ease(t / .125), bloom = ease((t - .2) / .3), launch = Math.max(0, (t - .6) / .4);
+        double height = 1 + 2.5 * climb + 450 * launch * launch * launch;
         Vec3 focus = centre.add(0, height, 0);
-        if (timer == riseEnd) level.playLocalSound(focus.x, focus.y, focus.z, DEEffects.FUSION_COMPLETE, SoundSource.BLOCKS, 1, 1, false);
-        else if (timer == ascendStart) {
+        if (timer == (int) (ritual * .125)) level.playLocalSound(focus.x, focus.y, focus.z, DEEffects.FUSION_COMPLETE, SoundSource.BLOCKS, 1, 1, false);
+        if (timer == launchTick) {
             level.playLocalSound(focus.x, focus.y, focus.z, DEEffects.FUSION_COMPLETE, SoundSource.BLOCKS, 1, 2, false);
-            for (int i = 0; i < 100; i++) effects.sparks.add(new OuterSpark(effects.random, effects.trackers.get(effects.random.nextInt(effects.trackers.size())).pos, focus, 2));
+            for (Orb orb : effects.orbs) for (int k = 0; k < 12; k++) effects.sparks.add(new OuterSpark(effects.random, orb.pos, focus, 2));
         }
-        effects.sound.update(focus.add(0, -height * .8, 0), (float) expansion, (float) expansion + .5F);
-        for (Tracker tracker : effects.trackers) tracker.update(effects);
-        double rotation = timer * expansion * .05;
-        int count = effects.trackers.size();
-        for (int i = 0; i < count; i++) {
-            Tracker tracker = effects.trackers.get(i);
-            tracker.focus = focus;
-            tracker.scale = (float) expansion * (1 + (float) (ascent * 5));
-            double radius = expansion * (3 + secondary);
-            double offset = i / (double) count * Math.PI * 2, next = (i + 1D) / count * Math.PI * 2;
-            tracker.pos = focus.add(Math.sin(rotation + offset) * radius, 0, Math.cos(rotation + offset) * radius);
-            tracker.link = focus.add(Math.sin(rotation + next) * radius, 0, Math.cos(rotation + next) * radius);
+        effects.sound.update(centre.add(0, 1 + 2.5 * climb, 0), (float) bloom, .5F + (float) bloom);
+        double radius = bloom * (2.4 + .35 * Math.sin(timer * .21)) * (1 + 14 * launch * launch);
+        double rock = .3 * bloom * Math.sin(timer * .045), turn = timer * (.02 + .08 * bloom + .2 * launch);
+        float scale = (float) (bloom * (1 + 4 * launch));
+        Vec3[] ring = new Vec3[WEATHER_ORBS];
+        for (int i = 0; i < WEATHER_ORBS; i++) {
+            double angle = turn + i * Math.PI * 2 / WEATHER_ORBS;
+            ring[i] = focus.add(Math.cos(angle) * radius, Math.sin(angle) * radius * rock, Math.sin(angle) * radius);
         }
-        if (timer >= boomAt) {
+        for (int i = 0; i < WEATHER_ORBS; i++) {
+            Orb orb = effects.orbs.get(i);
+            orb.step(effects);
+            orb.pos = timer < 2 ? focus : ring[i];
+            orb.link = ring[(i + 1) % WEATHER_ORBS];
+            orb.focus = focus;
+            orb.scale = scale;
+        }
+        if (timer >= ritual - 4) {
             level.playLocalSound(focus.x, focus.y, focus.z, DEEffects.BOOM, SoundSource.BLOCKS, MachinesContent.config().disableLoudCelestialManipulator() ? 1 : 100, 1, false);
             clear(effects);
             effects.finished = true;
         }
     }
 
-    /** Time warp: sun and moon orbs circle a rising focus while the sky turns; fades in over the spin-up. */
+    /**
+     * Time warp: the sun and moon orbs ride a tilted day circle (sun at the top at noon) round a rising focus, inside two
+     * rings of five orbs, amber and violet, turning against each other; sparks swirl into the sun and moon.
+     */
     private static void sun(Level level, Effects effects, Vec3 centre, int timer) {
-        if (effects.weather || effects.trackers.size() < 2 || effects.sound == null) {
-            start(effects, centre, 12, false, DEEffects.SUN_DIAL, loudVolume());
-            for (int i = 2; i < 12; i++) effects.trackers.get(i).renderBolts = false;
-            Tracker sun = effects.trackers.get(0), moon = effects.trackers.get(1);
-            sun.red = 1; sun.green = .821F; sun.blue = .174F; sun.renderBolts = false;
-            moon.red = moon.green = moon.blue = 1; moon.renderBolts = false;
+        if (effects.weather || effects.orbs.size() != 2 + 2 * WARP_RING || effects.sound == null) {
+            start(effects, centre, 2 + 2 * WARP_RING, false, DEEffects.SUN_DIAL, loudVolume());
+            for (Orb orb : effects.orbs) orb.bolts = false;
+            Orb sun = effects.orbs.get(0), moon = effects.orbs.get(1);
+            sun.red = 1; sun.green = .82F; sun.blue = .2F;
+            moon.red = .92F; moon.green = .95F; moon.blue = 1;
+            for (int i = 0; i < WARP_RING; i++) {
+                Orb amber = effects.orbs.get(2 + i), violet = effects.orbs.get(2 + WARP_RING + i);
+                amber.red = 1; amber.green = .55F; amber.blue = .12F;
+                violet.red = .45F; violet.green = .25F; violet.blue = 1;
+            }
         }
-        double progress = Math.clamp(timer / (double) MachinesContent.rules().warpSpinUpTicks(), 0, 1);
-        Vec3 focus = centre.add(0, 5.5 * progress, 0);
-        effects.sound.update(focus, (float) progress, .5F + (float) progress);
-        if (timer % 4 == 0) for (int i = 0; i < (timer % 20 <= 10 ? 10 : 2); i++) effects.sparks.add(new AttractedSpark(effects.random, focus, effects.trackers.get(i % 2)));
-        double rotation = (level.getDefaultClockTime() % 24000) / 24000D;
+        double rise = ease(timer / (double) MachinesContent.rules().warpSpinUpTicks());
+        Vec3 focus = centre.add(0, 1 + 4.5 * rise, 0);
+        effects.sound.update(focus, (float) rise, .5F + (float) rise);
+        if (timer % 3 == 0) {
+            for (int k = 0; k < 3; k++) {
+                Vec3 from = focus.add((effects.random.nextDouble() - .5) * 7, (effects.random.nextDouble() - .5) * 5, (effects.random.nextDouble() - .5) * 7);
+                effects.sparks.add(new SwirlSpark(effects.random, from, effects.orbs.get(effects.random.nextInt(2))));
+            }
+        }
+        // Day angle: the sun at the top at noon (6000), the moon opposite.
+        double day = ((level.getDefaultClockTime() + 18000) % 24000) / 24000D * Math.PI * 2;
         for (int i = 0; i < 2; i++) {
-            Tracker tracker = effects.trackers.get(i);
-            tracker.scale = (float) progress;
-            tracker.update(effects);
-            double offset = rotation * Math.PI * 2;
-            tracker.pos = focus.add(Math.cos(offset) * 2.5 * progress, Math.sin(offset) * 2.5 * progress, 0);
-            tracker.focus = focus;
-            rotation += .5;
+            Orb orb = effects.orbs.get(i);
+            orb.step(effects);
+            double angle = day + i * Math.PI, r = 2.8 * rise;
+            orb.pos = focus.add(Math.cos(angle) * r * .9, Math.sin(angle) * r, Math.cos(angle) * r * .45);
+            orb.focus = focus;
+            orb.scale = (float) rise;
         }
-        rotation = timer / 50D;
-        double increment = 1D / (effects.trackers.size() - 2);
-        for (int i = 2; i < effects.trackers.size(); i++) {
-            Tracker tracker = effects.trackers.get(i);
-            double offset = rotation * Math.PI * 2, x = Math.cos(offset) * progress, z = Math.sin(offset) * progress;
-            tracker.scale = (float) progress;
-            tracker.update(effects);
-            tracker.pos = focus.add(x, (i % 2 == 0 ? x : -x) * .8, z);
-            if (i % 2 == 0) { tracker.red = .9F; tracker.green = .5F; tracker.blue = .1F; }
-            else { tracker.red = .3F; tracker.green = .2F; tracker.blue = 1; }
-            tracker.focus = focus;
-            rotation += increment;
+        for (int i = 0; i < 2 * WARP_RING; i++) {
+            Orb orb = effects.orbs.get(2 + i);
+            orb.step(effects);
+            boolean amber = i < WARP_RING;
+            double angle = (amber ? 1 : -1) * timer * .06 + (i % WARP_RING) * Math.PI * 2 / WARP_RING;
+            double r = (amber ? 1.3 : 1.7) * rise, lift = amber ? .35 : -.35;
+            orb.pos = focus.add(Math.cos(angle) * r, lift * rise + Math.sin(angle * 2) * .15, Math.sin(angle) * r);
+            orb.focus = focus;
+            orb.scale = (float) rise * .8F;
         }
     }
 
@@ -261,22 +280,22 @@ public final class CelestialManipulatorRenderer implements BlockEntityRenderer<C
         if (!(manipulator.clientEffects() instanceof Effects effects)) { state.orbs = new float[0]; state.sparks = new float[0]; return; }
         BlockPos origin = manipulator.getBlockPos();
         state.texture = effects.weather ? DEEffects.FUSION_ORB : DEEffects.CELESTIAL_ORB;
-        float[] orbs = new float[effects.trackers.size() * STRIDE];
+        float[] orbs = new float[effects.orbs.size() * STRIDE];
         int i = 0;
-        for (Tracker t : effects.trackers) {
+        for (Orb t : effects.orbs) {
             orbs[i++] = (float) (Mth.lerp(partialTick, t.prevPos.x, t.pos.x) - origin.getX());
             orbs[i++] = (float) (Mth.lerp(partialTick, t.prevPos.y, t.pos.y) - origin.getY());
             orbs[i++] = (float) (Mth.lerp(partialTick, t.prevPos.z, t.pos.z) - origin.getZ());
-            // Big glowing orbs, as in the original; they grow with the ritual's scale.
+            // Big glowing orbs; they grow with the effect's scale.
             orbs[i++] = ORB_RADIUS * t.scale;
-            orbs[i++] = t.rotation + partialTick * t.rotationSpeed;
+            orbs[i++] = t.spin + partialTick * t.spinRate;
             orbs[i++] = Float.intBitsToFloat(DEEffects.argb(t.alpha, t.red, t.green, t.blue));
             orbs[i++] = t.scale;
             orbs[i++] = (float) (t.focus.x - origin.getX()); orbs[i++] = (float) (t.focus.y - origin.getY()); orbs[i++] = (float) (t.focus.z - origin.getZ());
             orbs[i++] = t.link == null ? Float.NaN : (float) (t.link.x - origin.getX());
             orbs[i++] = t.link == null ? Float.NaN : (float) (t.link.y - origin.getY());
             orbs[i++] = t.link == null ? Float.NaN : (float) (t.link.z - origin.getZ());
-            orbs[i++] = t.renderBolts ? 1 : 0;
+            orbs[i++] = t.bolts ? 1 : 0;
             orbs[i++] = Float.intBitsToFloat((int) t.boltSeed);
             orbs[i++] = Float.intBitsToFloat((int) (t.boltSeed >>> 32));
         }
