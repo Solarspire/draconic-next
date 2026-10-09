@@ -1,0 +1,34 @@
+{
+  "textures": {
+    "particle": "draconicnext:blocks/portal",
+    "portal": {
+      "sprite": "draconicnext:blocks/portal",
+      "force_translucent": true
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        15.95,
+        -0.05
+      ],
+      "to": [
+        12,
+        15.95,
+        16.05
+      ],
+      "faces": {
+        "down": {
+          "texture": "#portal",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

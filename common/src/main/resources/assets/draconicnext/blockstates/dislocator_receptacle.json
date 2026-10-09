@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "active=false,camo=false": { "model": "draconicnext:block/dislocator_receptacle_inactive" },
+    "active=true,camo=false": { "model": "draconicnext:block/dislocator_receptacle_active" },
+    "active=false,camo=true": { "model": "draconicnext:block/infused_obsidian" },
+    "active=true,camo=true": { "model": "draconicnext:block/infused_obsidian" }
+  }
+}

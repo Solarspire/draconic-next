@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "draconicnext:item/wireless_crystal_basic",
+    "model": {
+      "type": "draconicnext:energy_crystal",
+      "kind": "wireless",
+      "tier": 0
+    }
+  }
+}

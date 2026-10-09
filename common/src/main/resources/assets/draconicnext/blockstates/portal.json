@@ -1,0 +1,136 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "drawup": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_x_wall_up"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "drawdown": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_x_wall_down"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "draweast": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_x_wall_south"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "drawwest": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_x_wall_north"
+      }
+    },
+    {
+      "when": {
+        "axis": "y"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "drawup": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_y_wall_south"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "drawdown": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_y_wall_north"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "draweast": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_y_wall_east"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "drawwest": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_y_wall_west"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "drawup": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_z_wall_up"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "drawdown": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_z_wall_down"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "draweast": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_z_wall_east"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "drawwest": "true"
+      },
+      "apply": {
+        "model": "draconicnext:block/portal_z_wall_west"
+      }
+    }
+  ]
+}

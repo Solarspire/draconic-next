@@ -1,0 +1,66 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "on_shelf"
+        ],
+        "model": {
+          "type": "minecraft:special",
+          "base": "draconicnext:item/draconic_mace",
+          "model": {
+            "type": "draconicnext:obj",
+            "model": "draconicnext:models/obj/item/tools/draconic_mace_icon.obj",
+            "texture": "draconicnext:textures/items/tools/obj/draconic_mace.png",
+            "color": [
+              0.8,
+              0.8,
+              0.8
+            ],
+            "translation": [
+              0.068,
+              0.044,
+              0.03048
+            ],
+            "rotation": [
+              0,
+              0,
+              0.0
+            ],
+            "scale": 0.9051
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "draconicnext:item/draconic_mace",
+      "model": {
+        "type": "draconicnext:obj",
+        "model": "draconicnext:models/obj/item/tools/draconic_mace.obj",
+        "texture": "draconicnext:textures/items/tools/obj/draconic_mace.png",
+        "color": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "translation": [
+          0.04213,
+          0.02607,
+          0.1857
+        ],
+        "rotation": [
+          0,
+          0,
+          0.0
+        ],
+        "scale": 0.60587
+      }
+    }
+  }
+}

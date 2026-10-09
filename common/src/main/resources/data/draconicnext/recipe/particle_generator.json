@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "minecraft:blaze_rod",
+    "A": "minecraft:redstone_block",
+    "C": "draconicnext:draconic_core"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:particle_generator"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ]
+}

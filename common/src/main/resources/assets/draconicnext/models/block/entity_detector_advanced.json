@@ -1,0 +1,6 @@
+{
+  "parent": "draconicnext:block/entity_detector",
+  "textures": {
+    "texture": "draconicnext:blocks/entity_detector_advanced"
+  }
+}

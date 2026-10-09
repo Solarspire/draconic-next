@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "draconicnext:block/fusion_crafting_core"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "key": {
+    "D": "draconicnext:draconic_core",
+    "B": "minecraft:iron_ingot",
+    "A": "minecraft:nether_brick",
+    "C": "minecraft:furnace"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:generator"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ADA"
+  ]
+}

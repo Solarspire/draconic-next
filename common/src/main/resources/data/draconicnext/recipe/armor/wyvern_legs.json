@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["ABA", "ACA", "ADA"],
+  "key": {
+    "A": "#c:ingots/draconium",
+    "B": "draconicnext:wyvern_core",
+    "C": "minecraft:netherite_leggings",
+    "D": "draconicnext:wyvern_energy_core"
+  },
+  "result": { "id": "draconicnext:wyvern_legs", "count": 1 }
+}

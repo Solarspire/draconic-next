@@ -1,0 +1,19 @@
+{
+  "key": {
+    "D": "draconicnext:draconic_core",
+    "B": "#c:ingots/draconium",
+    "A": "minecraft:iron_ingot",
+    "E": "minecraft:furnace",
+    "C": "minecraft:netherite_sword"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:grinder"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "AEA"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "key": {
+    "N": "draconicnext:draconium_nugget"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:draconium_ingot"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ]
+}

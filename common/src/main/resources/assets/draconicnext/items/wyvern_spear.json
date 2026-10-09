@@ -1,0 +1,67 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "on_shelf"
+        ],
+        "model": {
+          "type": "minecraft:special",
+          "base": "draconicnext:item/wyvern_spear",
+          "model": {
+            "type": "draconicnext:obj",
+            "model": "draconicnext:models/obj/item/tools/wyvern_spear.obj",
+            "texture": "draconicnext:textures/items/tools/obj/wyvern_spear.png",
+            "color": [
+              0.8,
+              0.8,
+              0.8
+            ],
+            "translation": [
+              0.40134,
+              0.38809,
+              0.24073
+            ],
+            "rotation": [
+              0,
+              0,
+              0.0
+            ],
+            "scale": 0.4998
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "draconicnext:item/wyvern_spear_in_hand",
+      "model": {
+        "type": "draconicnext:obj",
+        "model": "draconicnext:models/obj/item/tools/wyvern_spear.obj",
+        "texture": "draconicnext:textures/items/tools/obj/wyvern_spear.png",
+        "color": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "translation": [
+          0.60174,
+          0.41031,
+          0.2643
+        ],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
+        "scale": 0.45437
+      }
+    }
+  },
+  "swap_animation_scale": 1.95
+}

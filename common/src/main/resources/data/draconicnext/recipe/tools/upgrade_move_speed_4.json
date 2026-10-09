@@ -1,0 +1,25 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "chaotic",
+  "energy": 2048000000,
+  "catalyst": "#draconicnext:upgradable/move_speed",
+  "ingredients": [
+    "draconicnext:wyvern_core",
+    "draconicnext:wyvern_core",
+    "draconicnext:awakened_core",
+    "draconicnext:awakened_core",
+    "minecraft:dragon_egg",
+    "minecraft:dragon_egg",
+    "draconicnext:chaotic_core",
+    "draconicnext:tool_upgrade_move_speed"
+  ],
+  "result": {
+    "id": "draconicnext:tool_upgrade_move_speed",
+    "count": 1
+  },
+  "transform": {
+    "type": "upgrade",
+    "upgrade": "move_speed",
+    "level": 4
+  }
+}

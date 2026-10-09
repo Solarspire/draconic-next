@@ -1,0 +1,28 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "functions": [
+            {
+              "block": "draconicnext:direct_crystal_wyvern",
+              "properties": [
+                "output"
+              ],
+              "function": "minecraft:copy_state"
+            }
+          ],
+          "type": "minecraft:item",
+          "name": "draconicnext:direct_crystal_wyvern"
+        }
+      ]
+    }
+  ],
+  "type": "minecraft:block"
+}

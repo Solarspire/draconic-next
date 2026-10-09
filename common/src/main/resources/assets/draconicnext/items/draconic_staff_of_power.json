@@ -1,0 +1,25 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "draconicnext:item/draconic_staff_of_power"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "draconicnext:item/draconic_staff_of_power",
+      "model": {
+        "type": "draconicnext:obj",
+        "model": "draconicnext:models/obj/item/tools/draconic_staff_of_power.obj",
+        "texture": "draconicnext:textures/items/tools/obj/draconic_staff_of_power.png",
+        "color": [0.8, 0.8, 0.8]
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "rotation=0": {
+      "model": "draconicnext:block/dislocator_pedestal"
+    },
+    "rotation=1": {
+      "model": "draconicnext:block/dislocator_pedestal_1"
+    },
+    "rotation=2": {
+      "model": "draconicnext:block/dislocator_pedestal_2"
+    },
+    "rotation=3": {
+      "model": "draconicnext:block/dislocator_pedestal_3"
+    },
+    "rotation=4": {
+      "model": "draconicnext:block/dislocator_pedestal_4"
+    },
+    "rotation=5": {
+      "model": "draconicnext:block/dislocator_pedestal_5"
+    },
+    "rotation=6": {
+      "model": "draconicnext:block/dislocator_pedestal_6"
+    },
+    "rotation=7": {
+      "model": "draconicnext:block/dislocator_pedestal_7"
+    },
+    "rotation=8": {
+      "model": "draconicnext:block/dislocator_pedestal_8"
+    },
+    "rotation=9": {
+      "model": "draconicnext:block/dislocator_pedestal_9"
+    },
+    "rotation=10": {
+      "model": "draconicnext:block/dislocator_pedestal_10"
+    },
+    "rotation=11": {
+      "model": "draconicnext:block/dislocator_pedestal_11"
+    },
+    "rotation=12": {
+      "model": "draconicnext:block/dislocator_pedestal_12"
+    },
+    "rotation=13": {
+      "model": "draconicnext:block/dislocator_pedestal_13"
+    },
+    "rotation=14": {
+      "model": "draconicnext:block/dislocator_pedestal_14"
+    },
+    "rotation=15": {
+      "model": "draconicnext:block/dislocator_pedestal_15"
+    }
+  }
+}

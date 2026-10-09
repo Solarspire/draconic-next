@@ -1,0 +1,19 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "chaotic",
+  "energy": 48000000,
+  "catalyst": "draconicnext:relay_crystal_draconic",
+  "catalyst_count": 4,
+  "ingredients": [
+    "draconicnext:draconic_energy_core",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:chaos_fragment_large",
+    "draconicnext:draconic_energy_core",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:chaos_fragment_large"
+  ],
+  "result": {
+    "id": "draconicnext:relay_crystal_chaotic",
+    "count": 4
+  }
+}

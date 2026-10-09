@@ -1,0 +1,18 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 48000000,
+  "catalyst": "draconicnext:fusion_crafting_injector_draconic",
+  "ingredients": [
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "draconicnext:chaotic_core",
+    "minecraft:dragon_egg",
+    "minecraft:diamond",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "draconicnext:fusion_crafting_injector_chaotic",
+    "count": 1
+  }
+}

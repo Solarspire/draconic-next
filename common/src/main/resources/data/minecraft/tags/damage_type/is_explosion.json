@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:reactor_explosion",
+    "draconicnext:custom_arrow_shock",
+    "draconicnext:guardian_laser",
+    "draconicnext:guardian_projectile"
+  ]
+}

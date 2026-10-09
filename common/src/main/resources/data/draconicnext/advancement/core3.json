@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:awakenedblock",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:awakened_core"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:awakened_core"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.core3"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.core3.desc"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

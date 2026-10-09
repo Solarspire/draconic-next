@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "draconicnext:item/direct_crystal_basic",
+    "model": {
+      "type": "draconicnext:energy_crystal",
+      "kind": "direct",
+      "tier": 0
+    }
+  }
+}

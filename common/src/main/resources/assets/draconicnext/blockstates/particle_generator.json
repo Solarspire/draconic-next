@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "inverted=false": {
+      "model": "draconicnext:block/particle_generator"
+    },
+    "inverted=true": {
+      "model": "draconicnext:block/particle_generator_inverted"
+    }
+  }
+}

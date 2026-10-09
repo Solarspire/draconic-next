@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "draconicnext:draconic_core",
+    "A": "#c:ingots/draconium",
+    "C": "minecraft:nether_star"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:wyvern_core"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:dislocator",
+    "draconicnext:dragon_heart",
+    "draconicnext:wyvern_capacitor",
+    "draconicnext:draconic_capacitor",
+    "draconicnext:creative_capacitor",
+    "draconicnext:dislocator_advanced",
+    "draconicnext:dislocator_bound",
+    "draconicnext:dislocator_p2p",
+    "draconicnext:dislocator_player",
+    "#draconicnext:tools/persistent",
+    "#draconicnext:armor/persistent"
+  ]
+}

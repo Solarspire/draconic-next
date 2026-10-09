@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "draconicnext:blocks/machine_side",
+    "up": "draconicnext:blocks/machine_top",
+    "north": "draconicnext:blocks/animated/grinder_front_active",
+    "west": "draconicnext:blocks/machine_side",
+    "east": "draconicnext:blocks/machine_side",
+    "south": "draconicnext:blocks/animated/machine_fan_active",
+    "particle": "draconicnext:blocks/machine_side"
+  }
+}

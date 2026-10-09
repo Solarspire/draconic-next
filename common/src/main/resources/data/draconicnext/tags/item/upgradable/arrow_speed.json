@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#draconicnext:upgradable/armor/arrow_speed", "required": false},
+    {"id": "#draconicnext:upgradable/bows/arrow_speed", "required": false}
+  ]
+}

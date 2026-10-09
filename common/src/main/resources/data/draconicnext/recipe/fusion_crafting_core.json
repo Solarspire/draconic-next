@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "minecraft:diamond",
+    "A": "minecraft:lapis_block",
+    "C": "draconicnext:draconic_core"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:fusion_crafting_core"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ]
+}

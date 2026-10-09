@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "minecraft:iron_bars",
+    "A": "minecraft:iron_ingot",
+    "C": "draconicnext:magnet_basic"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:item_dislocation_inhibitor"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "BCB",
+    "AAA"
+  ]
+}

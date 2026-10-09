@@ -1,0 +1,6 @@
+{
+  "parent": "draconicnext:block/fusion_crafting_injector",
+  "textures": {
+    "core": "draconicnext:blocks/fusion_crafting/injector_core_draconic"
+  }
+}

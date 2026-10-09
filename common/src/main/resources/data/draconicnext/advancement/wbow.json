@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core2",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:wyvern_bow"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:wyvern_bow"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.wbow"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.wbow.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

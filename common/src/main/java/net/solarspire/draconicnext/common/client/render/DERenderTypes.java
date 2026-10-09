@@ -1,0 +1,85 @@
+package net.solarspire.draconicnext.common.client.render;
+
+import net.solarspire.draconicnext.common.DraconicNext;
+import net.solarspire.draconicnext.common.client.shader.DEShaders;
+import net.solarspire.draconicnext.common.mixin.client.RenderTypeInvoker;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.OutputTarget;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.TextureTransform;
+import net.minecraft.resources.Identifier;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Render types of the Draconic Next world effects (glows, halos, beams, shells, shock waves; {@code docs/next/visuals.md}
+ * section 9) and the phase they draw in.
+ * <p>
+ * Vanilla draws translucent custom geometry and translucent models <em>before</em> translucent terrain, so water drawn
+ * afterwards blends over every glow that does not write depth, even where the glow is in front of the water: halos and
+ * beams look cut along the water line. Every type made here (and every translucent {@link DEShaders} / fusion type) is
+ * marked {@linkplain #afterTerrain after terrain}: {@code SubmitNodeCollectionMixin} routes its submits into vanilla's
+ * after-terrain phase, the phase translucent particles use, so the effects draw after water and depth test against it.
+ * The vanilla render types the effects used before are reproduced here with their own instances (same pipelines and
+ * setup), so vanilla's own uses of those types are untouched.
+ */
+public final class DERenderTypes {
+    private static final Set<RenderType> AFTER_TERRAIN = ConcurrentHashMap.newKeySet();
+    private static final Map<Identifier, RenderType> GLOW = new ConcurrentHashMap<>(), TRANSLUCENT_BEAM = new ConcurrentHashMap<>(),
+            ADDITIVE = new ConcurrentHashMap<>(), EMISSIVE = new ConcurrentHashMap<>(), TRANSLUCENT_ENTITY = new ConcurrentHashMap<>();
+    /** Untextured additive position/colour quads (vanilla {@code lightning}: weather target, depth writing). */
+    private static final RenderType ADDITIVE_COLOR = afterTerrain(create("additive_color",
+            RenderSetup.builder(RenderPipelines.LIGHTNING).setOutputTarget(OutputTarget.WEATHER_TARGET).sortOnUpload()));
+
+    private DERenderTypes() {}
+
+    /** Marks {@code type} to draw after translucent terrain. Returns it. */
+    public static RenderType afterTerrain(RenderType type) {
+        AFTER_TERRAIN.add(type);
+        return type;
+    }
+
+    /** True for the effect types that draw after translucent terrain ({@code SubmitNodeCollectionMixin}). */
+    public static boolean isAfterTerrain(RenderType type) { return AFTER_TERRAIN.contains(type); }
+
+    /**
+     * Additive textured glow ({@link DEShaders#GLOW}, block vertex format): texture x vertex colour, added in proportion to
+     * its alpha and faded by fog. Dark tints add little light instead of darkening the scene.
+     */
+    public static RenderType glow(Identifier texture) {
+        return GLOW.computeIfAbsent(texture, id -> afterTerrain(create("glow", RenderSetup.builder(DEShaders.GLOW).withTexture("Sampler0", id).sortOnUpload())));
+    }
+
+    /** Alpha-blended textured beam (vanilla translucent {@code beacon_beam}). */
+    public static RenderType translucentBeam(Identifier texture) {
+        return TRANSLUCENT_BEAM.computeIfAbsent(texture, id -> afterTerrain(create("translucent_beam",
+                RenderSetup.builder(RenderPipelines.BEACON_BEAM_TRANSLUCENT).withTexture("Sampler0", id).sortOnUpload())));
+    }
+
+    /** Textured additive ({@code ONE, ONE}) fullbright quads (vanilla {@code energy_swirl} without scrolling). */
+    public static RenderType additive(Identifier texture) {
+        return ADDITIVE.computeIfAbsent(texture, id -> afterTerrain(create("additive", RenderSetup.builder(RenderPipelines.ENERGY_SWIRL)
+                .withTexture("Sampler0", id).setTextureTransform(new TextureTransform.OffsetTextureTransform(0, 0)).useLightmap().useOverlay().sortOnUpload())));
+    }
+
+    /** Untextured additive colour quads ({@code SRC_ALPHA, ONE}); culled, so callers emit both windings. */
+    public static RenderType additiveColor() { return ADDITIVE_COLOR; }
+
+    /** Alpha-blended emissive entity quads (vanilla {@code entity_translucent_emissive}). */
+    public static RenderType emissive(Identifier texture) {
+        return EMISSIVE.computeIfAbsent(texture, id -> afterTerrain(create("emissive",
+                RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT_EMISSIVE).withTexture("Sampler0", id).useOverlay().sortOnUpload())));
+    }
+
+    /** Alpha-blended lit entity quads (vanilla {@code entity_translucent}), for effect shells. */
+    public static RenderType translucentEntity(Identifier texture) {
+        return TRANSLUCENT_ENTITY.computeIfAbsent(texture, id -> afterTerrain(create("translucent_entity",
+                RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT).withTexture("Sampler0", id).useLightmap().useOverlay().sortOnUpload())));
+    }
+
+    private static RenderType create(String name, RenderSetup.RenderSetupBuilder setup) {
+        return RenderTypeInvoker.draconicnext$create(DraconicNext.MOD_ID + ":" + name, setup.createRenderSetup());
+    }
+}

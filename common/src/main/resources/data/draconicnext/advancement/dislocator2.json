@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core2",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:dislocator_advanced"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:dislocator_advanced"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.dislocator2"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.dislocator2.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

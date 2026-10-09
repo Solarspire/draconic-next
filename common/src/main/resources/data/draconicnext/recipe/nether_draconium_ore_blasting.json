@@ -1,0 +1,9 @@
+{
+  "result": {
+    "id": "draconicnext:draconium_ingot"
+  },
+  "type": "minecraft:blasting",
+  "ingredient": "draconicnext:nether_draconium_ore",
+  "cookingtime": 100,
+  "experience": 0.5
+}

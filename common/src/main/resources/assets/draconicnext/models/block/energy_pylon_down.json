@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "draconicnext:blocks/energy_pylon/energy_pylon_active_face",
+    "up": "draconicnext:blocks/energy_pylon/energy_pylon_input",
+    "north": "draconicnext:blocks/energy_pylon/energy_pylon_input",
+    "south": "draconicnext:blocks/energy_pylon/energy_pylon_input",
+    "east": "draconicnext:blocks/energy_pylon/energy_pylon_input",
+    "west": "draconicnext:blocks/energy_pylon/energy_pylon_input",
+    "particle": "draconicnext:blocks/energy_pylon/energy_pylon_input"
+  }
+}

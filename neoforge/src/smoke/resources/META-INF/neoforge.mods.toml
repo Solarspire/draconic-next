@@ -1,0 +1,12 @@
+modLoader="javafml"
+loaderVersion="[0,)"
+license="Draconic Next License 1.0"
+[[mods]]
+modId="de_port_smoke"
+version="1"
+displayName="Draconic Evolution development checks"
+[[dependencies.de_port_smoke]]
+modId="draconicnext"
+type="required"
+versionRange="[0,)"
+side="SERVER"

@@ -1,0 +1,19 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "chaotic",
+  "energy": 448000000,
+  "catalyst": "draconicnext:chaos_shard",
+  "ingredients": [
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/draconium",
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/draconium",
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/draconium",
+    "#c:ingots/awakened_draconium"
+  ],
+  "result": {
+    "id": "draconicnext:reactor_core",
+    "count": 1
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:dpick",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:draconic_staff_of_power"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:draconic_staff_of_power"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.dstaff"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.dstaff.desc"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

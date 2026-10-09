@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core2",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:wyvern_spear"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:wyvern_spear"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.wspear"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.wspear.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

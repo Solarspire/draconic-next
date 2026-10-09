@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "draconicnext:item/reactor_focus_ring",
+    "model": {
+      "type": "draconicnext:reactor",
+      "part": "focus_ring"
+    }
+  }
+}

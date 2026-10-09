@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["ABA", "CDC", "ABA"],
+  "key": {"A": "minecraft:lapis_lazuli", "B": "draconicnext:draconic_core", "C": "#c:ingots/draconium", "D": "minecraft:netherite_chestplate"},
+  "result": {
+    "id": "draconicnext:tool_upgrade_shield_cap",
+    "count": 1
+  }
+}

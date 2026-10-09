@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["ABA", "CDC", "ABA"],
+  "key": {"A": "minecraft:lapis_lazuli", "B": "draconicnext:draconic_core", "C": "#c:ingots/draconium", "D": "draconicnext:wyvern_energy_core"},
+  "result": {
+    "id": "draconicnext:tool_upgrade_rf_cap",
+    "count": 1
+  }
+}

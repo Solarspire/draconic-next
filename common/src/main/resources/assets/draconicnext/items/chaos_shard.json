@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "draconicnext:item/chaos_shard",
+    "model": {
+      "type": "draconicnext:obj",
+      "model": "draconicnext:models/obj/item/chaos_shard.obj",
+      "texture": "draconicnext:textures/models/chaos_crystal.png",
+      "color": [0.512, 0.512, 0.512]
+    }
+  }
+}

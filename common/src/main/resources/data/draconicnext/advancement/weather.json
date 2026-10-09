@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:celestial_manipulator"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:celestial_manipulator"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.weather"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.weather.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

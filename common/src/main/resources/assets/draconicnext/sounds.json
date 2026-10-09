@@ -1,0 +1,234 @@
+{
+  "chaos_chamber_ambient": {
+    "subtitle": "subtitles.draconicnext.chaos_chamber_ambient",
+    "sounds": [
+      {
+        "name": "draconicnext:chaos_chamber_ambient",
+        "stream": true,
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_crystal_beam": {
+    "subtitle": "subtitles.draconicnext.guardian_crystal_beam",
+    "sounds": [
+      {
+        "name": "draconicnext:crystal_beam",
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_unraveling": {
+    "sounds": [
+      {
+        "stream": true,
+        "name": "draconicnext:guardian_unraveling",
+        "volume": 0.6
+      }
+    ]
+  },
+  "electric_buzz": {
+    "subtitle": "subtitles.draconicnext.electric_buzz",
+    "sounds": [
+      {
+        "name": "draconicnext:electric_buzz",
+        "volume": 0.6
+      }
+    ]
+  },
+  "core_sound": {
+    "sounds": [
+      {
+        "name": "draconicnext:core_sound",
+        "volume": 0.3
+      }
+    ]
+  },
+  "guardian_eyes_in_the_void": {
+    "sounds": [
+      {
+        "stream": true,
+        "name": "draconicnext:guardian_eyes_in_the_void",
+        "volume": 0.6
+      }
+    ]
+  },
+  "fusion_rotation": {
+    "subtitle": "subtitles.draconicnext.fusion_rotation",
+    "sounds": [
+      {
+        "name": "draconicnext:fusion_rotation",
+        "volume": 0.3
+      }
+    ]
+  },
+  "guardian_explosion": {
+    "subtitle": "subtitles.draconicnext.guardian_explosion",
+    "sounds": [
+      {
+        "name": "draconicnext:fusion_explosion",
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_discharge": {
+    "subtitle": "subtitles.draconicnext.guardian_discharge",
+    "sounds": [
+      {
+        "name": "draconicnext:discharge",
+        "volume": 0.6
+      }
+    ]
+  },
+  "sun_dial_effect": {
+    "subtitle": "subtitles.draconicnext.sun_dial_effect",
+    "sounds": [
+      {
+        "name": "draconicnext:sun_dial_effect",
+        "volume": 0.3
+      }
+    ]
+  },
+  "reactor_explosion": {
+    "sounds": [
+      {
+        "name": "draconicnext:fusion_explosion",
+        "volume": 0.6
+      }
+    ]
+  },
+  "portal": {
+    "sounds": [
+      {
+        "name": "draconicnext:portal",
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_incantation": {
+    "sounds": [
+      {
+        "stream": true,
+        "name": "draconicnext:guardian_incantation",
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_goliath": {
+    "sounds": [
+      {
+        "stream": true,
+        "name": "draconicnext:guardian_goliath",
+        "volume": 0.6
+      }
+    ]
+  },
+  "boom": {
+    "subtitle": "subtitles.draconicnext.boom",
+    "sounds": [
+      {
+        "name": "draconicnext:boom",
+        "volume": 0.6
+      }
+    ]
+  },
+  "energy_bolt": {
+    "subtitle": "subtitles.draconicnext.energy_bolt",
+    "sounds": [
+      {
+        "name": "draconicnext:energy_bolt",
+        "volume": 0.6
+      }
+    ]
+  },
+  "shield_strike": {
+    "subtitle": "subtitles.draconicnext.shield_strike",
+    "sounds": [
+      {
+        "name": "draconicnext:shield_strike",
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_crystal_restore": {
+    "subtitle": "subtitles.draconicnext.guardian_crystal_restore",
+    "sounds": [
+      {
+        "name": "draconicnext:crystal_restore",
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_crystal_destabilize": {
+    "subtitle": "subtitles.draconicnext.guardian_crystal_destabilize",
+    "sounds": [
+      {
+        "name": "draconicnext:crystal_destabilize",
+        "volume": 0.6
+      }
+    ]
+  },
+  "fusion_complete": {
+    "subtitle": "subtitles.draconicnext.fusion_complete",
+    "sounds": [
+      {
+        "name": "draconicnext:fusion_complete",
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_beam": {
+    "subtitle": "subtitles.draconicnext.guardian_beam",
+    "sounds": [
+      {
+        "name": "draconicnext:beam",
+        "volume": 0.35
+      }
+    ]
+  },
+  "guardian_electric_buzz": {
+    "subtitle": "subtitles.draconicnext.guardian_electric_buzz",
+    "sounds": [
+      {
+        "name": "draconicnext:electric_buzz",
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_balefire": {
+    "sounds": [
+      {
+        "stream": true,
+        "name": "draconicnext:guardian_balefire",
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_boom": {
+    "subtitle": "subtitles.draconicnext.guardian_boom",
+    "sounds": [
+      {
+        "name": "draconicnext:boom",
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_crystal_unstable": {
+    "subtitle": "subtitles.draconicnext.guardian_crystal_unstable",
+    "sounds": [
+      {
+        "name": "draconicnext:crystal_unstable",
+        "volume": 0.6
+      }
+    ]
+  },
+  "guardian_shield_strike": {
+    "subtitle": "subtitles.draconicnext.guardian_shield_strike",
+    "sounds": [
+      {
+        "name": "draconicnext:shield_strike",
+        "volume": 0.6
+      }
+    ]
+  }
+}

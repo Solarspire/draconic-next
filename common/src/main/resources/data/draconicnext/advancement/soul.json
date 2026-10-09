@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:dust",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:mob_soul"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:mob_soul"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.soul"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.soul.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

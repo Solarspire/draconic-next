@@ -1,0 +1,18 @@
+{
+  "key": {
+    "D": "#draconicnext:stone_slabs",
+    "B": "minecraft:redstone",
+    "A": "minecraft:bucket",
+    "C": "minecraft:stone_pressure_plate"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:rain_sensor"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCB",
+    "DDD"
+  ]
+}

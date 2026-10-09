@@ -1,0 +1,9 @@
+{
+  "result": {
+    "id": "draconicnext:draconium_ingot"
+  },
+  "type": "minecraft:smelting",
+  "ingredient": "draconicnext:draconium_dust",
+  "cookingtime": 200,
+  "experience": 0.5
+}

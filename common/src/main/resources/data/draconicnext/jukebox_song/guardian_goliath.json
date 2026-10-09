@@ -1,0 +1,8 @@
+{
+  "description": {
+    "translate": "item.record.guardian_goliath.desc"
+  },
+  "sound_event": "draconicnext:guardian_goliath",
+  "comparator_output": 1,
+  "length_in_seconds": 381.542812
+}

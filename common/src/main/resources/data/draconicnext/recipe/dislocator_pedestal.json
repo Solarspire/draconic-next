@@ -1,0 +1,18 @@
+{
+  "key": {
+    "D": "minecraft:blaze_powder",
+    "B": "minecraft:stone",
+    "A": "minecraft:stone_pressure_plate",
+    "C": "#draconicnext:stone_slabs"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:dislocator_pedestal"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    " B ",
+    "CDC"
+  ]
+}

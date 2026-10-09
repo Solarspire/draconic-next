@@ -1,0 +1,404 @@
+{
+  "sources": [
+    {
+      "resource": "draconicnext:items/block_exchanger",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/crystal_binder",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/dislocator_advanced",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/dislocator_bound",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/dislocator",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/info_tablet",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/magnet_advanced",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/magnet_basic",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/armor/draconic_boots",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/armor/draconic_chestplate",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/armor/draconic_helmet",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/armor/draconic_leggings",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/armor/wyvern_boots",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/armor/wyvern_chestplate",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/armor/wyvern_helmet",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/armor/wyvern_leggings",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/capacitors/creative_capacitor",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/capacitors/draconic_capacitor",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/capacitors/wyvern_capacitor",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/awakened_core",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/chaotic_core",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/draconic_core",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/draconic_energy_core",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/draconic_ingot",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/draconium_dust",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/draconium_ingot",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/dragon_heart",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/nugget_awakened",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/nugget_draconium",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/wyvern_core",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/components/wyvern_energy_core",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/reactor/chaos_fragment_large",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/reactor/chaos_fragment_medium",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/reactor/chaos_fragment_small",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/reactor/chaos_shard",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/reactor/reactor_focus_ring",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/reactor/reactor_inner_rotor",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/reactor/reactor_outer_rotor",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/reactor/reactor_rotor_assembly",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/reactor/reactor_stabilizer_frame",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/records/record_guardian_balefire",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/records/record_guardian_eyes_in_the_void",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/records/record_guardian_goliath",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/records/record_guardian_incantation",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/records/record_guardian_unraveling",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_axe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_bow00",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_bow01",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_bow02",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_bow03",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_hoe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_pickaxe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_shovel",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_staff_of_power",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_sword",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/wyvern_axe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/wyvern_bow00",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/wyvern_bow01",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/wyvern_bow02",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/wyvern_bow03",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/wyvern_pickaxe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/wyvern_shovel",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/wyvern_sword",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/wyvern_spear",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_spear",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/draconic_mace",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/arrow_common",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_axe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_bow00",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_bow01",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_bow02",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_bow03",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_hoe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_pickaxe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_shovel",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_staff_of_power",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_sword",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/wyvern_axe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/wyvern_bow00",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/wyvern_bow01",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/wyvern_bow02",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/wyvern_bow03",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/wyvern_pickaxe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/wyvern_shovel",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/wyvern_sword",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/wyvern_spear",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_spear",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/tools/obj/draconic_mace",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/arrow_dmg",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/arrow_speed",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/attack_aoe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/attack_dmg",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/dig_aoe",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/dig_speed",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/draw_speed",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/jump_boost",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/move_speed",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/rf_cap",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/shield_cap",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:items/upgrades/shield_rec",
+      "type": "minecraft:single"
+    }
+  ]
+}

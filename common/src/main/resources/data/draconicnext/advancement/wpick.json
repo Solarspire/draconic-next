@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core2",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:wyvern_pick"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:wyvern_pick"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.wpick"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.wpick.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

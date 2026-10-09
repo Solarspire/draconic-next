@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core2",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:wyvern_sword"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:wyvern_sword"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.wsword"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.wsword.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

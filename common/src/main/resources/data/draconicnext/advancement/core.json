@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:ingot",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:draconic_core"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:draconic_core"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.core"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.core.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

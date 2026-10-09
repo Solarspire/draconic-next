@@ -1,0 +1,25 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "basic",
+  "energy": 256000,
+  "catalyst": "#draconicnext:upgradable/arrow_speed",
+  "ingredients": [
+    "minecraft:golden_apple",
+    "minecraft:golden_apple",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:ender_eye",
+    "minecraft:ender_eye",
+    "draconicnext:draconic_core",
+    "draconicnext:tool_upgrade_arrow_speed"
+  ],
+  "result": {
+    "id": "draconicnext:tool_upgrade_arrow_speed",
+    "count": 1
+  },
+  "transform": {
+    "type": "upgrade",
+    "upgrade": "arrow_speed",
+    "level": 1
+  }
+}

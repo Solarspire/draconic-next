@@ -1,0 +1,23 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 128000,
+  "catalyst": "draconicnext:draconic_pick",
+  "ingredients": [
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:awakened_core",
+    "draconicnext:draconic_shovel",
+    "draconicnext:draconic_sword"
+  ],
+  "result": {
+    "id": "draconicnext:draconic_staff_of_power",
+    "count": 1
+  },
+  "transform": {
+    "type": "copy_catalyst"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "ABA"
+  ],
+  "key": {
+    "A": "draconicnext:draconic_core",
+    "B": "draconicnext:particle_generator",
+    "C": "minecraft:ender_eye",
+    "D": "draconicnext:relay_crystal_chaotic"
+  },
+  "result": {
+    "id": "draconicnext:wireless_crystal_chaotic",
+    "count": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "draconicnext:direct_crystal_chaotic",
+    "draconicnext:direct_crystal_chaotic"
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "count": 1,
+    "id": "draconicnext:relay_crystal_chaotic"
+  }
+}

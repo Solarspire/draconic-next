@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "draconicnext:block/draconium_chest"
+    },
+    "facing=east": {
+      "model": "draconicnext:block/draconium_chest",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "draconicnext:block/draconium_chest",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "draconicnext:block/draconium_chest",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "on_shelf"
+        ],
+        "model": {
+          "type": "minecraft:special",
+          "base": "draconicnext:item/draconic_spear",
+          "model": {
+            "type": "draconicnext:obj",
+            "model": "draconicnext:models/obj/item/tools/draconic_spear.obj",
+            "texture": "draconicnext:textures/items/tools/obj/draconic_spear.png",
+            "color": [
+              0.8,
+              0.8,
+              0.8
+            ],
+            "translation": [
+              0.39516,
+              0.38307,
+              0.26352
+            ],
+            "rotation": [
+              0,
+              0,
+              0.0
+            ],
+            "scale": 0.45586
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "draconicnext:item/draconic_spear_in_hand",
+      "model": {
+        "type": "draconicnext:obj",
+        "model": "draconicnext:models/obj/item/tools/draconic_spear.obj",
+        "texture": "draconicnext:textures/items/tools/obj/draconic_spear.png",
+        "color": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "translation": [
+          0.6063,
+          0.40469,
+          0.28502
+        ],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
+        "scale": 0.41442
+      }
+    }
+  },
+  "swap_animation_scale": 1.95
+}

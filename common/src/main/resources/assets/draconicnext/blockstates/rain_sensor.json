@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=true": {
+      "model": "draconicnext:block/rain_sensor_true"
+    },
+    "active=false": {
+      "model": "draconicnext:block/rain_sensor_false"
+    }
+  }
+}

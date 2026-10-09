@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCB",
+    " D "
+  ],
+  "key": {
+    "A": "draconicnext:wyvern_core",
+    "B": "#c:ingots/draconium",
+    "C": "minecraft:netherite_spear",
+    "D": "draconicnext:wyvern_energy_core"
+  },
+  "result": {
+    "id": "draconicnext:wyvern_spear",
+    "count": 1
+  }
+}

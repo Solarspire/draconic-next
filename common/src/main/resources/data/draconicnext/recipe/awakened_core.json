@@ -1,0 +1,21 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "wyvern",
+  "energy": 9000000,
+  "catalyst": "minecraft:nether_star",
+  "ingredients": [
+    "draconicnext:wyvern_core",
+    "draconicnext:wyvern_core",
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:wyvern_core",
+    "draconicnext:wyvern_core"
+  ],
+  "result": {
+    "id": "draconicnext:awakened_core",
+    "count": 1
+  }
+}

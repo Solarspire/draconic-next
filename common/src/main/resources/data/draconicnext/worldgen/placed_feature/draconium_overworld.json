@@ -1,0 +1,32 @@
+{
+  "feature": "draconicnext:draconium_overworld",
+  "placement": [
+    {
+      "toggle": "overworld_ore",
+      "type": "draconicnext:world_toggle"
+    },
+    {
+      "count": 3,
+      "type": "minecraft:count"
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "height": {
+        "max_inclusive": {
+          "above_bottom": 22
+        },
+        "min_inclusive": {
+          "above_bottom": 0
+        },
+        "plateau": 4,
+        "type": "minecraft:trapezoid"
+      },
+      "type": "minecraft:height_range"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

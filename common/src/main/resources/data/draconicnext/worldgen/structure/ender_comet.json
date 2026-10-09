@@ -1,0 +1,6 @@
+{
+  "type": "draconicnext:ender_comet",
+  "biomes": "#minecraft:is_end",
+  "spawn_overrides": {},
+  "step": "raw_generation"
+}

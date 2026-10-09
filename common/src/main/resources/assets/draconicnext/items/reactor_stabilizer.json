@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "draconicnext:item/reactor_stabilizer",
+    "model": {
+      "type": "draconicnext:reactor",
+      "part": "stabilizer"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#draconicnext:upgradable/armor/shield_cap", "required": false},
+    {"id": "#draconicnext:upgradable/bows/shield_cap", "required": false}
+  ]
+}

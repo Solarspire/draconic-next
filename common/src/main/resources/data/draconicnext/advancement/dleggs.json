@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core3",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:draconic_legs"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:draconic_legs"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.dleggs"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.dleggs.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

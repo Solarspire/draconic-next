@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "draconicnext:block/reactor_core"
+    },
+    "active=true": {
+      "model": "draconicnext:block/reactor_core"
+    }
+  }
+}

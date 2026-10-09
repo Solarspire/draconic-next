@@ -1,0 +1,25 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "draconicnext:item/wyvern_axe"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "draconicnext:item/wyvern_axe",
+      "model": {
+        "type": "draconicnext:obj",
+        "model": "draconicnext:models/obj/item/tools/wyvern_axe.obj",
+        "texture": "draconicnext:textures/items/tools/obj/wyvern_axe.png",
+        "color": [0.8, 0.8, 0.8]
+      }
+    }
+  }
+}

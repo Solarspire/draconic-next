@@ -1,0 +1,6 @@
+{
+  "step": "underground_ores",
+  "type": "neoforge:add_features",
+  "features": "draconicnext:draconium_nether",
+  "biomes": "#minecraft:is_nether"
+}

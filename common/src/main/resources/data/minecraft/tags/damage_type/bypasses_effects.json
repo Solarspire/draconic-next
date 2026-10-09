@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:reactor_explosion",
+    "draconicnext:guardian",
+    "draconicnext:guardian_laser",
+    "draconicnext:guardian_projectile",
+    "draconicnext:chaos_crystal_moved"
+  ]
+}

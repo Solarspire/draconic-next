@@ -1,0 +1,19 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "wyvern",
+  "energy": 1792000,
+  "catalyst": "draconicnext:fusion_crafting_injector_wyvern",
+  "ingredients": [
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "draconicnext:wyvern_core",
+    "draconicnext:draconic_block",
+    "draconicnext:wyvern_core",
+    "minecraft:diamond",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "draconicnext:fusion_crafting_injector_draconic",
+    "count": 1
+  }
+}

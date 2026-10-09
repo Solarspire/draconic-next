@@ -1,0 +1,31 @@
+{
+  "feature": "draconicnext:draconium_end",
+  "placement": [
+    {
+      "toggle": "end_ore",
+      "type": "draconicnext:world_toggle"
+    },
+    {
+      "count": 7,
+      "type": "minecraft:count"
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "height": {
+        "max_inclusive": {
+          "absolute": 64
+        },
+        "min_inclusive": {
+          "absolute": 16
+        },
+        "type": "minecraft:uniform"
+      },
+      "type": "minecraft:height_range"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

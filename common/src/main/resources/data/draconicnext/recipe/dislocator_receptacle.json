@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["ABA", " C ", "A A"],
+  "key": {
+    "A": "minecraft:iron_ingot",
+    "B": "draconicnext:draconic_core",
+    "C": "draconicnext:infused_obsidian"
+  },
+  "result": { "id": "draconicnext:dislocator_receptacle", "count": 1 }
+}

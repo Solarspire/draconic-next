@@ -1,0 +1,18 @@
+{
+  "key": {
+    "D": "draconicnext:dislocator",
+    "B": "#c:ingots/draconium",
+    "A": "minecraft:redstone",
+    "C": "minecraft:iron_ingot"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:magnet_basic"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "A A",
+    "B B",
+    "CDC"
+  ]
+}

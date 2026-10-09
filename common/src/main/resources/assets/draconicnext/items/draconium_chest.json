@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "draconicnext:block/draconium_chest",
+    "model": { "type": "draconicnext:draconium_chest" }
+  }
+}

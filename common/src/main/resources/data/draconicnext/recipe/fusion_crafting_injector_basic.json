@@ -1,0 +1,18 @@
+{
+  "key": {
+    "D": "minecraft:iron_block",
+    "B": "draconicnext:draconic_core",
+    "A": "minecraft:diamond",
+    "C": "minecraft:stone"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:fusion_crafting_injector_basic"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "CCC"
+  ]
+}

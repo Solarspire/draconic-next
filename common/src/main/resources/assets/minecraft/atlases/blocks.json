@@ -1,0 +1,364 @@
+{
+  "sources": [
+    {
+      "resource": "draconicnext:blocks/animated/creative_rf_source",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/animated/dislocator_receptacle_active",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/animated/dislocator_receptacle_inactive",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/animated/draconium_ore",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/animated/draconium_ore_end",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/animated/draconium_ore_nether",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/animated/generator_front_active",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/animated/grinder_front_active",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/animated/infused_obsidian",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/animated/machine_fan_active",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/celestial_manipulator",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/dislocator_pedestal",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/diss_enchanter_bottom",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/diss_enchanter_side",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/diss_enchanter_top",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/draconic_block",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/draconic_block_side",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/draconium_block",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/draconium_block_charged",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/draconium_chest",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/energy_infuser/energy_infuser_bottom",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/energy_infuser/energy_infuser_decoration",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/energy_infuser/energy_infuser_side",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/energy_infuser/energy_infuser_top",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/energy_pylon/energy_pylon_active_face",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/energy_pylon/energy_pylon_input",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/energy_pylon/energy_pylon_output",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/energy_storage_core",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/entity_detector",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/entity_detector_advanced",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/fluid_gate",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/flux_gate",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/fusion_crafting/crafting_core",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/fusion_crafting/fusion_particle",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/fusion_crafting/injector_base",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/fusion_crafting/injector_core_basic",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/fusion_crafting/injector_core_chaotic",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/fusion_crafting/injector_core_draconic",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/fusion_crafting/injector_core_wyvern",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/fusion_crafting/injector_ring",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/generator_front",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/grinder_front",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/item_dislocation_inhibitor_side",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/machine_fan",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/machine_side",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/machine_top",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/obj_textures/stabilizer_sphere",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/particle_gen/inverted",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/particle_gen/normal",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/particle_gen/stabilizer",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/particle_gen/stabilizer_large",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/portal",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/potentiometer",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/rain_sensor_active",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/rain_sensor_inactive",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/rain_sensor_side",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:blocks/stabilized_spawner",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/draconic_belt",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/draconic_body",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/draconic_helmet",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/draconic_left_arm",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/draconic_left_boot",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/draconic_left_leg",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/draconic_right_arm",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/draconic_right_boot",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/draconic_right_leg",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/shield_sphere",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/wyvern_belt",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/wyvern_body",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/wyvern_helmet",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/wyvern_left_arm",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/wyvern_left_boot",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/wyvern_left_leg",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/wyvern_right_arm",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/wyvern_right_boot",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/armor/wyvern_right_leg",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/chaos_crystal",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/crystal_no_shader",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/crystal_purple_transparent",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/draconium_chest",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/energy_core_base",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/energy_core_overlay",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/model_reactor_power_injector",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/pylon_sphere_texture",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/reactor_core",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/reactor_shield",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/reactor_stabilizer_core",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/reactor_stabilizer_ring",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/stabilizer_beam",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "draconicnext:models/white",
+      "type": "minecraft:single"
+    }
+  ]
+}

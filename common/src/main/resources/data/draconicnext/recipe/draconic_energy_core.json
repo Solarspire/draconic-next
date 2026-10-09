@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "draconicnext:wyvern_energy_core",
+    "A": "#c:ingots/awakened_draconium",
+    "C": "draconicnext:wyvern_core"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:draconic_energy_core"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ]
+}

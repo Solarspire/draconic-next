@@ -1,0 +1,84 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "minecraft:ambient.basalt_deltas.additions",
+        "tick_chance": 0.0111
+      },
+      "loop": "minecraft:ambient.basalt_deltas.loop",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.basalt_deltas.mood",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "draconicnext:custom",
+          "argb": -1,
+          "scale": 0.45,
+          "life": 0,
+          "gravity": 0.0,
+          "fade": 0,
+          "texture": 0,
+          "collision": false,
+          "kind": 10,
+          "data": 3520
+        },
+        "probability": 0.0022
+      },
+      {
+        "particle": {
+          "type": "draconicnext:custom",
+          "argb": -1,
+          "scale": 0.35,
+          "life": 0,
+          "gravity": 0.0,
+          "fade": 0,
+          "texture": 0,
+          "collision": false,
+          "kind": 10,
+          "data": 2864
+        },
+        "probability": 0.0008
+      },
+      {
+        "particle": {
+          "type": "minecraft:ash"
+        },
+        "probability": 0.012
+      }
+    ],
+    "minecraft:visual/cloud_color": "#cc2e2626",
+    "minecraft:visual/fog_color": "#33292a",
+    "minecraft:visual/fog_end_distance": 448.0,
+    "minecraft:visual/fog_start_distance": 0.0,
+    "minecraft:visual/sky_color": "#43373a",
+    "minecraft:visual/water_fog_color": "#1e1614"
+  },
+  "carvers": [],
+  "creature_spawn_probability": 0.0,
+  "downfall": 0.0,
+  "effects": {
+    "dry_foliage_color": "#4a3f2e",
+    "foliage_color": "#4f4632",
+    "grass_color": "#4a4433",
+    "water_color": "#3a2e2a"
+  },
+  "features": [],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 2.0
+}

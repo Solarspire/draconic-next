@@ -1,0 +1,25 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 256000000,
+  "catalyst": "#draconicnext:upgradable/attack_aoe",
+  "ingredients": [
+    "minecraft:nether_star",
+    "minecraft:nether_star",
+    "draconicnext:wyvern_core",
+    "draconicnext:wyvern_core",
+    "minecraft:emerald_block",
+    "minecraft:emerald_block",
+    "draconicnext:awakened_core",
+    "draconicnext:tool_upgrade_attack_aoe"
+  ],
+  "result": {
+    "id": "draconicnext:tool_upgrade_attack_aoe",
+    "count": 1
+  },
+  "transform": {
+    "type": "upgrade",
+    "upgrade": "attack_aoe",
+    "level": 3
+  }
+}

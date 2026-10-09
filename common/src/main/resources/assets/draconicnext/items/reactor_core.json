@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "draconicnext:item/reactor_core",
+    "model": {
+      "type": "draconicnext:reactor",
+      "part": "core"
+    }
+  }
+}

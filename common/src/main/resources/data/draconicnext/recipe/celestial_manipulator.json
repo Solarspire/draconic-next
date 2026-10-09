@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "EFE"
+  ],
+  "key": {
+    "A": "minecraft:redstone_block",
+    "B": "minecraft:clock",
+    "C": "#c:ingots/draconium",
+    "D": "minecraft:dragon_egg",
+    "E": "minecraft:iron_ingot",
+    "F": "draconicnext:wyvern_core"
+  },
+  "result": {
+    "id": "draconicnext:celestial_manipulator",
+    "count": 1
+  }
+}

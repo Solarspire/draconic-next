@@ -1,0 +1,8 @@
+{
+  "description": {
+    "translate": "item.record.guardian_eyes_in_the_void.desc"
+  },
+  "sound_event": "draconicnext:guardian_eyes_in_the_void",
+  "comparator_output": 1,
+  "length_in_seconds": 264.065896
+}

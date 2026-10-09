@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "AAA"
+  ],
+  "key": {
+    "A": "minecraft:stone",
+    "B": "draconicnext:draconium_dust"
+  },
+  "result": {
+    "id": "draconicnext:info_tablet",
+    "count": 1
+  }
+}

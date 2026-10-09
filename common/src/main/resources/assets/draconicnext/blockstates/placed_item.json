@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "draconicnext:block/placed_item" },
+    "facing=up": { "model": "draconicnext:block/placed_item" },
+    "facing=north": { "model": "draconicnext:block/placed_item" },
+    "facing=south": { "model": "draconicnext:block/placed_item" },
+    "facing=west": { "model": "draconicnext:block/placed_item" },
+    "facing=east": { "model": "draconicnext:block/placed_item" }
+  }
+}

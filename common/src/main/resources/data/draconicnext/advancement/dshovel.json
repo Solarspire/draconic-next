@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core3",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:draconic_shovel"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:draconic_shovel"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.dshovel"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.dshovel.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 1280000,
+  "catalyst": "draconicnext:wyvern_legs",
+  "ingredients": [
+    "#c:ingots/awakened_draconium",
+    "draconicnext:awakened_core",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:draconic_energy_core"
+  ],
+  "result": {
+    "id": "draconicnext:draconic_legs",
+    "count": 1
+  },
+  "transform": {
+    "type": "copy_catalyst"
+  }
+}

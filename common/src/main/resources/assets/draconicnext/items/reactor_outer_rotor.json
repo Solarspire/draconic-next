@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "draconicnext:item/reactor_outer_rotor",
+    "model": {
+      "type": "draconicnext:reactor",
+      "part": "outer_rotor"
+    }
+  }
+}

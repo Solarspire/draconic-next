@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core3",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:draconic_pick"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:draconic_pick"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.dpick"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.dpick.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

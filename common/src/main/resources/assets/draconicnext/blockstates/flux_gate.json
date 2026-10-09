@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "draconicnext:block/flux_gate",
+      "x": 270
+    },
+    "facing=east": {
+      "model": "draconicnext:block/flux_gate",
+      "y": 90
+    },
+    "facing=down": {
+      "model": "draconicnext:block/flux_gate",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "draconicnext:block/flux_gate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "draconicnext:block/flux_gate",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "draconicnext:block/flux_gate"
+    }
+  }
+}

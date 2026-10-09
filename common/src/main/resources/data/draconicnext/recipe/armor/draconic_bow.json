@@ -1,0 +1,19 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 64000,
+  "catalyst": "draconicnext:wyvern_bow",
+  "ingredients": [
+    "draconicnext:awakened_core",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:draconic_energy_core",
+    "#c:ingots/awakened_draconium"
+  ],
+  "result": {
+    "id": "draconicnext:draconic_bow",
+    "count": 1
+  },
+  "transform": {
+    "type": "copy_catalyst"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "draconicnext:dislocator",
+    "draconicnext:draconic_core",
+    "minecraft:ghast_tear"
+  ],
+  "result": { "id": "draconicnext:dislocator_player", "count": 1 }
+}

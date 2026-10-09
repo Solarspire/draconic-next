@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:wyvern_pick",
+    "draconicnext:wyvern_shovel",
+    "draconicnext:wyvern_axe",
+    "draconicnext:draconic_pick",
+    "draconicnext:draconic_shovel",
+    "draconicnext:draconic_axe",
+    "draconicnext:draconic_staff_of_power",
+    "draconicnext:wyvern_sword",
+    "draconicnext:draconic_sword",
+    "draconicnext:draconic_hoe",
+    "draconicnext:creative_exchanger",
+    "draconicnext:wyvern_spear",
+    "draconicnext:draconic_spear",
+    "draconicnext:draconic_mace"
+  ]
+}

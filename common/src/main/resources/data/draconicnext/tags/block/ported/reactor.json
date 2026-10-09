@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:reactor_core",
+    "draconicnext:reactor_stabilizer",
+    "draconicnext:reactor_injector"
+  ]
+}

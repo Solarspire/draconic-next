@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " AB",
+    "CDD",
+    " AB"
+  ],
+  "key": {
+    "A": "draconicnext:reactor_inner_rotor",
+    "B": "draconicnext:reactor_outer_rotor",
+    "C": "draconicnext:wyvern_core",
+    "D": "#c:ingots/draconium"
+  },
+  "result": {
+    "id": "draconicnext:reactor_rotor_assembly",
+    "count": 1
+  }
+}

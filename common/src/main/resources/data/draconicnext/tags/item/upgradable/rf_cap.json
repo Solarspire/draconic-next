@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:wyvern_pick",
+    "draconicnext:wyvern_shovel",
+    "draconicnext:wyvern_axe",
+    "draconicnext:draconic_pick",
+    "draconicnext:draconic_shovel",
+    "draconicnext:draconic_axe",
+    "draconicnext:draconic_staff_of_power",
+    "draconicnext:wyvern_sword",
+    "draconicnext:draconic_sword",
+    "draconicnext:draconic_hoe",
+    "draconicnext:wyvern_capacitor",
+    "draconicnext:draconic_capacitor",
+    "draconicnext:wyvern_spear",
+    "draconicnext:draconic_spear",
+    "draconicnext:draconic_mace",
+    {
+      "id": "#draconicnext:upgradable/armor/rf_cap",
+      "required": false
+    },
+    {
+      "id": "#draconicnext:upgradable/bows/rf_cap",
+      "required": false
+    }
+  ]
+}

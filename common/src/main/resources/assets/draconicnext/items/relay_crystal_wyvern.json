@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "draconicnext:item/relay_crystal_wyvern",
+    "model": {
+      "type": "draconicnext:energy_crystal",
+      "kind": "relay",
+      "tier": 1
+    }
+  }
+}

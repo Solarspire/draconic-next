@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:dust",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:info_tablet"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:info_tablet"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.manual"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.manual.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

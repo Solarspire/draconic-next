@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:draconium_chest",
+    "draconicnext:draconic_spawner",
+    "draconicnext:entity_detector",
+    "draconicnext:entity_detector_advanced",
+    "draconicnext:celestial_manipulator"
+  ]
+}

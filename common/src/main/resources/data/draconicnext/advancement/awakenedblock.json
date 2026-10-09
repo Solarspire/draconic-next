@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:heart",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:draconic_block"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:draconic_block"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.awakenedblock"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.awakenedblock.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

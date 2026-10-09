@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "BC ",
+    "AAA"
+  ],
+  "key": {
+    "A": "minecraft:iron_ingot",
+    "B": "draconicnext:wyvern_core",
+    "C": "#c:ingots/awakened_draconium"
+  },
+  "result": {
+    "id": "draconicnext:reactor_stabilizer_frame",
+    "count": 1
+  }
+}

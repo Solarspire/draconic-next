@@ -1,0 +1,49 @@
+{
+  "config": {
+    "features": [
+      {
+        "feature": {
+          "config": {
+            "discard_chance_on_air_exposure": 0.15,
+            "size": 3,
+            "targets": [
+              {
+                "state": {
+                  "Name": "draconicnext:end_draconium_ore"
+                },
+                "target": {
+                  "block": "minecraft:end_stone",
+                  "predicate_type": "minecraft:block_match"
+                }
+              }
+            ]
+          },
+          "type": "minecraft:ore"
+        },
+        "placement": []
+      },
+      {
+        "feature": {
+          "config": {
+            "discard_chance_on_air_exposure": 0.15,
+            "size": 5,
+            "targets": [
+              {
+                "state": {
+                  "Name": "draconicnext:end_draconium_ore"
+                },
+                "target": {
+                  "block": "minecraft:end_stone",
+                  "predicate_type": "minecraft:block_match"
+                }
+              }
+            ]
+          },
+          "type": "minecraft:ore"
+        },
+        "placement": []
+      }
+    ]
+  },
+  "type": "minecraft:simple_random_selector"
+}

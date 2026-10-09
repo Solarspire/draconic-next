@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "draconicnext",
+  "version": "${version}",
+  "name": "Draconic Next",
+  "description": "Draconic Next is an unofficial, independent reimagining of Draconic Evolution for Minecraft 26.2 on NeoForge and Fabric. Early alpha; rewrite in progress. Not affiliated with or endorsed by brandon3055.",
+  "authors": [
+    "Solar Spire fork contributors"
+  ],
+  "contributors": [
+    "brandon3055 (original Draconic Evolution author; this project is unofficial and not endorsed by him)"
+  ],
+  "contact": {
+    "homepage": "https://code.solarspire.net/Deadstar/Draconic-NEXT",
+    "sources": "https://code.solarspire.net/Deadstar/Draconic-NEXT",
+    "issues": "https://code.solarspire.net/Deadstar/Draconic-NEXT/issues"
+  },
+  "license": ["LicenseRef-Draconic-Next-1.0", "CC-BY-NC-SA-4.0"],
+  "environment": "*",
+  "mixins": [
+    "draconicnext.mixins.json",
+    "draconicnext.world.mixins.json",
+    "draconicnext.armor.mixins.json",
+    "draconicnext.machines.mixins.json",
+    "draconicnext.tools.mixins.json"
+  ],
+  "entrypoints": {
+    "main": [
+      "net.solarspire.draconicnext.fabric.DraconicNextFabric"
+    ],
+    "client": [
+      "net.solarspire.draconicnext.fabric.client.DraconicNextFabricClient"
+    ],
+    "jei_mod_plugin": [
+      "net.solarspire.draconicnext.common.integration.jei.DEJeiPlugin"
+    ],
+    "jade": [
+      "net.solarspire.draconicnext.common.integration.jade.DEJadePlugin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": "*",
+    "minecraft": "26.2",
+    "java": ">=25"
+  },
+  "suggests": {
+    "jade": ">=26.2.0"
+  }
+}

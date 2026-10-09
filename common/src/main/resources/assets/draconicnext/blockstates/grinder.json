@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "active=false,facing=east": {
+      "model": "draconicnext:block/grinder_false",
+      "y": 90
+    },
+    "active=false,facing=north": {
+      "model": "draconicnext:block/grinder_false",
+      "y": 0
+    },
+    "active=false,facing=south": {
+      "model": "draconicnext:block/grinder_false",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "draconicnext:block/grinder_false",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "draconicnext:block/grinder_true",
+      "y": 0
+    },
+    "active=true,facing=south": {
+      "model": "draconicnext:block/grinder_true",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "draconicnext:block/grinder_true",
+      "y": 270
+    },
+    "active=true,facing=east": {
+      "model": "draconicnext:block/grinder_true",
+      "y": 90
+    }
+  }
+}

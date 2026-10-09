@@ -1,0 +1,6 @@
+{
+  "layers": {
+    "humanoid": [{ "texture": "draconicnext:draconic" }],
+    "humanoid_leggings": [{ "texture": "draconicnext:draconic" }]
+  }
+}

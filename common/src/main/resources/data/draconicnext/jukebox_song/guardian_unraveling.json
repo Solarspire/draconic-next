@@ -1,0 +1,8 @@
+{
+  "description": {
+    "translate": "item.record.guardian_unraveling.desc"
+  },
+  "sound_event": "draconicnext:guardian_unraveling",
+  "comparator_output": 1,
+  "length_in_seconds": 444.023878
+}

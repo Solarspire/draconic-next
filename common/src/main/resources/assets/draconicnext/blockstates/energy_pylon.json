@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "lens=none,output=false": {
+      "model": "draconicnext:block/energy_pylon"
+    },
+    "lens=up,output=false": {
+      "model": "draconicnext:block/energy_pylon_up"
+    },
+    "lens=down,output=false": {
+      "model": "draconicnext:block/energy_pylon_down"
+    },
+    "lens=none,output=true": {
+      "model": "draconicnext:block/energy_pylon_output"
+    },
+    "lens=up,output=true": {
+      "model": "draconicnext:block/energy_pylon_output_up"
+    },
+    "lens=down,output=true": {
+      "model": "draconicnext:block/energy_pylon_output_down"
+    }
+  }
+}

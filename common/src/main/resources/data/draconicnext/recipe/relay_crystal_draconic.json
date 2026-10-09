@@ -1,0 +1,22 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 1152000,
+  "catalyst": "draconicnext:relay_crystal_wyvern",
+  "catalyst_count": 4,
+  "ingredients": [
+    "draconicnext:wyvern_energy_core",
+    "minecraft:diamond",
+    "draconicnext:wyvern_core",
+    "minecraft:diamond",
+    "draconicnext:wyvern_energy_core",
+    "draconicnext:wyvern_energy_core",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "draconicnext:wyvern_energy_core"
+  ],
+  "result": {
+    "id": "draconicnext:relay_crystal_draconic",
+    "count": 4
+  }
+}

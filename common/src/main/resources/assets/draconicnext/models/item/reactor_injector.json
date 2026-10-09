@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "draconicnext:models/model_reactor_power_injector"
+  }
+}

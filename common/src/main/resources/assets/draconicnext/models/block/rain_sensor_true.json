@@ -1,0 +1,41 @@
+{
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        }
+      }
+    }
+  ],
+  "textures": {
+    "particle": "draconicnext:blocks/rain_sensor_side",
+    "top": "draconicnext:blocks/rain_sensor_active",
+    "side": "draconicnext:blocks/rain_sensor_side"
+  }
+}

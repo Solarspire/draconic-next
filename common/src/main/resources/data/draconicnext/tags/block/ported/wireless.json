@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:wireless_crystal_basic",
+    "draconicnext:wireless_crystal_wyvern",
+    "draconicnext:wireless_crystal_draconic",
+    "draconicnext:wireless_crystal_chaotic"
+  ]
+}

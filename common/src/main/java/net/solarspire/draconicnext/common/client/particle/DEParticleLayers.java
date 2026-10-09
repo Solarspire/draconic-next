@@ -1,0 +1,45 @@
+package net.solarspire.draconicnext.common.client.particle;
+
+import net.solarspire.draconicnext.common.DraconicNext;
+import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+
+/**
+ * Particle layers for the DE particles. Energy effects are depth tested like any particle, so solid geometry (blocks, the
+ * energy core sphere) hides them; only the axe selection ghost draws over everything.
+ */
+public final class DEParticleLayers {
+    private static RenderPipeline pipeline(String name, boolean depthTest) {
+        return RenderPipeline.builder()
+                .withLocation(DraconicNext.id("pipeline/" + name))
+                .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.FOG)
+                .withVertexShader("core/particle")
+                .withFragmentShader("core/particle")
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
+                .withVertexBinding(0, DefaultVertexFormat.PARTICLE)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                // 26.2 uses a reversed depth range: nearer is greater.
+                .withDepthStencilState(new DepthStencilState(depthTest ? CompareOp.GREATER_THAN_OR_EQUAL : CompareOp.ALWAYS_PASS, false))
+                .build();
+    }
+    /** Translucent particle-atlas sprites for energy effects; depth tested, never written. */
+    public static final SingleQuadParticle.Layer OVERLAY = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, pipeline("de_overlay_particle", true));
+    /** Translucent block-atlas sprites drawn over everything (the axe selection ghost). */
+    public static final SingleQuadParticle.Layer OVERLAY_BLOCKS = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_BLOCKS, pipeline("de_overlay_block_particle", false));
+    /** Translucent particle-atlas sprites drawn over everything: the stars falling into a dislocator portal's surface. */
+    public static final SingleQuadParticle.Layer THROUGH = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, pipeline("de_through_particle", false));
+    /** Ordinary depth-tested translucent particle-atlas sprites. */
+    public static final SingleQuadParticle.Layer DEPTH = SingleQuadParticle.Layer.TRANSLUCENT;
+    private DEParticleLayers() {}
+}

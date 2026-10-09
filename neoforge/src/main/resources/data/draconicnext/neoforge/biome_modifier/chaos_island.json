@@ -1,0 +1,6 @@
+{
+  "biomes": "#minecraft:is_end",
+  "features": "draconicnext:chaos_island",
+  "step": "top_layer_modification",
+  "type": "neoforge:add_features"
+}

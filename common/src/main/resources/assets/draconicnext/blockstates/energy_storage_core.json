@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "draconicnext:block/energy_storage_core"
+    }
+  }
+}

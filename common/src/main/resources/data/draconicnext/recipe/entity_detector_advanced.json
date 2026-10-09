@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "EFE"
+  ],
+  "key": {
+    "A": "minecraft:redstone_block",
+    "B": "minecraft:wither_skeleton_skull",
+    "C": "minecraft:lapis_block",
+    "D": "minecraft:diamond",
+    "E": "#c:ingots/draconium",
+    "F": "draconicnext:entity_detector"
+  },
+  "result": {
+    "id": "draconicnext:entity_detector_advanced",
+    "count": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "feature": "draconicnext:chaos_island",
+  "placement": [
+    {
+      "type": "draconicnext:world_toggle",
+      "toggle": "chaos_island"
+    }
+  ]
+}

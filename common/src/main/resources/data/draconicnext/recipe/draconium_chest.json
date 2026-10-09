@@ -1,0 +1,22 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "basic",
+  "energy": 20000000,
+  "catalyst": "minecraft:chest",
+  "ingredients": [
+    "minecraft:furnace",
+    "draconicnext:draconic_core",
+    "minecraft:furnace",
+    "draconicnext:draconic_core",
+    "minecraft:furnace",
+    "minecraft:crafting_table",
+    "minecraft:furnace",
+    "draconicnext:draconium_block",
+    "minecraft:furnace",
+    "minecraft:crafting_table"
+  ],
+  "result": {
+    "id": "draconicnext:draconium_chest",
+    "count": 1
+  }
+}

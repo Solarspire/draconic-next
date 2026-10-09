@@ -1,0 +1,13 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      { "type": "minecraft:model", "model": "draconicnext:block/stabilized_spawner" },
+      {
+        "type": "minecraft:special",
+        "base": "draconicnext:block/stabilized_spawner",
+        "model": { "type": "draconicnext:stabilized_spawner" }
+      }
+    ]
+  }
+}

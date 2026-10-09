@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "draconicnext:item/particle_generator",
+    "type": "minecraft:model"
+  }
+}

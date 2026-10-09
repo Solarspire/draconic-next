@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "draconicnext:block/charged_draconium_block"
+    }
+  }
+}

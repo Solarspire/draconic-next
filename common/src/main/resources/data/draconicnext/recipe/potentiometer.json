@@ -1,0 +1,18 @@
+{
+  "key": {
+    "D": "#draconicnext:stone_slabs",
+    "B": "minecraft:redstone",
+    "A": "#minecraft:planks",
+    "C": "draconicnext:draconium_dust"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:potentiometer"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCB",
+    "DDD"
+  ]
+}

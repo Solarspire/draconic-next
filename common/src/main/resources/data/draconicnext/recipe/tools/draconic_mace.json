@@ -1,0 +1,23 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 128000,
+  "catalyst": "minecraft:mace",
+  "ingredients": [
+    "draconicnext:awakened_core",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:draconic_energy_core",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:wyvern_core",
+    "minecraft:breeze_rod",
+    "draconicnext:wyvern_core",
+    "minecraft:breeze_rod"
+  ],
+  "result": {
+    "id": "draconicnext:draconic_mace",
+    "count": 1
+  },
+  "transform": {
+    "type": "copy_catalyst"
+  }
+}

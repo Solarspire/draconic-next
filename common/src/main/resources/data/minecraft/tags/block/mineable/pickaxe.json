@@ -1,0 +1,60 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:draconium_block",
+    "draconicnext:charged_draconium_block",
+    "draconicnext:draconic_block",
+    "draconicnext:infused_obsidian",
+    "draconicnext:draconium_ore",
+    "draconicnext:nether_draconium_ore",
+    "draconicnext:end_draconium_ore",
+    "draconicnext:potentiometer",
+    "draconicnext:rain_sensor",
+    "draconicnext:energy_storage_core",
+    "draconicnext:energy_core_stabilizer",
+    "draconicnext:energy_pylon",
+    "draconicnext:creative_rf_source",
+    "draconicnext:particle_generator",
+    "draconicnext:item_dislocation_inhibitor",
+    "draconicnext:dislocator_pedestal",
+    "draconicnext:diss_enchanter",
+    "draconicnext:grinder",
+    "draconicnext:flux_gate",
+    "draconicnext:fluid_gate",
+    "draconicnext:relay_crystal_basic",
+    "draconicnext:relay_crystal_wyvern",
+    "draconicnext:relay_crystal_draconic",
+    "draconicnext:relay_crystal_chaotic",
+    "draconicnext:direct_crystal_basic",
+    "draconicnext:direct_crystal_wyvern",
+    "draconicnext:direct_crystal_draconic",
+    "draconicnext:direct_crystal_chaotic",
+    "draconicnext:fusion_crafting_core",
+    "draconicnext:generator",
+    "draconicnext:energy_infuser",
+    "draconicnext:fusion_crafting_injector_basic",
+    "draconicnext:fusion_crafting_injector_wyvern",
+    "draconicnext:fusion_crafting_injector_draconic",
+    "draconicnext:fusion_crafting_injector_chaotic",
+    {
+      "required": false,
+      "id": "#draconicnext:ported/guardian"
+    },
+    {
+      "required": false,
+      "id": "#draconicnext:ported/machines"
+    },
+    {
+      "required": false,
+      "id": "#draconicnext:ported/reactor"
+    },
+    {
+      "required": false,
+      "id": "#draconicnext:ported/transport"
+    },
+    {
+      "required": false,
+      "id": "#draconicnext:ported/wireless"
+    }
+  ]
+}

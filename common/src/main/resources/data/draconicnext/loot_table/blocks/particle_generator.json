@@ -1,0 +1,28 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "functions": [
+            {
+              "source": "block_entity",
+              "include": [
+                "draconicnext:particle_settings"
+              ],
+              "function": "minecraft:copy_components"
+            }
+          ],
+          "type": "minecraft:item",
+          "name": "draconicnext:particle_generator"
+        }
+      ]
+    }
+  ],
+  "type": "minecraft:block"
+}

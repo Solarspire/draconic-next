@@ -1,0 +1,22 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "wyvern",
+  "energy": 120000000,
+  "catalyst": "minecraft:wither_skeleton_skull",
+  "ingredients": [
+    "minecraft:ender_eye",
+    "minecraft:ender_eye",
+    "minecraft:ender_eye",
+    "minecraft:ender_eye",
+    "minecraft:ender_eye",
+    "minecraft:ender_eye",
+    "draconicnext:draconic_core",
+    "draconicnext:wyvern_core",
+    "draconicnext:draconic_core",
+    "minecraft:ender_eye"
+  ],
+  "result": {
+    "id": "draconicnext:ender_energy_manipulator",
+    "count": 1
+  }
+}

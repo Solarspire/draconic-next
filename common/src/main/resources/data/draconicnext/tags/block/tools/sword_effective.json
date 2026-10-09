@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:sword_efficient",
+    "#minecraft:sword_instantly_mines",
+    "#minecraft:leaves",
+    "#minecraft:wool",
+    "#minecraft:wool_carpets",
+    "#minecraft:replaceable",
+    "minecraft:cobweb"
+  ]
+}

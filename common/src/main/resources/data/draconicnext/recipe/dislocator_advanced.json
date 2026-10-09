@@ -1,0 +1,20 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "wyvern",
+  "energy": 8000000,
+  "catalyst": "draconicnext:dislocator",
+  "ingredients": [
+    "minecraft:ender_pearl",
+    "#c:ingots/draconium",
+    "minecraft:ender_pearl",
+    "#c:ingots/draconium",
+    "minecraft:ender_pearl",
+    "#c:ingots/draconium",
+    "draconicnext:wyvern_core",
+    "#c:ingots/draconium"
+  ],
+  "result": {
+    "id": "draconicnext:dislocator_advanced",
+    "count": 1
+  }
+}

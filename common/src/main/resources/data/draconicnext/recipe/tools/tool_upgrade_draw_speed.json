@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["ABA", "CDC", "ABE"],
+  "key": {"A": "minecraft:lapis_lazuli", "B": "draconicnext:draconic_core", "C": "#c:ingots/draconium", "D": "minecraft:bow", "E": "minecraft:gold_ingot"},
+  "result": {
+    "id": "draconicnext:tool_upgrade_draw_speed",
+    "count": 1
+  }
+}

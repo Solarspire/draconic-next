@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld_mace",
+  "textures": {
+    "layer0": "draconicnext:items/tools/draconic_mace"
+  }
+}

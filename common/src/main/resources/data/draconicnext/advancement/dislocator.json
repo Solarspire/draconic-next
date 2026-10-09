@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:dust",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:dislocator"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:dislocator"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.dislocator"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.dislocator.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

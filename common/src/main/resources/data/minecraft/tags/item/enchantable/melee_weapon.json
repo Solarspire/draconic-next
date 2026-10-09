@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#draconicnext:tools/enchantable_weapon",
+    "draconicnext:wyvern_spear",
+    "draconicnext:draconic_spear"
+  ]
+}

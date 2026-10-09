@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["ABA", "CDC", "AEA"],
+  "key": {"A": "minecraft:lapis_lazuli", "B": "draconicnext:draconic_core", "C": "#c:ingots/draconium", "D": "minecraft:golden_boots", "E": "minecraft:redstone_block"},
+  "result": {
+    "id": "draconicnext:tool_upgrade_move_speed",
+    "count": 1
+  }
+}

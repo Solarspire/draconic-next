@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:draconium_dust"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:draconium_dust"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.dust"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.dust.desc"
+    },
+    "frame": "goal",
+    "background": "minecraft:gui/advancements/backgrounds/end"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

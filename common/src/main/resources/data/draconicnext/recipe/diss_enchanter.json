@@ -1,0 +1,19 @@
+{
+  "key": {
+    "D": "minecraft:enchanting_table",
+    "B": "draconicnext:draconic_core",
+    "A": "minecraft:emerald",
+    "E": "minecraft:bookshelf",
+    "C": "minecraft:enchanted_book"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:diss_enchanter"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "EEE"
+  ]
+}

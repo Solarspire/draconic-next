@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:particle_generator"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:particle_generator"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.particles"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.particles.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

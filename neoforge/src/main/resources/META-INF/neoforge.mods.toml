@@ -1,0 +1,37 @@
+modLoader="javafml"
+loaderVersion="[0,)"
+license="Draconic Next License 1.0 (code); CC BY-NC-SA 4.0 (assets)"
+issueTrackerURL="https://code.solarspire.net/Deadstar/Draconic-NEXT/issues"
+[[mixins]]
+config="draconicnext.mixins.json"
+[[mixins]]
+config="draconicnext.world.mixins.json"
+[[mixins]]
+config="draconicnext.armor.mixins.json"
+[[mixins]]
+config="draconicnext.machines.mixins.json"
+[[mixins]]
+config="draconicnext.tools.mixins.json"
+[[mods]]
+modId="draconicnext"
+version="${version}"
+displayName="Draconic Next"
+displayURL="https://code.solarspire.net/Deadstar/Draconic-NEXT"
+authors="Solar Spire fork contributors"
+credits="Based on Draconic Evolution by brandon3055 (https://github.com/brandon3055/Draconic-Evolution). Draconic Next is an unofficial reimagining and is not affiliated with or endorsed by brandon3055. Derived assets are CC BY-NC-SA 4.0."
+description='''Draconic Next is an unofficial, independent reimagining of Draconic Evolution for Minecraft 26.2 on NeoForge and Fabric. Early alpha; rewrite in progress. Not affiliated with or endorsed by brandon3055.'''
+[[dependencies.draconicnext]]
+modId="neoforge"
+type="required"
+versionRange="[26.2.0.88,26.3)"
+side="BOTH"
+[[dependencies.draconicnext]]
+modId="minecraft"
+type="required"
+versionRange="[26.2,26.3)"
+side="BOTH"
+[[dependencies.draconicnext]]
+modId="jade"
+type="optional"
+versionRange="[26.2.0,)"
+side="BOTH"

@@ -1,0 +1,16 @@
+{
+  "key": {
+    "A": "minecraft:diamond",
+    "B": "draconicnext:particle_generator"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:energy_core_stabilizer"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "A A",
+    " B ",
+    "A A"
+  ]
+}

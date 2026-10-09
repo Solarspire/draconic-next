@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core3",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:draconic_mace"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:draconic_mace"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.dmace"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.dmace.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

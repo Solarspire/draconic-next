@@ -1,0 +1,55 @@
+# Gradle
+.gradle/
+**/.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+local.properties
+
+# Run directories, logs and crash reports
+**/run/
+**/runs/
+**/logs/
+*.log
+crash-reports/
+hs_err_pid*.log
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.vscode/
+.settings/
+.project
+.classpath
+**/bin/
+.factorypath
+
+# Python helpers (scripts/voxel-models)
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local only: design docs, tooling scripts and drafts
+docs/
+scripts/
+LICENSE.draft.md
+
+# AI assistant files
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.codex/
+.cursor/
+.cursorrules
+.github/copilot-instructions.md
+.aider*
+.continue/

@@ -1,0 +1,436 @@
+{
+  "variants": {
+    "facing=down,power=0": {
+      "model": "draconicnext:block/potentiometer",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=1": {
+      "model": "draconicnext:block/potentiometer_1",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=2": {
+      "model": "draconicnext:block/potentiometer_2",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=3": {
+      "model": "draconicnext:block/potentiometer_3",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=4": {
+      "model": "draconicnext:block/potentiometer_4",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=5": {
+      "model": "draconicnext:block/potentiometer_5",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=6": {
+      "model": "draconicnext:block/potentiometer_6",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=7": {
+      "model": "draconicnext:block/potentiometer_7",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=8": {
+      "model": "draconicnext:block/potentiometer_8",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=9": {
+      "model": "draconicnext:block/potentiometer_9",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=10": {
+      "model": "draconicnext:block/potentiometer_10",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=11": {
+      "model": "draconicnext:block/potentiometer_11",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=12": {
+      "model": "draconicnext:block/potentiometer_12",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=13": {
+      "model": "draconicnext:block/potentiometer_13",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=14": {
+      "model": "draconicnext:block/potentiometer_14",
+      "x": 180,
+      "y": 180
+    },
+    "facing=down,power=15": {
+      "model": "draconicnext:block/potentiometer_15",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,power=0": {
+      "model": "draconicnext:block/potentiometer"
+    },
+    "facing=up,power=1": {
+      "model": "draconicnext:block/potentiometer_1"
+    },
+    "facing=up,power=2": {
+      "model": "draconicnext:block/potentiometer_2"
+    },
+    "facing=up,power=3": {
+      "model": "draconicnext:block/potentiometer_3"
+    },
+    "facing=up,power=4": {
+      "model": "draconicnext:block/potentiometer_4"
+    },
+    "facing=up,power=5": {
+      "model": "draconicnext:block/potentiometer_5"
+    },
+    "facing=up,power=6": {
+      "model": "draconicnext:block/potentiometer_6"
+    },
+    "facing=up,power=7": {
+      "model": "draconicnext:block/potentiometer_7"
+    },
+    "facing=up,power=8": {
+      "model": "draconicnext:block/potentiometer_8"
+    },
+    "facing=up,power=9": {
+      "model": "draconicnext:block/potentiometer_9"
+    },
+    "facing=up,power=10": {
+      "model": "draconicnext:block/potentiometer_10"
+    },
+    "facing=up,power=11": {
+      "model": "draconicnext:block/potentiometer_11"
+    },
+    "facing=up,power=12": {
+      "model": "draconicnext:block/potentiometer_12"
+    },
+    "facing=up,power=13": {
+      "model": "draconicnext:block/potentiometer_13"
+    },
+    "facing=up,power=14": {
+      "model": "draconicnext:block/potentiometer_14"
+    },
+    "facing=up,power=15": {
+      "model": "draconicnext:block/potentiometer_15"
+    },
+    "facing=north,power=0": {
+      "model": "draconicnext:block/potentiometer",
+      "x": 90
+    },
+    "facing=north,power=1": {
+      "model": "draconicnext:block/potentiometer_1",
+      "x": 90
+    },
+    "facing=north,power=2": {
+      "model": "draconicnext:block/potentiometer_2",
+      "x": 90
+    },
+    "facing=north,power=3": {
+      "model": "draconicnext:block/potentiometer_3",
+      "x": 90
+    },
+    "facing=north,power=4": {
+      "model": "draconicnext:block/potentiometer_4",
+      "x": 90
+    },
+    "facing=north,power=5": {
+      "model": "draconicnext:block/potentiometer_5",
+      "x": 90
+    },
+    "facing=north,power=6": {
+      "model": "draconicnext:block/potentiometer_6",
+      "x": 90
+    },
+    "facing=north,power=7": {
+      "model": "draconicnext:block/potentiometer_7",
+      "x": 90
+    },
+    "facing=north,power=8": {
+      "model": "draconicnext:block/potentiometer_8",
+      "x": 90
+    },
+    "facing=north,power=9": {
+      "model": "draconicnext:block/potentiometer_9",
+      "x": 90
+    },
+    "facing=north,power=10": {
+      "model": "draconicnext:block/potentiometer_10",
+      "x": 90
+    },
+    "facing=north,power=11": {
+      "model": "draconicnext:block/potentiometer_11",
+      "x": 90
+    },
+    "facing=north,power=12": {
+      "model": "draconicnext:block/potentiometer_12",
+      "x": 90
+    },
+    "facing=north,power=13": {
+      "model": "draconicnext:block/potentiometer_13",
+      "x": 90
+    },
+    "facing=north,power=14": {
+      "model": "draconicnext:block/potentiometer_14",
+      "x": 90
+    },
+    "facing=north,power=15": {
+      "model": "draconicnext:block/potentiometer_15",
+      "x": 90
+    },
+    "facing=south,power=0": {
+      "model": "draconicnext:block/potentiometer",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=1": {
+      "model": "draconicnext:block/potentiometer_1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=2": {
+      "model": "draconicnext:block/potentiometer_2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=3": {
+      "model": "draconicnext:block/potentiometer_3",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=4": {
+      "model": "draconicnext:block/potentiometer_4",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=5": {
+      "model": "draconicnext:block/potentiometer_5",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=6": {
+      "model": "draconicnext:block/potentiometer_6",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=7": {
+      "model": "draconicnext:block/potentiometer_7",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=8": {
+      "model": "draconicnext:block/potentiometer_8",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=9": {
+      "model": "draconicnext:block/potentiometer_9",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=10": {
+      "model": "draconicnext:block/potentiometer_10",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=11": {
+      "model": "draconicnext:block/potentiometer_11",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=12": {
+      "model": "draconicnext:block/potentiometer_12",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=13": {
+      "model": "draconicnext:block/potentiometer_13",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=14": {
+      "model": "draconicnext:block/potentiometer_14",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,power=15": {
+      "model": "draconicnext:block/potentiometer_15",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,power=0": {
+      "model": "draconicnext:block/potentiometer",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=1": {
+      "model": "draconicnext:block/potentiometer_1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=2": {
+      "model": "draconicnext:block/potentiometer_2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=3": {
+      "model": "draconicnext:block/potentiometer_3",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=4": {
+      "model": "draconicnext:block/potentiometer_4",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=5": {
+      "model": "draconicnext:block/potentiometer_5",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=6": {
+      "model": "draconicnext:block/potentiometer_6",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=7": {
+      "model": "draconicnext:block/potentiometer_7",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=8": {
+      "model": "draconicnext:block/potentiometer_8",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=9": {
+      "model": "draconicnext:block/potentiometer_9",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=10": {
+      "model": "draconicnext:block/potentiometer_10",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=11": {
+      "model": "draconicnext:block/potentiometer_11",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=12": {
+      "model": "draconicnext:block/potentiometer_12",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=13": {
+      "model": "draconicnext:block/potentiometer_13",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=14": {
+      "model": "draconicnext:block/potentiometer_14",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,power=15": {
+      "model": "draconicnext:block/potentiometer_15",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,power=0": {
+      "model": "draconicnext:block/potentiometer",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=1": {
+      "model": "draconicnext:block/potentiometer_1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=2": {
+      "model": "draconicnext:block/potentiometer_2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=3": {
+      "model": "draconicnext:block/potentiometer_3",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=4": {
+      "model": "draconicnext:block/potentiometer_4",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=5": {
+      "model": "draconicnext:block/potentiometer_5",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=6": {
+      "model": "draconicnext:block/potentiometer_6",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=7": {
+      "model": "draconicnext:block/potentiometer_7",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=8": {
+      "model": "draconicnext:block/potentiometer_8",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=9": {
+      "model": "draconicnext:block/potentiometer_9",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=10": {
+      "model": "draconicnext:block/potentiometer_10",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=11": {
+      "model": "draconicnext:block/potentiometer_11",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=12": {
+      "model": "draconicnext:block/potentiometer_12",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=13": {
+      "model": "draconicnext:block/potentiometer_13",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=14": {
+      "model": "draconicnext:block/potentiometer_14",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,power=15": {
+      "model": "draconicnext:block/potentiometer_15",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

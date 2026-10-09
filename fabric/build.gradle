@@ -1,0 +1,91 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+base { archivesName = "${rootProject.archive_base_name}-fabric" }
+loom {
+    mods {
+        draconicnext {
+            sourceSet sourceSets.main
+            sourceSet project(':common').sourceSets.main
+            sourceSet project(':api').sourceSets.main
+            sourceSet project(':core').sourceSets.main
+        }
+    }
+}
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    implementation project(':api')
+    implementation project(':core')
+    implementation project(':common')
+    compileOnly 'teamreborn:energy:5.0.0'
+    testImplementation 'teamreborn:energy:5.0.0'
+}
+repositories { maven { url = 'https://maven.techreborn.ovh/' } }
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'de_port_smoke'
+        enableGameTests = false
+        enableClientGameTests = true
+    }
+}
+sourceSets.gametest.java.srcDir(project(':common').file('src/verification/java'))
+dependencies {
+    gametestCompileOnly 'teamreborn:energy:5.0.0'
+    if (project.hasProperty('native_energy')) gametestRuntimeOnly 'teamreborn:energy:5.0.0'
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    if (project.hasProperty('native_energy')) productionRuntimeMods 'teamreborn:energy:5.0.0'
+}
+tasks.register('worldTestJar', Jar) {
+    archiveClassifier = 'world-test'
+    from(sourceSets.gametest.output)
+}
+tasks.register('runProductionWorldTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    jvmArgs.add('-Dfabric.client.gametest')
+    mods.from(tasks.named('worldTestJar'))
+    runDir = layout.projectDirectory.dir('build/run/productionWorldTest')
+    doLast {
+        def directory = file('build/run/productionWorldTest')
+        def report = new File(directory, 'port-checks.txt')
+        if (!report.isFile() || !report.text.startsWith('Minecraft 26.2 Fabric world checks passed:')) {
+            throw new GradleException('Packaged Fabric world checks did not complete')
+        }
+        def log = new File(directory, 'logs/latest.log')
+        if (log.isFile() && (log.text.contains('Missing textures in model draconicnext:') || log.text.contains('Duplicate sprite draconicnext:') || log.text.contains('Missing particle sprites: draconicnext:'))) {
+            throw new GradleException('Packaged Fabric models contain missing textures')
+        }
+    }
+}
+tasks.named('runClientGameTest') {
+    enabled = project.hasProperty('world_checks')
+    doLast {
+        def log = file('build/run/clientGameTest/logs/latest.log')
+        if (log.isFile() && (log.text.contains('Missing textures in model draconicnext:') || log.text.contains('Duplicate sprite draconicnext:') || log.text.contains('Missing particle sprites: draconicnext:'))) {
+            throw new GradleException('Draconic Next models contain missing textures; inspect the client log')
+        }
+    }
+}
+tasks.named('processResources') {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+tasks.named('jar') {
+    from(project(':api').sourceSets.main.output)
+    from(project(':core').sourceSets.main.output)
+    from(project(':common').sourceSets.main.output)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+tasks.named('sourcesJar') {
+    from(project(':api').sourceSets.main.allSource)
+    from(project(':core').sourceSets.main.allSource)
+    from(project(':common').sourceSets.main.allSource)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+tasks.register('transactionTest', JavaExec) {
+    group = 'verification'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'net.solarspire.draconicnext.fabric.FabricEnergyContractTest'
+}
+tasks.named('test') { enabled = false }
+tasks.named('check') { dependsOn transactionTest }

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:wyvern_pick",
+    "draconicnext:wyvern_shovel",
+    "draconicnext:wyvern_axe",
+    "draconicnext:draconic_pick",
+    "draconicnext:draconic_shovel",
+    "draconicnext:draconic_axe",
+    "draconicnext:draconic_staff_of_power"
+  ]
+}

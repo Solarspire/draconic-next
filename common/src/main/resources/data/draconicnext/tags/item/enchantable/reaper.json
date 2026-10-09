@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:enchantable/weapon",
+    {
+      "id": "#draconicnext:tools/enchantable_weapon",
+      "required": false
+    }
+  ]
+}

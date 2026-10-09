@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "minecraft:redstone_block",
+    "A": "#c:ingots/draconium",
+    "C": "draconicnext:draconic_core"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:wyvern_energy_core"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ]
+}

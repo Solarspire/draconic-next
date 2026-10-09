@@ -1,0 +1,20 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "chaotic",
+  "energy": 128000000,
+  "catalyst": "draconicnext:reactor_stabilizer_frame",
+  "ingredients": [
+    "#c:ingots/awakened_draconium",
+    "draconicnext:draconic_energy_core",
+    "draconicnext:reactor_rotor_assembly",
+    "draconicnext:reactor_focus_ring",
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:chaotic_core",
+    "#c:ingots/awakened_draconium"
+  ],
+  "result": {
+    "id": "draconicnext:reactor_stabilizer",
+    "count": 1
+  }
+}

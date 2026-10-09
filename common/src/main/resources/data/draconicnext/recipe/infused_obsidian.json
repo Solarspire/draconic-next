@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ],
+  "key": {
+    "A": "minecraft:blaze_powder",
+    "B": "minecraft:obsidian",
+    "C": "draconicnext:draconium_dust"
+  },
+  "result": {
+    "id": "draconicnext:infused_obsidian",
+    "count": 1
+  }
+}

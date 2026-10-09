@@ -1,0 +1,8 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "basic",
+  "energy": 128,
+  "catalyst": "draconicnext:draconic_core",
+  "ingredients": ["minecraft:iron_ingot", "minecraft:gold_ingot"],
+  "result": {"id": "minecraft:diamond", "count": 1}
+}

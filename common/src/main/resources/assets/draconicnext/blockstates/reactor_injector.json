@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "draconicnext:block/reactor_injector"
+    },
+    "facing=down": {
+      "model": "draconicnext:block/reactor_injector",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "draconicnext:block/reactor_injector",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "draconicnext:block/reactor_injector",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "draconicnext:block/reactor_injector",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "draconicnext:block/reactor_injector",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

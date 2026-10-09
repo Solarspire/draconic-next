@@ -1,0 +1,19 @@
+{
+  "key": {
+    "D": "draconicnext:draconic_core",
+    "B": "draconicnext:potentiometer",
+    "A": "minecraft:iron_ingot",
+    "E": "minecraft:comparator",
+    "C": "minecraft:redstone_block"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:flux_gate"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "AEA"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "draconicnext:direct_crystal_wyvern",
+    "draconicnext:direct_crystal_wyvern"
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "count": 1,
+    "id": "draconicnext:relay_crystal_wyvern"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "BCC"
+  ],
+  "key": {
+    "A": "#c:ingots/awakened_draconium",
+    "B": "draconicnext:draconic_core",
+    "C": "#c:ingots/draconium"
+  },
+  "result": {
+    "id": "draconicnext:reactor_inner_rotor",
+    "count": 1
+  }
+}

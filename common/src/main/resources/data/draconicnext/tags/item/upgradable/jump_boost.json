@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#draconicnext:upgradable/armor/jump_boost", "required": false},
+    {"id": "#draconicnext:upgradable/bows/jump_boost", "required": false}
+  ]
+}

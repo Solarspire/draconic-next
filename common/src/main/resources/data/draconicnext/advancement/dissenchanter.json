@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:diss_enchanter"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:diss_enchanter"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.dissenchanter"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.dissenchanter.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

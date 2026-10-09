@@ -1,0 +1,8 @@
+{
+  "description": {
+    "translate": "item.record.guardian_incantation.desc"
+  },
+  "sound_event": "draconicnext:guardian_incantation",
+  "comparator_output": 1,
+  "length_in_seconds": 433.033469
+}

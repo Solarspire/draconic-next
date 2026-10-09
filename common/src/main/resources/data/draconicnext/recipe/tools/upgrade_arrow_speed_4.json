@@ -1,0 +1,25 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "chaotic",
+  "energy": 2048000000,
+  "catalyst": "#draconicnext:upgradable/arrow_speed",
+  "ingredients": [
+    "draconicnext:wyvern_core",
+    "draconicnext:wyvern_core",
+    "draconicnext:awakened_core",
+    "draconicnext:awakened_core",
+    "minecraft:dragon_egg",
+    "minecraft:dragon_egg",
+    "draconicnext:chaotic_core",
+    "draconicnext:tool_upgrade_arrow_speed"
+  ],
+  "result": {
+    "id": "draconicnext:tool_upgrade_arrow_speed",
+    "count": 1
+  },
+  "transform": {
+    "type": "upgrade",
+    "upgrade": "arrow_speed",
+    "level": 4
+  }
+}

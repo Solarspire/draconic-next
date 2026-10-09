@@ -1,0 +1,2 @@
+// The root build supplies the stable API dependency and shared contract checks
+// to this project, including when -Pcore_directory selects another provider.

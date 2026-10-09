@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "minecraft:gold_ingot",
+    "A": "#c:ingots/draconium",
+    "C": "minecraft:diamond"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:draconic_core"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ]
+}

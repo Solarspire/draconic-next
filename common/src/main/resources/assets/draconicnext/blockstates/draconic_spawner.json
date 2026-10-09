@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "draconicnext:block/stabilized_spawner"
+    }
+  }
+}

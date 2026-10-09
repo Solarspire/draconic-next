@@ -1,0 +1,18 @@
+{
+  "key": {
+    "D": "minecraft:enchanting_table",
+    "B": "draconicnext:energy_core_stabilizer",
+    "A": "#c:ingots/draconium",
+    "C": "draconicnext:draconic_core"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:energy_infuser"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "ACA"
+  ]
+}

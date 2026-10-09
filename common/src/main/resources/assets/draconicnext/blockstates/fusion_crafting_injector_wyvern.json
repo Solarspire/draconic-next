@@ -1,0 +1,29 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "draconicnext:block/fusion_crafting_injector_wyvern"
+    },
+    "facing=down": {
+      "model": "draconicnext:block/fusion_crafting_injector_wyvern",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "draconicnext:block/fusion_crafting_injector_wyvern",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "draconicnext:block/fusion_crafting_injector_wyvern",
+      "x": 270
+    },
+    "facing=east": {
+      "model": "draconicnext:block/fusion_crafting_injector_wyvern",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "draconicnext:block/fusion_crafting_injector_wyvern",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

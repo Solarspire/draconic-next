@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "draconicnext:draconium_dust",
+    "A": "minecraft:blaze_powder",
+    "C": "minecraft:ender_eye"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:dislocator"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "chaotic",
+  "energy": 2048000000,
+  "catalyst": "#draconicnext:upgradable/arrow_dmg",
+  "ingredients": [
+    "draconicnext:wyvern_core",
+    "draconicnext:wyvern_core",
+    "draconicnext:awakened_core",
+    "draconicnext:awakened_core",
+    "minecraft:dragon_egg",
+    "minecraft:dragon_egg",
+    "draconicnext:chaotic_core",
+    "draconicnext:tool_upgrade_arrow_dmg"
+  ],
+  "result": {
+    "id": "draconicnext:tool_upgrade_arrow_dmg",
+    "count": 1
+  },
+  "transform": {
+    "type": "upgrade",
+    "upgrade": "arrow_dmg",
+    "level": 4
+  }
+}

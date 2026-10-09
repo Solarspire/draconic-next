@@ -1,0 +1,17 @@
+{
+  "key": {
+    "B": "draconicnext:relay_crystal_basic",
+    "A": "draconicnext:wyvern_energy_core",
+    "C": "draconicnext:draconic_core"
+  },
+  "result": {
+    "count": 4,
+    "id": "draconicnext:relay_crystal_wyvern"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ]
+}

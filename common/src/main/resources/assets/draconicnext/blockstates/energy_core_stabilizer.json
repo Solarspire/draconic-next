@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "draconicnext:block/energy_core_stabilizer"
+    },
+    "formed=true": {
+      "model": "draconicnext:block/energy_core_part"
+    }
+  }
+}

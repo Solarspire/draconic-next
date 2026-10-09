@@ -1,0 +1,29 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "draconicnext:block/fusion_crafting_injector_chaotic"
+    },
+    "facing=down": {
+      "model": "draconicnext:block/fusion_crafting_injector_chaotic",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "draconicnext:block/fusion_crafting_injector_chaotic",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "draconicnext:block/fusion_crafting_injector_chaotic",
+      "x": 270
+    },
+    "facing=east": {
+      "model": "draconicnext:block/fusion_crafting_injector_chaotic",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "draconicnext:block/fusion_crafting_injector_chaotic",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "EFE"
+  ],
+  "key": {
+    "A": "minecraft:lapis_lazuli",
+    "B": "minecraft:ender_eye",
+    "C": "minecraft:redstone",
+    "D": "#c:ingots/draconium",
+    "E": "minecraft:iron_ingot",
+    "F": "draconicnext:draconic_core"
+  },
+  "result": {
+    "id": "draconicnext:entity_detector",
+    "count": 1
+  }
+}

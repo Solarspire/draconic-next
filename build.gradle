@@ -1,0 +1,56 @@
+plugins {
+    id 'base'
+    id 'net.neoforged.moddev' version '2.0.147' apply false
+    id 'net.fabricmc.fabric-loom' version '1.18.2' apply false
+}
+subprojects {
+    apply plugin: 'java-library'
+    group = rootProject.mod_group
+    version = rootProject.mod_version
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(25)
+        withSourcesJar()
+    }
+    repositories { mavenCentral() }
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+    tasks.withType(Jar).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+        from(rootProject.file('LICENSE'))
+    }
+}
+project(':core') {
+    dependencies { api project(':api') }
+    sourceSets.test.java.srcDir(project(':api').file('src/contract/java'))
+    tasks.register('contractTest', JavaExec) {
+        group = 'verification'
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'net.solarspire.draconicnext.api.contract.CoreContractTest'
+        enableAssertions = true
+    }
+    tasks.named('test') { enabled = false }
+    tasks.named('check') { dependsOn contractTest }
+}
+tasks.register('verifyBoundaries') {
+    group = 'verification'
+    description = 'Reject dependencies that couple the core or shared code to a platform.'
+    def sourceFiles = files(fileTree('api/src'), fileTree(project(':core').file('src')), fileTree('common/src'))
+    inputs.files(sourceFiles)
+    doLast {
+        sourceFiles.filter { it.name.endsWith('.java') }.each { source ->
+            def text = source.getText('UTF-8')
+            def forbidden = ['com.brandon3055.', 'codechicken.', 'net.minecraftforge.',
+                             'net.neoforged.', 'net.fabricmc.', 'org.lwjgl.opengl.']
+            if (!source.toPath().startsWith(file('common').toPath())) forbidden += ['net.minecraft.', 'com.mojang.']
+            forbidden.each { dependency ->
+                if (text.contains(dependency)) throw new GradleException("Forbidden dependency ${dependency} in ${source}")
+            }
+            if (source.toPath().startsWith(file('common').toPath()) && text.contains('net.solarspire.draconicnext.core.')) {
+                throw new GradleException("Common code must receive the core through API contracts: ${source}")
+            }
+        }
+    }
+}
+tasks.named('check') { dependsOn 'verifyBoundaries', ':core:check', ':neoforge:check', ':fabric:check' }
+tasks.named('build') { dependsOn ':neoforge:build', ':fabric:build' }

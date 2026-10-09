@@ -1,0 +1,145 @@
+plugins { id 'net.neoforged.moddev' }
+base { archivesName = "${rootProject.archive_base_name}-neoforge" }
+sourceSets { smoke }
+sourceSets.smoke.java.srcDir(project(':common').file('src/verification/java'))
+sourceSets.smoke.compileClasspath += sourceSets.main.runtimeClasspath
+sourceSets.smoke.runtimeClasspath += sourceSets.main.runtimeClasspath
+neoForge {
+    version = rootProject.neo_version
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+        smokeServer {
+            server()
+            programArgument '--nogui'
+            gameDirectory = file('build/smoke-server')
+            systemProperty 'draconicnext.smoke', 'true'
+        }
+        packagedServer {
+            server()
+            programArgument '--nogui'
+            gameDirectory = file('build/packaged-server')
+            systemProperty 'draconicnext.smoke', 'true'
+            systemProperty 'draconicnext.packaged', 'true'
+        }
+        packagedClient {
+            client()
+            gameDirectory = file('build/packaged-client')
+            systemProperty 'draconicnext.client_checks', 'true'
+        }
+    }
+    mods {
+        draconicnext {
+            sourceSet sourceSets.main
+            sourceSet project(':common').sourceSets.main
+            sourceSet project(':api').sourceSets.main
+            sourceSet project(':core').sourceSets.main
+        }
+        de_port_smoke { sourceSet sourceSets.smoke }
+    }
+}
+neoForge.runs.client.loadedMods = [neoForge.mods.draconicnext]
+neoForge.runs.server.loadedMods = [neoForge.mods.draconicnext]
+neoForge.runs.packagedServer.loadedMods = [neoForge.mods.de_port_smoke]
+neoForge.runs.packagedClient.loadedMods = [neoForge.mods.de_port_smoke]
+dependencies {
+    implementation project(':api')
+    implementation project(':core')
+    implementation project(':common')
+}
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+tasks.named('processResources') {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: project.version }
+}
+tasks.named('jar') {
+    from(project(':api').sourceSets.main.output)
+    from(project(':core').sourceSets.main.output)
+    from(project(':common').sourceSets.main.output)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+tasks.named('sourcesJar') {
+    from(project(':api').sourceSets.main.allSource)
+    from(project(':core').sourceSets.main.allSource)
+    from(project(':common').sourceSets.main.allSource)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+tasks.register('transactionTest', JavaExec) {
+    group = 'verification'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'net.solarspire.draconicnext.neoforge.NeoForgeEnergyContractTest'
+}
+tasks.named('test') { enabled = false }
+tasks.named('check') { dependsOn transactionTest }
+tasks.named('check') { dependsOn compileSmokeJava }
+tasks.register('prepareSmokeWorld') {
+    doLast {
+        def directory = file('build/smoke-server')
+        directory.mkdirs()
+        new File(directory, 'port-checks.txt').delete()
+        new File(directory, 'server.properties').text = '''server-ip=127.0.0.1
+server-port=25585
+online-mode=true
+level-name=port-smoke
+level-type=minecraft:flat
+generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}
+view-distance=2
+simulation-distance=2
+max-players=1
+enable-query=false
+enable-rcon=false
+'''
+    }
+}
+tasks.named('runSmokeServer') {
+    dependsOn prepareSmokeWorld
+    doLast {
+        def report = file('build/smoke-server/port-checks.txt')
+        if (!report.isFile() || !report.text.startsWith('Minecraft 26.2 server checks passed:')) {
+            throw new GradleException(report.isFile() ? report.text : 'Server checks did not run')
+        }
+    }
+}
+tasks.register('preparePackagedWorld') {
+    dependsOn jar, prepareSmokeWorld
+    doLast {
+        def directory = file('build/packaged-server')
+        directory.mkdirs()
+        new File(directory, 'port-checks.txt').delete()
+        new File(directory, 'server.properties').text = file('build/smoke-server/server.properties').text.replace('25585', '25586')
+        copy { from tasks.jar.archiveFile; into new File(directory, 'mods') }
+    }
+}
+tasks.named('runPackagedServer') {
+    dependsOn preparePackagedWorld
+    doLast {
+        def report = file('build/packaged-server/port-checks.txt')
+        if (!report.isFile() || !report.text.startsWith('Minecraft 26.2 server checks passed:')) {
+            throw new GradleException(report.isFile() ? report.text : 'Packaged server checks did not run')
+        }
+    }
+}
+tasks.register('preparePackagedClient') {
+    dependsOn jar
+    doLast {
+        def directory = file('build/packaged-client')
+        directory.mkdirs()
+        new File(directory, 'client-checks.txt').delete()
+        copy { from tasks.jar.archiveFile; into new File(directory, 'mods') }
+    }
+}
+tasks.named('runPackagedClient') {
+    dependsOn preparePackagedClient
+    doLast {
+        def report = file('build/packaged-client/client-checks.txt')
+        if (!report.isFile() || !report.text.startsWith('Minecraft 26.2 NeoForge client checks passed:')) {
+            throw new GradleException(report.isFile() ? report.text : 'Packaged client checks did not run')
+        }
+        def log = file('build/packaged-client/logs/latest.log')
+        if (log.isFile() && (log.text.contains('Missing textures in model draconicnext:') || log.text.contains('Duplicate sprite draconicnext:') || log.text.contains('Missing particle sprites: draconicnext:'))) {
+            throw new GradleException('Packaged NeoForge models contain missing or duplicate textures')
+        }
+    }
+}

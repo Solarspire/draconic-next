@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:wyvern_pick",
+    "draconicnext:wyvern_shovel",
+    "draconicnext:wyvern_axe",
+    "draconicnext:draconic_pick",
+    "draconicnext:draconic_shovel",
+    "draconicnext:draconic_axe",
+    "draconicnext:draconic_staff_of_power",
+    "draconicnext:draconic_hoe",
+    {"id": "#draconicnext:upgradable/armor/dig_aoe", "required": false},
+    {"id": "#draconicnext:upgradable/bows/dig_aoe", "required": false}
+  ]
+}

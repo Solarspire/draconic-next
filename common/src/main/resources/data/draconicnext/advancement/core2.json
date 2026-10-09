@@ -1,0 +1,32 @@
+{
+  "parent": "draconicnext:core",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "draconicnext:wyvern_core"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "draconicnext:wyvern_core"
+    },
+    "title": {
+      "translate": "achievement.draconicnext.core2"
+    },
+    "description": {
+      "translate": "achievement.draconicnext.core2.desc"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "key": {
+    "D": "draconicnext:draconic_core",
+    "B": "minecraft:diamond",
+    "A": "#c:ingots/draconium",
+    "C": "minecraft:blaze_rod"
+  },
+  "result": {
+    "count": 1,
+    "id": "draconicnext:crystal_binder"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " AB",
+    " CA",
+    "D  "
+  ]
+}

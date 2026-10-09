@@ -1,0 +1,22 @@
+{
+  "type": "draconicnext:fusion",
+  "tier": "chaotic",
+  "energy": 160000000,
+  "catalyst": "draconicnext:wyvern_core",
+  "ingredients": [
+    "#c:ingots/draconium",
+    "draconicnext:reactor_inner_rotor",
+    "draconicnext:reactor_inner_rotor",
+    "draconicnext:reactor_inner_rotor",
+    "#c:ingots/draconium",
+    "#c:ingots/draconium",
+    "minecraft:iron_ingot",
+    "draconicnext:reactor_inner_rotor",
+    "minecraft:iron_ingot",
+    "#c:ingots/draconium"
+  ],
+  "result": {
+    "id": "draconicnext:reactor_injector",
+    "count": 1
+  }
+}

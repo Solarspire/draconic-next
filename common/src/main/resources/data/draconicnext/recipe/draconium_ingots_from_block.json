@@ -1,0 +1,10 @@
+{
+  "ingredients": [
+    "draconicnext:draconium_block"
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "count": 9,
+    "id": "draconicnext:draconium_ingot"
+  }
+}

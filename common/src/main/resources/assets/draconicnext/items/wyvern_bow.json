@@ -1,0 +1,137 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_false": {
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": "gui",
+          "model": {
+            "type": "minecraft:model",
+            "model": "draconicnext:item/wyvern_bow"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:special",
+        "base": "draconicnext:item/wyvern_bow",
+        "model": {
+          "type": "draconicnext:obj",
+          "model": "draconicnext:models/obj/item/tools/wyvern_bow00.obj",
+          "texture": "draconicnext:textures/items/tools/obj/wyvern_bow00.png",
+          "color": [0.8, 0.8, 0.8]
+        }
+      }
+    },
+    "on_true": {
+      "type": "minecraft:range_dispatch",
+      "property": "draconicnext:bow_draw",
+      "scale": 3,
+      "entries": [
+        {
+          "threshold": 1,
+          "model": {
+            "type": "minecraft:select",
+            "property": "minecraft:display_context",
+            "cases": [
+              {
+                "when": "gui",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "draconicnext:item/wyvern_bow01"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:special",
+              "base": "draconicnext:item/wyvern_bow01",
+              "model": {
+                "type": "draconicnext:obj",
+                "model": "draconicnext:models/obj/item/tools/wyvern_bow01.obj",
+                "texture": "draconicnext:textures/items/tools/obj/wyvern_bow01.png",
+                "color": [0.8, 0.8, 0.8]
+              }
+            }
+          }
+        },
+        {
+          "threshold": 2,
+          "model": {
+            "type": "minecraft:select",
+            "property": "minecraft:display_context",
+            "cases": [
+              {
+                "when": "gui",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "draconicnext:item/wyvern_bow02"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:special",
+              "base": "draconicnext:item/wyvern_bow02",
+              "model": {
+                "type": "draconicnext:obj",
+                "model": "draconicnext:models/obj/item/tools/wyvern_bow02.obj",
+                "texture": "draconicnext:textures/items/tools/obj/wyvern_bow02.png",
+                "color": [0.8, 0.8, 0.8]
+              }
+            }
+          }
+        },
+        {
+          "threshold": 3,
+          "model": {
+            "type": "minecraft:select",
+            "property": "minecraft:display_context",
+            "cases": [
+              {
+                "when": "gui",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "draconicnext:item/wyvern_bow03"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:special",
+              "base": "draconicnext:item/wyvern_bow03",
+              "model": {
+                "type": "draconicnext:obj",
+                "model": "draconicnext:models/obj/item/tools/wyvern_bow03.obj",
+                "texture": "draconicnext:textures/items/tools/obj/wyvern_bow03.png",
+                "color": [0.8, 0.8, 0.8]
+              }
+            }
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:select",
+        "property": "minecraft:display_context",
+        "cases": [
+          {
+            "when": "gui",
+            "model": {
+              "type": "minecraft:model",
+              "model": "draconicnext:item/wyvern_bow"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:special",
+          "base": "draconicnext:item/wyvern_bow",
+          "model": {
+            "type": "draconicnext:obj",
+            "model": "draconicnext:models/obj/item/tools/wyvern_bow00.obj",
+            "texture": "draconicnext:textures/items/tools/obj/wyvern_bow00.png",
+            "color": [0.8, 0.8, 0.8]
+          }
+        }
+      }
+    }
+  }
+}
