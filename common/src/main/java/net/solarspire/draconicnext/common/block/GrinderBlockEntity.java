@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class GrinderBlockEntity extends MachineInventory implements EnergyOwner {
     public static final com.mojang.authlib.GameProfile PROFILE = new com.mojang.authlib.GameProfile(
-            java.util.UUID.fromString("5b5689b9-e43d-4282-a42a-dc916f3616b7"), "[Draconic-Evolution]");
+            java.util.UUID.fromString("e9bf9a46-041c-406e-b0df-010152a874ef"), "[Draconic-Next]");
     private static final TagKey<EntityType<?>> BLACKLIST = TagKey.create(Registries.ENTITY_TYPE, DraconicNext.id("grinder_blacklist"));
     /** Work area: from {@link #NEAR} to {@link #FAR} blocks ahead, {@link #SIDE} to either side, {@link #BELOW} down to {@link #ABOVE} up. */
     public static final int NEAR = 1, FAR = 8, SIDE = 4, BELOW = 1, ABOVE = 3;

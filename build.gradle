@@ -17,6 +17,7 @@ subprojects {
         preserveFileTimestamps = false
         reproducibleFileOrder = true
         from(rootProject.file('LICENSE'))
+        from(rootProject.file('CREDITS.md'))
     }
 }
 project(':core') {

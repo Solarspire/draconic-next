@@ -5,10 +5,11 @@
   "name": "Draconic Next",
   "description": "Draconic Next is an unofficial, independent reimagining of Draconic Evolution for Minecraft 26.2 on NeoForge and Fabric. Early alpha; rewrite in progress. Not affiliated with or endorsed by brandon3055.",
   "authors": [
-    "Solar Spire fork contributors"
+    "Fade and the Draconic Next contributors"
   ],
   "contributors": [
-    "brandon3055 (original Draconic Evolution author; this project is unofficial and not endorsed by him)"
+    "brandon3055 (original Draconic Evolution author; this project is unofficial and not endorsed by him)",
+    "Stella Reine (Chaos Guardian rework parts, adapted with permission)"
   ],
   "contact": {
     "homepage": "https://code.solarspire.net/Deadstar/Draconic-NEXT",

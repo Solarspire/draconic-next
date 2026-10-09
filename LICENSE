@@ -54,9 +54,12 @@ Subject to the conditions of this license, you may, free of charge:
   b. read and study the source code and build it yourself;
   c. make a fork of the repository and modify it, for your own use, for
      testing, for learning, or to prepare contributions to the official
-     project. You may host the source code of such a fork publicly, provided it
-     clearly states that it is not an official release and carries this
-     license. Publishing builds of it is redistribution (section 3);
+     project. You may keep the source code of such a fork in a public code
+     repository (for example as a fork on a code hosting site), provided it
+     carries this license and clearly states that it is not an official
+     release. This is the only form in which a Modified Version may be made
+     public without permission: publishing builds, jar files or releases of it,
+     or offering it as a mod, is redistribution under section 3;
   d. run a Modified Version yourself, including on a server you operate, as
      long as you do not Redistribute it;
   e. Redistribute Unmodified Copies, including in modpacks, server packs and
@@ -81,8 +84,9 @@ may not sell copies of the Software that include the Assets.
 
 3. Modified Versions require written permission
 
-You may not Redistribute a Modified Version, in source or compiled form, unless
-the Licensor has given you prior written permission. Permission can be asked
+Apart from keeping fork source code in a public repository as allowed by
+section 1(c), you may not Redistribute a Modified Version, in source or compiled
+form, unless the Licensor has given you prior written permission. Permission can be asked
 for through the project's repository or the Licensor's other published contact
 channels. The Licensor may grant it with conditions, refuse it, or withdraw it
 for future releases.

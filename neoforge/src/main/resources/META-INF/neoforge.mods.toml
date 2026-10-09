@@ -17,8 +17,8 @@ modId="draconicnext"
 version="${version}"
 displayName="Draconic Next"
 displayURL="https://code.solarspire.net/Deadstar/Draconic-NEXT"
-authors="Solar Spire fork contributors"
-credits="Based on Draconic Evolution by brandon3055 (https://github.com/brandon3055/Draconic-Evolution). Draconic Next is an unofficial reimagining and is not affiliated with or endorsed by brandon3055. Derived assets are CC BY-NC-SA 4.0."
+authors="Fade and the Draconic Next contributors"
+credits="Based on Draconic Evolution by brandon3055 (https://github.com/brandon3055/Draconic-Evolution). Draconic Next is an unofficial reimagining and is not affiliated with or endorsed by brandon3055. Parts of the Chaos Guardian are adapted with permission from Stella Reine's 2026 rework. Derived assets are CC BY-NC-SA 4.0. See CREDITS.md."
 description='''Draconic Next is an unofficial, independent reimagining of Draconic Evolution for Minecraft 26.2 on NeoForge and Fabric. Early alpha; rewrite in progress. Not affiliated with or endorsed by brandon3055.'''
 [[dependencies.draconicnext]]
 modId="neoforge"
