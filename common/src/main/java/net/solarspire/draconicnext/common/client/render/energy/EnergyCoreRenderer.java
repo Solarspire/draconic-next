@@ -66,6 +66,8 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
     public static final class State extends BlockEntityRenderState {
         boolean visible, online, large;
         int tier;
+        /** Custom core colour (0xRRGGBB), or -1 for the charge colour. */
+        int colour = -1;
         float fill, time, clock, growth, radius, spin, beamPhase, beamActivity;
         /** Camera relative to the core block origin (the beams face it). */
         final Vector3f eye = new Vector3f();
@@ -90,6 +92,7 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
         state.visible = controller.phase() != EnergyCoreController.Phase.IDLE;
         state.online = controller.active();
         state.tier = controller.tier();
+        state.colour = entity.colour();
         state.large = controller.stabilizerRule().large();
         long capacity = entity.energy().limits().capacity();
         state.fill = capacity <= 0 ? 0 : (float) Math.min(1, entity.energy().amount() / (double) capacity);
@@ -148,12 +151,16 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
         // Charge colour: violet when empty, rose at half, amber when full (tier 8 to white-gold); the shader core, the
         // fallback core and the stabilizer beams all use it.
         float f = state.fill;
-        int charge = EnergyCoreBeams.chargeRgb(f, state.tier);
+        int charge = net.solarspire.draconicnext.common.block.EnergyCoreColour.at(f, state.tier, state.colour);
         float angle = state.time * state.spin;
         boolean shaders = ShaderSettings.useShaders();
-        // Shader inputs: clock, fill, tier and the forming intensity (vertex alpha).
+        // Shader inputs: clock, fill, tier and the forming intensity (vertex alpha). A custom colour comes in the vertex
+        // colour, flagged by a negative tier.
         float intensity = state.online ? 1 : 0.35F + 0.65F * state.growth;
-        int shaderColour = EnergyFx.argb(intensity, 1, 1, 1), tier = state.tier;
+        int custom = state.colour;
+        int shaderColour = custom < 0 ? EnergyFx.argb(intensity, 1, 1, 1)
+                : EnergyFx.argb(intensity, (custom >> 16 & 0xFF) / 255F, (custom >> 8 & 0xFF) / 255F, (custom & 0xFF) / 255F);
+        int tier = custom < 0 ? state.tier : -state.tier;
         float clock = state.clock, fill = state.fill;
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
@@ -185,7 +192,9 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
                     (matrix, buffer) -> shaderSphere(matrix, buffer, shaderColour, clock, fill, tier));
         } else {
             float alpha = 0.55F + 0.3F * pulse;
-            int outerColour = state.tier == 8 ? EnergyFx.argb(alpha, 1, 0.7F, 0.2F) : EnergyFx.argb(alpha, 0.25F, 0.85F, 1);
+            int outerColour = custom >= 0 ? EnergyFx.argb(alpha, Math.min(1, (custom >> 16 & 0xFF) / 255F * 0.65F + 0.35F),
+                    Math.min(1, (custom >> 8 & 0xFF) / 255F * 0.65F + 0.35F), Math.min(1, (custom & 0xFF) / 255F * 0.65F + 0.35F))
+                    : state.tier == 8 ? EnergyFx.argb(alpha, 1, 0.7F, 0.2F) : EnergyFx.argb(alpha, 0.25F, 0.85F, 1);
             collector.submitCustomGeometry(pose, DERenderTypes.translucentEntity(CORE_OVERLAY),
                     (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, core, 0, 0, outerColour, EnergyFx.light(220), false));
         }

@@ -5,6 +5,7 @@ import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.MachineScreen;
 import net.solarspire.draconicnext.common.client.ui.Button;
 import net.solarspire.draconicnext.common.client.ui.Chrome;
+import net.solarspire.draconicnext.common.client.ui.ColourPicker;
 import net.solarspire.draconicnext.common.client.ui.Eased;
 import net.solarspire.draconicnext.common.client.ui.Fmt;
 import net.solarspire.draconicnext.common.client.ui.Hint;
@@ -22,7 +23,8 @@ import java.util.List;
 /**
  * Energy core control panel. Online it reads out capacity, charge, transfer and the time until full or empty above the
  * energy gauge; offline it lists what the structure still needs. Buttons switch the core, change its tier, assemble it
- * and toggle the build guide; the layer selector above the panel is client-side and read by the core renderer.
+ * and toggle the build guide; the layer selector above the panel is client-side and read by the core renderer. The swatch
+ * in the top right corner opens a colour picker for the core's colour (live, back to the charge colour with "Default").
  */
 public final class EnergyCoreScreen extends MachineScreen {
     /**
@@ -35,6 +37,8 @@ public final class EnergyCoreScreen extends MachineScreen {
     private static final int GOLD = 0xFFAA00, MUTED = 0x555555;
     private final Eased gauge = Eased.bar();
     private Button activate, tierUp, tierDown, guide, assemble, layerDown, layerUp;
+    /** Colour picked but not yet sent, and the last colour sent (-1 = charge colour, -2 = nothing yet). */
+    private int pendingColour = -2, sentColour = -2;
     /** Ticks until the core is full (charging) or empty (draining); 0 when idle. */
     private long etaTicks;
 
@@ -61,6 +65,12 @@ public final class EnergyCoreScreen extends MachineScreen {
         assemble = addRenderableWidget(Button.vanilla(x + 9, y + 109, 162, 12, Fmt.tr("button.de.assembleCore.txt")).onPress(() -> sendButton(ASSEMBLE)));
         layerDown = addRenderableWidget(Button.vanilla(x + 5, y - 13, 70, 12, "Layer-").onPress(() -> layer = Math.clamp(layer - 1, -1, MAX_LAYER)));
         layerUp = addRenderableWidget(Button.vanilla(x + 105, y - 13, 70, 12, "Layer+").onPress(() -> layer = Math.clamp(layer + 1, -1, MAX_LAYER)));
+        var swatch = new net.solarspire.draconicnext.common.client.ui.Skins.Solid(0xFF000000, 0xFF555555, 0xFF777777) {
+            @Override public int fill(Button button, boolean hovered) { return 0xFF000000 | shownColour(); }
+        };
+        addRenderableWidget(new Button(x + imageWidth - 19, y + 4, 14, 10, swatch, "").onPress(() -> overlays.openOnly(new ColourPicker(
+                leftPos + (imageWidth - ColourPicker.WIDTH) / 2, topPos + 14, menu.coreColour(), DEFAULT_SWATCH, true, colour -> pendingColour = colour))));
+        hints.add(Hint.text(x + imageWidth - 19, y + 4, 14, 10, Fmt.tr("gui.draconicnext.energy_core.colour")));
         hints.add(Hint.strings(x + 40, y + 27, imageWidth - 80, 8, () -> List.of(ChatFormatting.GRAY + "[" + Fmt.grouped(menu.capacity()) + " RF]")).delay(0).when(this::online));
         hints.add(Hint.strings(x + 40, y + 48, imageWidth - 80, 8, () -> List.of(ChatFormatting.GRAY + "[" + Fmt.grouped(menu.energy()) + " RF]")).delay(0).when(this::online));
         hints.add(new Hint(x + 5, y + 92, 170, Chrome.GAUGE_WIDTH, () -> Chrome.gaugeText(menu.energy(), menu.capacity())).delay(0).when(this::online));
@@ -68,6 +78,24 @@ public final class EnergyCoreScreen extends MachineScreen {
         refresh();
     }
 
+    /** What the core looks like empty-ish with no custom colour: the violet end of the charge colour. */
+    private static final int DEFAULT_SWATCH = 0x732BFF;
+    private int shownColour() {
+        int colour = pendingColour != -2 ? pendingColour : menu.coreColour();
+        return colour < 0 ? DEFAULT_SWATCH : colour;
+    }
+    @Override protected void containerTick() {
+        super.containerTick();
+        if (pendingColour != -2 && pendingColour != sentColour && ticks % 3 == 0) sendColour();
+    }
+    @Override public void removed() {
+        if (pendingColour != -2 && pendingColour != sentColour) sendColour();
+        super.removed();
+    }
+    private void sendColour() {
+        sentColour = pendingColour;
+        sendButton(pendingColour < 0 ? MachineMenu.CORE_COLOUR_DEFAULT : MachineMenu.CORE_COLOUR_FLAG | pendingColour & 0xFFFFFF);
+    }
     @Override protected void refresh() {
         boolean idle = !online() && !forming();
         if (!online()) {

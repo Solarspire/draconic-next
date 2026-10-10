@@ -10,7 +10,8 @@
 //
 // texCoord0 = sphere coordinates of the rotating mesh (u around, v pole to pole). params.x = clock in seconds, seamless
 // on a 240 s wrap (every animated term below repeats a whole number of times per wrap). params.y = fill 0..1.
-// params.z = tier 1..8. vertexColor.a = forming intensity 0..1.
+// params.z = tier 1..8, negative when the core has a custom colour (picked in the core screen), which then comes in
+// vertexColor.rgb. vertexColor.a = forming intensity 0..1.
 in vec4 vertexColor;
 in vec2 texCoord0;
 in vec3 params;
@@ -75,8 +76,13 @@ vec3 sphereDirection(vec2 uv) {
     return vec3(sin(polar) * cos(around), cos(polar), sin(polar) * sin(around));
 }
 
-// Charge colour: violet when empty, rose at half, amber when full; tier 8 burns toward white-gold at the top.
-vec3 chargeColour(float fill, bool top) {
+// Charge colour: violet when empty, rose at half, amber when full; tier 8 burns toward white-gold at the top. A custom
+// colour runs from a deep shade when empty to a bright, slightly whitened tone when full (EnergyCoreBeams.coreRgb).
+vec3 chargeColour(float fill, bool top, bool custom, vec3 picked) {
+    if (custom) {
+        vec3 colour = mix(picked * 0.55, mix(picked, vec3(1.0), 0.2), fill);
+        return top ? mix(colour, vec3(1.0, 0.92, 0.66), smoothstep(0.55, 1.0, fill) * 0.5) : colour;
+    }
     vec3 colour = deRamp3(fill, vec3(0.45, 0.17, 1.0), vec3(0.95, 0.24, 0.62), vec3(1.0, 0.62, 0.16));
     return top ? mix(colour, vec3(1.0, 0.92, 0.66), smoothstep(0.55, 1.0, fill) * 0.7) : colour;
 }
@@ -95,13 +101,14 @@ float seamLine(float seam, float width) {
 void main() {
     float time = params.x;
     float fill = clamp(params.y, 0.0, 1.0);
-    float tier = params.z;
+    bool custom = params.z < 0.0;
+    float tier = abs(params.z);
     bool top = tier > 7.5;
     float intensity = vertexColor.a;
     vec3 d = sphereDirection(texCoord0);
     vec3 view = normalize(-viewPosition);
     float facing = abs(dot(normalize(viewNormal), view));
-    vec3 charge = chargeColour(fill, top);
+    vec3 charge = chargeColour(fill, top, custom, vertexColor.rgb);
 
 #ifdef DE_CORE_SHELL
     // Outer shell: a fresnel rim plus a faint lattice, a finer cut than the core so the two drift across each other.
@@ -111,7 +118,7 @@ void main() {
     float line = seamLine(lattice.seam, 0.02) * facing;
     // Light runs around the lattice in slow bands (40 per wrap).
     float run = 0.5 + 0.5 * sin(DE_TAU * (dot(d, normalize(vec3(0.3, 1.0, -0.2))) * 2.0 - time / 6.0));
-    vec3 tint = top ? vec3(1.0, 0.74, 0.3) : vec3(0.3, 0.86, 1.0);
+    vec3 tint = custom ? mix(vertexColor.rgb, vec3(1.0), 0.35) : top ? vec3(1.0, 0.74, 0.3) : vec3(0.3, 0.86, 1.0);
     tint = mix(tint, charge, 0.3);
     float glow = rim * (0.6 + 0.3 * fill) + line * (0.1 + 0.25 * run) * (0.5 + 0.5 * fill);
     glow *= intensity * (0.92 + 0.08 * sin(DE_TAU * time / 8.0));

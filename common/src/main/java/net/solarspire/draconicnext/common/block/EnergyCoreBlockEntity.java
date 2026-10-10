@@ -60,6 +60,15 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
     public EnergyCoreBlockEntity(BlockPos pos, BlockState state) { super(DraconicNext.content().energyCoreEntity.get(), pos, state, 0); }
     public EnergyCoreController controller() { return controller; }
     public Map<BlockPos, Direction.Axis> stabilizers() { return Collections.unmodifiableMap(stabilizers); }
+    /** Custom core colour (0xRRGGBB) picked in the core screen, or -1 for the charge colour. */
+    private int colour = -1;
+    public int colour() { return colour; }
+    /** Sets the core colour; -1 returns to the charge colour. */
+    public boolean setColour(int rgb) {
+        int next = rgb < 0 ? -1 : rgb & 0xFFFFFF;
+        if (next != colour) { colour = next; sync(); }
+        return true;
+    }
     /** Build guide: ghost blocks of the selected tier's shell while the core is idle. */
     public boolean buildGuide() { return buildGuide; }
     public boolean toggleBuildGuide() {
@@ -403,7 +412,7 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
         long capacity = energy().limits().capacity();
         double fill = capacity <= 0 ? 0 : energy().amount() / (double) capacity;
         double chance = 0.12 + 0.5 * fill * controller.formingProgress();
-        int colour = 0xFF000000 | net.solarspire.draconicnext.common.client.render.energy.EnergyCoreBeams.chargeRgb((float) fill, controller.tier());
+        int colour = 0xFF000000 | EnergyCoreColour.at((float) fill, controller.tier(), this.colour);
         boolean large = controller.stabilizerRule().large();
         Vec3 centre = Vec3.atCenterOf(pos);
         double radius = controller.shellRadius() * 0.4;
@@ -467,6 +476,7 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
         }
         output.putIntArray("stabilizers", data);
         output.putBoolean("build_guide", buildGuide);
+        if (colour >= 0) output.putInt("colour", colour);
     }
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
@@ -494,6 +504,8 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
         if (phase == Phase.ONLINE && stabilizers.isEmpty()) { phase = Phase.IDLE; forming = 0; }
         controller.restore(new EnergyCoreState(EnergyCoreState.SCHEMA, tier, phase, forming, new EnergyState(amount, limits)));
         buildGuide = input.getBooleanOr("build_guide", false);
+        colour = input.getIntOr("colour", -1);
+        if (colour < -1 || colour > 0xFFFFFF) colour = -1;
         validationCursor = 0;
     }
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }

@@ -1613,6 +1613,16 @@ public abstract class PortWorldChecks {
             level.setBlock(pos, blocks.get("energy_storage_core").get().defaultBlockState(), 3);
             var core = (EnergyCoreBlockEntity) level.getBlockEntity(pos);
             require(core.selectTier(tier), "Idle core must accept tier " + tier);
+            if (tier == 1) {
+                // The core colour picked in the core screen: set, saved, and back to the charge colour.
+                require(core.colour() == -1 && core.setColour(0x12AB34) && core.colour() == 0x12AB34, "A core colour can be picked");
+                var saved = BlockEntity.loadStatic(pos, core.getBlockState(), core.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+                require(saved instanceof EnergyCoreBlockEntity copy && copy.colour() == 0x12AB34, "The core colour survives saving");
+                require(core.setColour(-1) && core.colour() == -1, "The core colour returns to the charge colour");
+                require(EnergyCoreColour.at(0.5F, 3, -1) == EnergyCoreColour.charge(0.5F, 3)
+                        && EnergyCoreColour.at(1F, 3, 0x0000FF) == (51 << 16 | 51 << 8 | 255) && EnergyCoreColour.at(0F, 3, 0x0000FF) == 140,
+                        "Custom core colours ramp from a deep shade to a bright tone");
+            }
             var controller = core.controller();
             var structure = controller.structure();
             var guide = new java.util.ArrayList<>(core.structureBlocks().entrySet());

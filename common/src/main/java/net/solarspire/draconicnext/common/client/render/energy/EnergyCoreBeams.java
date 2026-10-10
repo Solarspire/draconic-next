@@ -1,6 +1,7 @@
 package net.solarspire.draconicnext.common.client.render.energy;
 
 import net.solarspire.draconicnext.common.DraconicNext;
+import net.solarspire.draconicnext.common.block.EnergyCoreColour;
 import net.solarspire.draconicnext.common.block.EnergyCoreBlockEntity;
 import net.solarspire.draconicnext.common.client.ClientRegistrar;
 import net.solarspire.draconicnext.common.client.render.DERenderTypes;
@@ -99,27 +100,8 @@ public final class EnergyCoreBeams {
 
     public static void register(ClientRegistrar registrar) { registrar.renderPipeline(PIPELINE); }
 
-    /**
-     * The charge colour of the core sphere ({@code chargeColour} in {@code energy_core.fsh}; keep the two in step):
-     * violet when empty, rose at half, amber when full, tier 8 lifting toward white-gold above 55 %. Packed RGB.
-     */
-    public static int chargeRgb(float fill, int tier) {
-        float f = Math.clamp(fill, 0, 1);
-        float r, g, b;
-        if (f < 0.5F) {
-            float t = f * 2;
-            r = lerp(0.45F, 0.95F, t); g = lerp(0.17F, 0.24F, t); b = lerp(1.0F, 0.62F, t);
-        } else {
-            float t = f * 2 - 1;
-            r = lerp(0.95F, 1.0F, t); g = lerp(0.24F, 0.62F, t); b = lerp(0.62F, 0.16F, t);
-        }
-        if (tier == 8) {
-            float t = Math.clamp((f - 0.55F) / 0.45F, 0, 1);
-            t = t * t * (3 - 2 * t) * 0.7F;
-            r = lerp(r, 1.0F, t); g = lerp(g, 0.92F, t); b = lerp(b, 0.66F, t);
-        }
-        return Math.round(r * 255) << 16 | Math.round(g * 255) << 8 | Math.round(b * 255);
-    }
+    /** The charge colour ({@link EnergyCoreColour#charge}). */
+    public static int chargeRgb(float fill, int tier) { return EnergyCoreColour.charge(fill, tier); }
 
     /**
      * Advances the pulse animation of {@code core} to the frame time and returns {@code {phase, activity}}. The flow is

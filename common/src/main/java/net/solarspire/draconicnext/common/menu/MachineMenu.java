@@ -130,7 +130,11 @@ public final class MachineMenu extends AbstractContainerMenu {
     /** Energy core: average transfer per tick. */
     public long transferRate() { return value(L_EXTRA); }
     /** Energy core flags: 1 stabilizers valid, 2 structure valid, 4 build guide. */
-    public int coreFlags() { return (int) value(L_EXTRA2); }
+    public int coreFlags() { return (int) value(L_EXTRA2) & 0xFF; }
+    /** Energy core colour (0xRRGGBB), or -1 for the charge colour. */
+    public int coreColour() { return (int) (value(L_EXTRA2) >>> 8 & 0x1FFFFFF) - 1; }
+    /** Energy core buttons: reset to the charge colour, and {@code CORE_COLOUR_FLAG | rgb} to set a colour. */
+    public static final int CORE_COLOUR_DEFAULT = 5, CORE_COLOUR_FLAG = 0x1000000;
     /** Energy core: first invalid structure position ({@code BlockPos.asLong}) and the expected block's raw registry id. */
     public long invalidPos() { return value(L_EXTRA3); }
     public int expectedBlock() { return (int) value(L_EXTRA4); }
@@ -188,6 +192,8 @@ public final class MachineMenu extends AbstractContainerMenu {
             if (button == 2 && core.controller().tier() < net.solarspire.draconicnext.api.energy.EnergyCoreController.MAX_TIER) return core.selectTier(core.controller().tier() + 1);
             if (button == 3) return core.startAssembly((ServerPlayer) player);
             if (button == 4) return core.toggleBuildGuide();
+            if (button == CORE_COLOUR_DEFAULT) return core.setColour(-1);
+            if ((button & ~0xFFFFFF) == CORE_COLOUR_FLAG) return core.setColour(button & 0xFFFFFF);
             return false;
         }
         return button == 0 && container instanceof FusionCoreBlockEntity core && core.startCrafting();
@@ -284,7 +290,8 @@ public final class MachineMenu extends AbstractContainerMenu {
                 case L_ACTIVE -> core.controller().active() ? 1 : 0;
                 case L_EXTRA -> core.transferRate();
                 case L_EXTRA2 -> (stabilizersValid ? 1 : 0) | (invalidBlock == null ? 2 : 0) | (core.buildGuide() ? 4 : 0)
-                        | (core.controller().phase() == net.solarspire.draconicnext.api.energy.EnergyCoreController.Phase.FORMING ? 8 : 0);
+                        | (core.controller().phase() == net.solarspire.draconicnext.api.energy.EnergyCoreController.Phase.FORMING ? 8 : 0)
+                        | (long) (core.colour() + 1) << 8;
                 case L_EXTRA3 -> invalidBlock == null ? 0 : invalidBlock.getKey().asLong();
                 case L_EXTRA4 -> invalidBlock == null ? 0 : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(invalidBlock.getValue().getBlock());
                 default -> 0;
