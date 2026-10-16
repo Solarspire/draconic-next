@@ -52,6 +52,15 @@ public final class DERenderTypes {
         return GLOW.computeIfAbsent(texture, id -> afterTerrain(create("glow", RenderSetup.builder(DEShaders.GLOW).withTexture("Sampler0", id).sortOnUpload())));
     }
 
+    /**
+     * {@link #glow} without the per-frame face sort: additive light is the same in any order, so this suits many small
+     * shells at once (energy arrows).
+     */
+    private static final Map<Identifier, RenderType> GLOW_UNSORTED = new ConcurrentHashMap<>();
+    public static RenderType glowUnsorted(Identifier texture) {
+        return GLOW_UNSORTED.computeIfAbsent(texture, id -> afterTerrain(create("glow_unsorted", RenderSetup.builder(DEShaders.GLOW).withTexture("Sampler0", id))));
+    }
+
     /** Alpha-blended textured beam (vanilla translucent {@code beacon_beam}). */
     public static RenderType translucentBeam(Identifier texture) {
         return TRANSLUCENT_BEAM.computeIfAbsent(texture, id -> afterTerrain(create("translucent_beam",

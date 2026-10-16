@@ -50,6 +50,20 @@ public class CustomArrow extends AbstractArrow {
         entityData.set(ENERGY, shot.energyArrow());
     }
     public boolean energyBolt() { return entityData.get(ENERGY); }
+    /** Ticks an energy bolt stays in a block before it fizzles out (it shrinks away over the last {@link #FIZZLE_SHRINK}). */
+    public static final int FIZZLE_TICKS = 30, FIZZLE_SHRINK = 12;
+    /** Ticks spent stuck in a block (0 in flight). */
+    public int groundTicks() { return isInGround() ? inGroundTime : 0; }
+
+    /** Energy bolts are pure energy: stuck in a block they fizzle out with a few sparks instead of piling up. */
+    @Override public void tick() {
+        super.tick();
+        if (isRemoved() || !energyBolt() || !isInGround() || inGroundTime < FIZZLE_TICKS || !(level() instanceof ServerLevel level)) return;
+        level.sendParticles(net.solarspire.draconicnext.common.particle.CustomParticleOptions.plasma(
+                net.solarspire.draconicnext.common.particle.CustomParticleOptions.Plasma.EMBER, 0.9F, 0.3F, 0.6F), true, false,
+                getX(), getY(), getZ(), 5, 0.08, 0.08, 0.08, 0.03);
+        discard();
+    }
     private static ArmorRules rules() { return DraconicNext.core().armorRules(); }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
