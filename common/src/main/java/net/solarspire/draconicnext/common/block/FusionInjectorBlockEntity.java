@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * single item mode. The charge of the running craft reaches clients as a block event in
  * {@value #CHARGE_STEPS} steps, so the fusion animation can light each injector's orb as it fills.
  */
-public final class FusionInjectorBlockEntity extends MachineInventory implements EnergyOwner {
+public final class FusionInjectorBlockEntity extends MachineInventory implements EnergyOwner, WorldlyContainer {
     /** Block event carrying the share charged so far, in {@link #CHARGE_STEPS} steps. */
     public static final int EVENT_CHARGE = 1, CHARGE_STEPS = 50;
     private final EnergyStore storage = DraconicNext.core().createEnergyStore(new EnergyLimits(0));
@@ -137,6 +138,11 @@ public final class FusionInjectorBlockEntity extends MachineInventory implements
     @Override public int getMaxStackSize() { return singleItem ? 1 : 64; }
     @Override public boolean canPlaceItem(int slot, ItemStack stack) { return !sealed(); }
     @Override public boolean canTakeItem(Container target, int slot, ItemStack stack) { return !sealed(); }
+    /** Pipes, hoppers and routers reach the one slot from every face, with the same seal as hand use. */
+    private static final int[] SLOTS = {0};
+    @Override public int[] getSlotsForFace(Direction side) { return SLOTS; }
+    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) { return canPlaceItem(slot, stack); }
+    @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return !sealed(); }
 
     /** Toggles single item mode (and resyncs clients); returns the new mode. */
     public boolean toggleSingleItem() {

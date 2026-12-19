@@ -70,6 +70,9 @@ public final class DraconicNextFabric implements ModInitializer, Platform {
         // Draconium chest storage slots, on every face, for pipes and hoppers. Furnace, capacitor and core slots stay GUI-only.
         net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.registerForBlockEntity((chest, side) -> net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage.of(chest,
                 side == null ? net.minecraft.core.Direction.UP : side), net.solarspire.draconicnext.common.machines.MachinesContent.get().chestEntity.get());
+        // Fusion injectors take and give their item through any face (pipes, Modular Routers), except while the craft is sealed.
+        net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.registerForBlockEntity((injector, side) -> net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage.of(injector,
+                side == null ? net.minecraft.core.Direction.UP : side), DraconicNext.content().fusionInjectorEntity.get());
         if (FabricLoader.getInstance().isModLoaded("team_reborn_energy")) TeamRebornEnergyIntegration.register();
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES,
                 ResourceKey.create(Registries.PLACED_FEATURE, DraconicNext.id("draconium_overworld")));
