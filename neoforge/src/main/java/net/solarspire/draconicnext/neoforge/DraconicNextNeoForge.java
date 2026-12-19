@@ -118,6 +118,9 @@ public final class DraconicNextNeoForge implements Platform {
         event.registerBlockEntity(Capabilities.Item.BLOCK, DraconicNext.content().reactor.componentEntity.get(), (component, side) ->
                 component.injector() ? null : side == null ? net.neoforged.neoforge.transfer.item.VanillaContainerWrapper.of(component)
                         : new net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper(component, side));
+        // Draconium chest storage slots, on every face, for pipes and hoppers. Furnace, capacitor and core slots stay GUI-only.
+        event.registerBlockEntity(Capabilities.Item.BLOCK, net.solarspire.draconicnext.common.machines.MachinesContent.get().chestEntity.get(), (chest, side) ->
+                new net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper(chest, side == null ? net.minecraft.core.Direction.UP : side));
     }
     /** The previous tab registered here; each new tab sorts right after it, so tabs keep their registration order. */
     private Identifier previousTab;

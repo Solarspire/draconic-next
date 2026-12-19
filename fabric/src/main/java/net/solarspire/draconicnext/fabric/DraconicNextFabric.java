@@ -67,6 +67,9 @@ public final class DraconicNextFabric implements ModInitializer, Platform {
         // Reactor stabilizers are the reactor's item port: awakened draconium in, chaos fragments out.
         net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.registerForBlockEntity((component, side) -> component.injector() ? null
                 : net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage.of(component, side), DraconicNext.content().reactor.componentEntity.get());
+        // Draconium chest storage slots, on every face, for pipes and hoppers. Furnace, capacitor and core slots stay GUI-only.
+        net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.registerForBlockEntity((chest, side) -> net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage.of(chest,
+                side == null ? net.minecraft.core.Direction.UP : side), net.solarspire.draconicnext.common.machines.MachinesContent.get().chestEntity.get());
         if (FabricLoader.getInstance().isModLoaded("team_reborn_energy")) TeamRebornEnergyIntegration.register();
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES,
                 ResourceKey.create(Registries.PLACED_FEATURE, DraconicNext.id("draconium_overworld")));
