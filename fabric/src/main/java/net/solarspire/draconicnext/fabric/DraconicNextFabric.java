@@ -73,6 +73,9 @@ public final class DraconicNextFabric implements ModInitializer, Platform {
         // Fusion injectors take and give their item through any face (pipes, Modular Routers), except while the craft is sealed.
         net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.registerForBlockEntity((injector, side) -> net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage.of(injector,
                 side == null ? net.minecraft.core.Direction.UP : side), DraconicNext.content().fusionInjectorEntity.get());
+        // Fusion core: catalyst in, result out, through any face (pipes, Modular Routers). Sealed while fusing.
+        net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.registerForBlockEntity((core, side) -> net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage.of(core,
+                side == null ? net.minecraft.core.Direction.UP : side), DraconicNext.content().fusionCoreEntity.get());
         if (FabricLoader.getInstance().isModLoaded("team_reborn_energy")) TeamRebornEnergyIntegration.register();
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES,
                 ResourceKey.create(Registries.PLACED_FEATURE, DraconicNext.id("draconium_overworld")));

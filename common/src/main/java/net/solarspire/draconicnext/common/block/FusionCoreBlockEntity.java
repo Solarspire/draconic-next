@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
@@ -26,7 +27,7 @@ import java.util.*;
  * validates the recipe, drives the core {@link FusionController} and commits crafts atomically. Clients receive the
  * plan, phase and participants through the update tag and progress, completion and abort through block events.
  */
-public final class FusionCoreBlockEntity extends MachineInventory implements ClientEffectHooks.Holder {
+public final class FusionCoreBlockEntity extends MachineInventory implements ClientEffectHooks.Holder, WorldlyContainer {
     /** Block events: progress ({@code phase << 16 | permille}), completion (recipe tier) and abort (phase at abort). */
     /**
      * Block event ids. Vanilla sends a block event's id and value as one unsigned byte each, so the craft phase travels in
@@ -99,6 +100,11 @@ public final class FusionCoreBlockEntity extends MachineInventory implements Cli
     @Override public boolean canPlaceItem(int slot, ItemStack stack) { return slot == 0 && !sealed(); }
     /** Automation inserts catalysts and only extracts the output. */
     @Override public boolean canTakeItem(Container target, int slot, ItemStack stack) { return slot == 1; }
+    /** Pipes, hoppers and Modular Routers reach both slots from every face: catalyst in, result out. */
+    private static final int[] SLOTS = {0, 1};
+    @Override public int[] getSlotsForFace(Direction side) { return SLOTS; }
+    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) { return canPlaceItem(slot, stack); }
+    @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return slot == 1; }
 
     // ---- Client hooks ----
 
