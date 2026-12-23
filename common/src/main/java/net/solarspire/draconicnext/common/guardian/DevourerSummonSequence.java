@@ -31,7 +31,9 @@ import java.util.UUID;
  * mod). The guardian bursts into the Devourer's cosmic worm ritual and its boss bar is replaced by a glitching one
  * reading "I'm not done yet..." for the length of the crystal shatter. The ritual entity drives itself once spawned.
  * The Devourer mod is optional: it is located by registry id ({@code dog:cosmic_worm_ritual}) and its
- * {@code setSummoner(Vec3)} is called reflectively, so there is no compile or runtime dependency. Not persisted, as in
+ * {@code setSummoner(Vec3)} and {@code setDraconic()} are called reflectively, so there is no compile or runtime
+ * dependency. {@code setDraconic()} asks for the harder Draconic tier; a Devourer mod without it summons its normal
+ * boss. Not persisted, as in
  * the ritual itself is a normal saved entity, only the glitched bar is lost on a restart.
  */
 public final class DevourerSummonSequence {
@@ -97,6 +99,7 @@ public final class DevourerSummonSequence {
         ritual.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         // setSummoner(position): the ritual moves to the summoner and remembers where they stood.
         if (!invokeSetSummoner(ritual, summoner.position())) ritual.snapTo(summoner.getX(), summoner.getY(), summoner.getZ());
+        requestDraconicTier(ritual);
         level.addFreshEntity(ritual);
     }
 
@@ -108,6 +111,14 @@ public final class DevourerSummonSequence {
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.warn("Devourer ritual has no usable setSummoner(Vec3); spawning it at the summoner instead", e);
             return false;
+        }
+    }
+
+    private static void requestDraconicTier(Entity ritual) {
+        try {
+            ritual.getClass().getMethod("setDraconic").invoke(ritual);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOGGER.warn("Devourer ritual has no usable setDraconic(); it summons its normal boss", e);
         }
     }
 
