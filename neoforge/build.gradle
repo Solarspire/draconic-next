@@ -15,6 +15,13 @@ neoForge {
             gameDirectory = file('build/smoke-server')
             systemProperty 'draconicnext.smoke', 'true'
         }
+        ntmServer {
+            server()
+            programArgument '--nogui'
+            jvmArgument '-Xmx4G'
+            gameDirectory = file('build/ntm-server')
+            systemProperty 'draconicnext.ntm', 'true'
+        }
         packagedServer {
             server()
             programArgument '--nogui'
@@ -42,7 +49,18 @@ neoForge.runs.client.loadedMods = [neoForge.mods.draconicnext]
 neoForge.runs.server.loadedMods = [neoForge.mods.draconicnext]
 neoForge.runs.packagedServer.loadedMods = [neoForge.mods.de_port_smoke]
 neoForge.runs.packagedClient.loadedMods = [neoForge.mods.de_port_smoke]
+repositories {
+    // Optional NTM NEXT integration (multiblock energy ports); NTM NEXT itself is never bundled.
+    maven {
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+}
+configurations { ntmNext { transitive = false } }
+sourceSets.main.compileClasspath += configurations.ntmNext
+sourceSets.smoke.compileClasspath += configurations.ntmNext
 dependencies {
+    ntmNext 'curse.maven:ntm-next-1699386:10323599'
     implementation project(':api')
     implementation project(':core')
     implementation project(':common')
@@ -99,6 +117,28 @@ tasks.named('runSmokeServer') {
         def report = file('build/smoke-server/port-checks.txt')
         if (!report.isFile() || !report.text.startsWith('Minecraft 26.2 server checks passed:')) {
             throw new GradleException(report.isFile() ? report.text : 'Server checks did not run')
+        }
+    }
+}
+// Binds wireless crystals to every powered NTM NEXT machine, with the real NTM NEXT jar installed.
+// NTM NEXT needs a newer NeoForge than this project's minimum: run with -Pneo_version=26.2.0.95
+tasks.register('prepareNtmWorld') {
+    dependsOn prepareSmokeWorld
+    inputs.files(configurations.ntmNext)
+    doLast {
+        def directory = file('build/ntm-server')
+        directory.mkdirs()
+        new File(directory, 'port-checks.txt').delete()
+        new File(directory, 'server.properties').text = file('build/smoke-server/server.properties').text.replace('25585', '25587')
+        copy { from configurations.ntmNext; into new File(directory, 'mods') }
+    }
+}
+tasks.named('runNtmServer') {
+    dependsOn prepareNtmWorld
+    doLast {
+        def report = file('build/ntm-server/port-checks.txt')
+        if (!report.isFile() || !report.text.startsWith('NTM NEXT checks passed:')) {
+            throw new GradleException(report.isFile() ? report.text : 'NTM NEXT checks did not run')
         }
     }
 }

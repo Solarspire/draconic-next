@@ -91,18 +91,29 @@ public final class WirelessCrystalBlockEntity extends BlockEntity implements Ene
                 continue;
             }
             BlockEntity device = level.getBlockEntity(target);
-            if (device == null || CrystalNode.of(device) != null) {
+            boolean crystal = CrystalNode.of(device) != null;
+            long pool = input ? energy.limits().capacity() - energy.amount() : energy.amount();
+            long offer = controller.share(pool, due.size() - i);
+            Direction side = Direction.from3DDataValue(receiver.side());
+            long moved = crystal || offer <= 0 ? 0 : input ? DraconicNext.platform().pullEnergy(level, target, side, energy, offer)
+                    : DraconicNext.platform().pushEnergy(level, target, side, energy, offer);
+            boolean missing = moved == 0 && !crystal && !DraconicNext.platform().hasEnergy(level, target, side);
+            if (missing && owner.reroute(level, receiver)) {
+                linksChanged = true;
+                continue;
+            }
+            if (missing && EnergyDevices.root(level, target) == null) {
+                // Part of a machine whose main block is not loaded.
+                controller.reportUnloaded(receiver.position(), tick);
+                continue;
+            }
+            if (crystal || missing && device == null) {
                 if (controller.reportInvalid(receiver.position(), tick)) {
                     controller.removeReceiver(receiver.position());
                     linksChanged = true;
                 }
                 continue;
             }
-            long pool = input ? energy.limits().capacity() - energy.amount() : energy.amount();
-            long offer = controller.share(pool, due.size() - i);
-            Direction side = Direction.from3DDataValue(receiver.side());
-            long moved = offer <= 0 ? 0 : input ? DraconicNext.platform().pullEnergy(level, target, side, energy, offer)
-                    : DraconicNext.platform().pushEnergy(level, target, side, energy, offer);
             controller.reportTransfer(receiver.position(), tick, moved);
         }
 
@@ -126,6 +137,20 @@ public final class WirelessCrystalBlockEntity extends BlockEntity implements Ene
             owner.lastSyncTick = tick;
             level.sendBlockUpdated(pos, state, state, 2);
         }
+    }
+
+    /** Moves a link whose face exposes no energy to a reachable port of the same machine. */
+    private boolean reroute(Level level, WirelessReceiver receiver) {
+        BlockPos current = CrystalBlockEntity.blockPos(receiver.position());
+        for (EnergyDevices.Port port : EnergyDevices.ports(level, current, Direction.from3DDataValue(receiver.side()), controller.inputMode())) {
+            GridPosition target = CrystalBlockEntity.grid(port.pos());
+            boolean taken = controller.links().contains(target) || !target.equals(receiver.position())
+                    && controller.receivers().stream().anyMatch(other -> other.position().equals(target));
+            if (taken || !controller.position().within(target, controller.receiverReach())) continue;
+            controller.removeReceiver(receiver.position());
+            return controller.toggleReceiver(target, port.side().get3DDataValue()) == WirelessCrystalController.ReceiverLink.LINKED;
+        }
+        return false;
     }
 
     private int[] currentFlows() {

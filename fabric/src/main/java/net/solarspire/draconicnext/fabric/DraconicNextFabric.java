@@ -132,6 +132,11 @@ public final class DraconicNextFabric implements ModInitializer, Platform {
         if (moved > 0 && level.getBlockEntity(pos) instanceof EnergyOwner owner) owner.setChanged();
         return moved;
     }
+    @Override public boolean hasEnergy(Level level, BlockPos pos, Direction side) {
+        if (!level.hasChunkAt(pos)) return false;
+        if (FabricLoader.getInstance().isModLoaded("team_reborn_energy")) return TeamRebornEnergyIntegration.present(level, pos, side);
+        return ENERGY.find(level, pos, side) != null;
+    }
     @Override public long pushItemEnergy(net.minecraft.world.Container inventory, int slot, EnergyStore source, long limit) {
         if (limit < 0) throw new IllegalArgumentException("Negative transfer limit");
         var stack = inventory.getItem(slot);

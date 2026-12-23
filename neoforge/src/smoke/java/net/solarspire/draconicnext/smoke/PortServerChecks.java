@@ -17,6 +17,7 @@ import java.nio.file.Path;
 public final class PortServerChecks extends PortWorldChecks {
     public PortServerChecks() {
         if (Boolean.getBoolean("draconicnext.smoke")) NeoForge.EVENT_BUS.addListener(this::runServer);
+        if (Boolean.getBoolean("draconicnext.ntm")) NeoForge.EVENT_BUS.addListener(NtmNextChecks::runServer);
     }
     @Override protected EnergyProbe energy(ServerLevel level, BlockPos pos, Direction side) {
         var handler = level.getCapability(Capabilities.Energy.BLOCK, pos, side);

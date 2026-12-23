@@ -72,7 +72,10 @@ public final class CrystalScreen extends UiMenuScreen<CrystalMenu> {
     private int rowTop(int index) { return topPos + LIST_Y + 1 + index * ROW_H - scroller.offset(); }
     private boolean overList(double mouseX, double mouseY) { return Paint.inside(mouseX, mouseY, leftPos, topPos + LIST_Y, LIST_W, LIST_H); }
     private String blockName(BlockPos pos) {
-        return minecraft.level == null ? "Unknown Tile..." : minecraft.level.getBlockState(pos).getBlock().getName().getString();
+        if (minecraft.level == null) return "Unknown Tile...";
+        // A receiver can be a port of a large machine; show the machine's name.
+        BlockPos root = net.solarspire.draconicnext.common.wireless.EnergyDevices.root(minecraft.level, pos);
+        return minecraft.level.getBlockState(root == null ? pos : root).getBlock().getName().getString();
     }
 
     @Override protected void paintBack(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {

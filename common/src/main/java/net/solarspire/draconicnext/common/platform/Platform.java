@@ -22,6 +22,8 @@ public interface Platform {
     long pushEnergy(Level level, BlockPos target, Direction targetSide, EnergyStore source, long limit);
     /** Atomically imports into a DE store from a loaded neighboring native energy handler. */
     long pullEnergy(Level level, BlockPos source, Direction sourceSide, EnergyStore target, long limit);
+    /** Whether a block face exposes native energy in either direction. Never loads chunks. */
+    boolean hasEnergy(Level level, BlockPos pos, Direction side);
     /** Charges one item through the loader's transactional inventory context. */
     long pushItemEnergy(net.minecraft.world.Container inventory, int slot, EnergyStore source, long limit);
     long pullItemEnergy(net.minecraft.world.Container inventory, int slot, EnergyStore target, long limit);

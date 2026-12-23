@@ -35,6 +35,7 @@ public final class DraconicNextNeoForge implements Platform {
         NeoForgeNativeJournals.register(bus);
         DraconicNext.initialize(CoreFactories.load(), this);
         bus.addListener(this::registerCapabilities);
+        if (net.neoforged.fml.ModList.get().isLoaded("hbm")) NtmNextMachines.register();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
                 net.solarspire.draconicnext.common.commands.DECommands.register(event.getDispatcher(), event.getBuildContext()));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
@@ -171,6 +172,9 @@ public final class DraconicNextNeoForge implements Platform {
             transaction.commit(); committed = true;
             return extracted;
         } finally { if (!committed) rollback.run(); }
+    }
+    @Override public boolean hasEnergy(Level level, BlockPos pos, Direction side) {
+        return level.hasChunkAt(pos) && level.getCapability(Capabilities.Energy.BLOCK, pos, side) != null;
     }
     @Override public long pushItemEnergy(net.minecraft.world.Container inventory, int slot, EnergyStore source, long limit) {
         if (limit < 0) throw new IllegalArgumentException("Negative transfer limit");

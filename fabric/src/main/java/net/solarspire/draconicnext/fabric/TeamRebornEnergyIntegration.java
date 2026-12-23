@@ -40,6 +40,7 @@ final class TeamRebornEnergyIntegration {
         EnergyStorage.SIDED.registerForBlockEntity((owner, side) ->
                 FabricEnergyAdapter.forBlock(owner, owner::energy), DraconicNext.content().creativeEnergyEntity.get());
     }
+    static boolean present(Level level, BlockPos pos, Direction side) { return EnergyStorage.SIDED.find(level, pos, side) != null; }
     static long push(Level level, BlockPos pos, Direction side, EnergyStore source, long limit) {
         EnergyStorage target = EnergyStorage.SIDED.find(level, pos, side);
         if (target == null) return 0;

@@ -14,6 +14,11 @@ import net.minecraft.server.level.ServerPlayer;
 
 public final class CrystalBinderItem extends Item {
     public CrystalBinderItem(Properties properties) { super(properties); }
+    /**
+     * Links devices before their own screen can open. Overrides NeoForge's IItemExtension hook, which shared code
+     * cannot name; on Fabric nothing calls it, so machines with a screen are bound while sneaking.
+     */
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) { return WirelessLinking.useFirst(context); }
     @Override public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         if (context.getPlayer() == null || !level.mayInteract(context.getPlayer(), context.getClickedPos())) return InteractionResult.FAIL;
