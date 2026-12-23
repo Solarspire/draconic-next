@@ -26,8 +26,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -400,7 +403,12 @@ public final class GuardianFightManager {
 
     /** Hand-off to the Devourer ritual: the risen crystal comes apart on top of the guardian. */
     private void startDevourerRitual(DraconicGuardian guardian, int killed) {
-        if (level.getBlockEntity(origin) instanceof ChaosCrystalBlockEntity crystal) crystal.shatterForDevourer();
+        if (level.getBlockEntity(origin) instanceof ChaosCrystalBlockEntity crystal) {
+            // Nothing is left to mine, so the shards mining it would drop go straight to the killer.
+            List<ItemStack> shards = Block.getDrops(crystal.getBlockState(), level, origin, crystal);
+            crystal.shatterForDevourer();
+            giveShards(shards, guardian.killerId());
+        }
         ChaosCrystalShatter shatter = GuardianContent.get().shatter.get().create(level, EntitySpawnReason.EVENT);
         if (shatter != null) {
             shatter.snapTo(guardian.getX(), guardian.getY() + GuardianTimeline.CORE_HEIGHT, guardian.getZ());
@@ -408,6 +416,25 @@ public final class GuardianFightManager {
             level.addFreshEntity(shatter);
         }
         DevourerSummonSequence.trigger(level, guardian.blockPosition(), guardian.killerId());
+    }
+
+    /** To the killer's inventory (nearest living player if gone, at their feet if full), else left where the crystal stood. */
+    private void giveShards(List<ItemStack> shards, @Nullable UUID killerId) {
+        Player receiver = killerId == null ? null : level.getServer().getPlayerList().getPlayer(killerId);
+        if (receiver == null || !receiver.isAlive() || receiver.isSpectator()) {
+            receiver = level.getNearestPlayer(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5, 256, EntitySelector.NO_SPECTATORS.and(Entity::isAlive));
+        }
+        for (ItemStack stack : shards) {
+            LOGGER.info("Chaos crystal shattered: {} to {}", stack, receiver == null ? origin : receiver.getScoreboardName());
+            if (receiver != null) {
+                receiver.getInventory().placeItemBackInInventory(stack);
+                continue;
+            }
+            ItemEntity item = new ItemEntity(level, origin.getX() + 0.5, origin.getY() + 0.5, origin.getZ() + 0.5, stack, 0, 0, 0);
+            item.setNoGravity(true);
+            item.setUnlimitedLifetime();
+            level.addFreshEntity(item);
+        }
     }
 
     /** Whether the kill in progress hands over to the Devourer (the counter only increments once the death completes). */
