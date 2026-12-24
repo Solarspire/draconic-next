@@ -57,7 +57,8 @@ final class TreeFeller {
         private final Set<BlockPos> visited = new HashSet<>();
         private final boolean showHarvest;
         private final int limit, radius, rate;
-        private int collected, minX, minY, minZ, maxX, maxY, maxZ;
+        private final DigDrops drops = new DigDrops();
+        private int collected;
 
         Harvest(ToolItem axe, ServerPlayer player, ServerLevel level, ItemStack stack, BlockPos start) {
             this.axe = axe; this.player = player; this.level = level; this.stack = stack;
@@ -66,7 +67,6 @@ final class TreeFeller {
             this.rate = ToolItem.rules().treeFellRate(axe.tier());
             this.showHarvest = ConfigurableItem.flag(stack, "showHarvestIndicator");
             frontier.add(start); visited.add(start);
-            minX = maxX = start.getX(); minY = maxY = start.getY(); minZ = maxZ = start.getZ();
         }
         /** Breaks the next wave of logs; returns true when the harvest is complete. */
         boolean tick() {
@@ -79,13 +79,14 @@ final class TreeFeller {
                 if (showHarvest) level.sendParticles(net.solarspire.draconicnext.common.particle.CustomParticleOptions.effect(
                         net.solarspire.draconicnext.common.particle.CustomParticleOptions.Kind.AXE_SELECTION, -1, 1, 0, 0, 0, 0),
                         true, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0, 0, 0, 0, 0);
+                AABB around = new AABB(pos).inflate(2);
+                drops.watch(level, around);
                 ToolItem.breaking(ToolItem.Breaking.FELLING);
                 boolean broken;
                 try { broken = player.gameMode.destroyBlock(pos); } finally { ToolItem.breaking(ToolItem.Breaking.NONE); }
                 if (!broken) continue;
+                drops.record(level, around);
                 collected++;
-                minX = Math.min(minX, pos.getX()); minY = Math.min(minY, pos.getY()); minZ = Math.min(minZ, pos.getZ());
-                maxX = Math.max(maxX, pos.getX()); maxY = Math.max(maxY, pos.getY()); maxZ = Math.max(maxZ, pos.getZ());
                 for (BlockPos cursor : BlockPos.betweenClosed(pos.offset(-radius, -radius, -radius), pos.offset(radius, radius, radius))) {
                     BlockPos next = cursor.immutable();
                     if (visited.add(next) && level.isLoaded(next) && level.getBlockState(next).is(BlockTags.LOGS)) frontier.add(next);
@@ -96,7 +97,7 @@ final class TreeFeller {
         void finish() {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS,
                     1, 0.9F + level.getRandom().nextFloat() * 0.2F);
-            ToolItem.collectDrops(level, player, new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(2), List.of(), false);
+            drops.collect(level, player, List.of(), false);
         }
     }
 }

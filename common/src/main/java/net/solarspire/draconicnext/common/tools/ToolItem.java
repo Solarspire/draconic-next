@@ -25,12 +25,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -270,6 +268,9 @@ public class ToolItem extends Item implements EnergyItem, UpgradableItem, Config
         BlockPos[] area = plannedArea(stack, player, level, pos, state);
         if (area == null) return;
         float targetHardness = state.getDestroySpeed(level, pos);
+        AABB box = AABB.encapsulatingFullBlocks(area[0], area[1]).inflate(1);
+        DigDrops drops = new DigDrops();
+        drops.watch(level, box);
         breaking = Breaking.AREA;
         try {
             for (BlockPos cursor : BlockPos.betweenClosed(area[0], area[1])) {
@@ -285,32 +286,20 @@ public class ToolItem extends Item implements EnergyItem, UpgradableItem, Config
         } finally {
             breaking = Breaking.NONE;
         }
-        AABB box = AABB.encapsulatingFullBlocks(area[0], area[1]).inflate(1);
+        drops.record(level, box);
         List<ItemStack> junk = junkFilter(stack);
         boolean componentSensitive = ConfigurableItem.flag(stack, "junkNbtSens");
         // The targeted block drops after this hook returns, so collection runs as a server task.
-        level.getServer().schedule(level.getServer().wrapRunnable(() -> collectDrops(level, player, box, junk, componentSensitive)));
+        level.getServer().schedule(level.getServer().wrapRunnable(() -> {
+            drops.record(level, box);
+            drops.collect(level, player, junk, componentSensitive);
+        }));
     }
     /** Enabled, non-empty junk filter contents, or an empty list. */
     public List<ItemStack> junkFilter(ItemStack stack) {
         if (!hasJunkFilter() || !ConfigurableItem.flag(stack, "enableJunkFilter")) return List.of();
         var contents = stack.get(ToolsContent.get().junkFilter.get());
         return contents == null ? List.of() : contents.nonEmptyItemCopyStream().toList();
-    }
-    /** Moves drops and experience in {@code box} to the player, voiding junk. */
-    static void collectDrops(ServerLevel level, Player player, AABB box, List<ItemStack> junk, boolean componentSensitive) {
-        if (!player.isAlive() || player.level() != level) return;
-        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box)) {
-            if (!item.isAlive()) continue;
-            ItemStack drop = item.getItem();
-            if (junk.stream().anyMatch(filter -> componentSensitive ? ItemStack.isSameItemSameComponents(filter, drop) : ItemStack.isSameItem(filter, drop))) {
-                item.discard();
-                continue;
-            }
-            item.setPos(player.getX(), player.getY(), player.getZ());
-            item.setNoPickUpDelay();
-        }
-        for (ExperienceOrb orb : level.getEntitiesOfClass(ExperienceOrb.class, box)) orb.setPos(player.getX(), player.getY(), player.getZ());
     }
     //endregion
 
