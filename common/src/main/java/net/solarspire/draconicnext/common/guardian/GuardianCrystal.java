@@ -87,6 +87,8 @@ public class GuardianCrystal extends net.minecraft.world.entity.Entity {
         GuardianFightManager manager = manager();
         if (manager == null) return;
         if (manager.isSpawning()) return;
+        // The one-time release at the end of the summoning misses crystals that had not loaded yet after a restart.
+        if (isInvulnerable()) setInvulnerable(false);
         quietTicks++;
 
         // The ward grows with the fight; it keeps its fraction when the fight size changes.

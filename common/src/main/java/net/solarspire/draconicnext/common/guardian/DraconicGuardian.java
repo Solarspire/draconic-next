@@ -194,7 +194,9 @@ public class DraconicGuardian extends Mob implements Enemy {
         return max <= 0 ? 0F : Mth.clamp(getShieldPower() / max, 0F, 1F);
     }
 
-    public int aliveCrystals() { return fight == null ? 0 : fight.aliveCrystals(); }
+    public int aliveCrystals() {
+        return fight == null ? 0 : fight.crystalsCounted() ? fight.aliveCrystals() : fight.totalCrystals();
+    }
 
     public int totalCrystals() { return fight == null ? 0 : fight.totalCrystals(); }
 

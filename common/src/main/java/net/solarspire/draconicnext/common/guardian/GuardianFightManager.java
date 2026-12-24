@@ -476,6 +476,8 @@ public final class GuardianFightManager {
     }
 
     private void countCrystals() {
+        // Entities load after their chunks: a first count taken too early would drop the guardian's ward floor.
+        if (!crystalsCounted && !crystalPositions().stream().allMatch(pos -> level.areEntitiesLoaded(ChunkPos.containing(pos).pack()))) return;
         ticksSinceCrystalsScanned = 0;
         aliveCrystals = 0;
         for (GuardianCrystal crystal : crystals()) {
@@ -487,6 +489,7 @@ public final class GuardianFightManager {
     }
 
     public void onCrystalDestroyed(GuardianCrystal crystal, DamageSource source) {
+        crystalsCounted = true;
         countCrystals();
         DraconicGuardian guardian = guardian();
         if (guardian != null) guardian.onCrystalDestroyed(crystal, source);
