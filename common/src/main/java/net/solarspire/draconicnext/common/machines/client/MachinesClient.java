@@ -22,6 +22,7 @@ public final class MachinesClient {
         registrar.screen(content.celestialMenu.get(), CelestialScreen::new);
         MachinesContent.tabletOpener = () -> Minecraft.getInstance().gui.setScreen(new InfoTabletScreen());
         registrar.clientTick(MachinesClient::registerTint);
+        registrar.clientTick(SpawnerRenderers::forgetOldLevels);
         registrar.blockEntityRenderer(content.chestEntity.get(), DraconiumChestRenderer::new);
         registrar.blockEntityRenderer(content.spawnerEntity.get(), SpawnerRenderers.Block::new);
         registrar.blockEntityRenderer(content.detectorEntity.get(), EntityDetectorRenderer::new);

@@ -14,6 +14,7 @@ public final class ReactorClient {
         registrar.specialItemModel(ReactorItemRenderer.TYPE, ReactorItemRenderer.Unbaked.MAP_CODEC);
         registrar.clientTick(ReactorFlash::tick);
         registrar.clientTick(ReactorCollapse::tick);
+        registrar.clientTick(ReactorClientEffects::forgetOldLevels);
         ReactorCoreBlockEntity.clientEffects = ReactorClientEffects::tick;
     }
 }

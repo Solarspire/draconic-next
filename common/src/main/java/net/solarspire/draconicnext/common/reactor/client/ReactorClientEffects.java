@@ -21,6 +21,13 @@ final class ReactorClientEffects {
     private static final Map<ReactorCoreBlockEntity, Boolean> FLASHED = new WeakHashMap<>();
     private ReactorClientEffects() {}
 
+    /** The sound instances hold their cores, and so their level: drop the ones of a level the client has left. */
+    static void forgetOldLevels() {
+        var level = Minecraft.getInstance().level;
+        SOUNDS.keySet().removeIf(core -> core.getLevel() != level);
+        FLASHED.keySet().removeIf(core -> core.getLevel() != level);
+    }
+
     static void tick(ReactorCoreBlockEntity core) {
         var minecraft = Minecraft.getInstance();
         var state = core.controller().snapshot();

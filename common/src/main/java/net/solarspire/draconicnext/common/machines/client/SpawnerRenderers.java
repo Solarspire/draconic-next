@@ -105,6 +105,11 @@ public final class SpawnerRenderers {
         DISPLAY.put(type, cached);
         return cached;
     }
+    /** Cached mobs hold their level: drop the ones of a level the client has left. */
+    static void forgetOldLevels() {
+        var level = Minecraft.getInstance().level;
+        DISPLAY.values().removeIf(entity -> entity.level() != level);
+    }
     static float time() {
         var minecraft = Minecraft.getInstance();
         return minecraft.level == null ? 0 : (minecraft.level.getGameTime() % 72000) + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
