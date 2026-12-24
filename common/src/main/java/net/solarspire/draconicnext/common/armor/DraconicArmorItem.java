@@ -210,7 +210,8 @@ public final class DraconicArmorItem extends Item implements EnergyItem, Configu
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack candidate = inventory.getItem(i);
             var properties = candidate.get(DataComponents.FOOD);
-            if (candidate.isEmpty() || properties == null || properties.nutrition() <= 0 || properties.nutrition() + food.getFoodLevel() > 20) continue;
+            if (candidate.isEmpty() || properties == null || properties.nutrition() <= 0 || properties.nutrition() + food.getFoodLevel() > 20
+                    || !plainFood(candidate)) continue;
             ItemStack remainder = candidate.finishUsingItem(level, player);
             if (remainder != candidate) inventory.setItem(i, remainder);
             pay(helm, FEED_COST);
@@ -218,6 +219,15 @@ public final class DraconicArmorItem extends Item implements EnergyItem, Configu
                     .4F, level.getRandom().nextFloat() * .2F + .8F);
             return;
         }
+    }
+
+    /** Eating it does nothing but feed: chorus fruit, golden apples, suspicious stew and the like are left to the player. */
+    private static boolean plainFood(ItemStack stack) {
+        var consumable = stack.get(DataComponents.CONSUMABLE);
+        var stew = stack.get(DataComponents.SUSPICIOUS_STEW_EFFECTS);
+        var potion = stack.get(DataComponents.POTION_CONTENTS);
+        return (consumable == null || consumable.onConsumeEffects().isEmpty()) && (stew == null || stew.effects().isEmpty())
+                && (potion == null || !potion.hasEffects());
     }
 
     @Override public boolean isBarVisible(ItemStack stack) { return EquipmentEnergy.barVisible(stack, capacity(stack)); }
