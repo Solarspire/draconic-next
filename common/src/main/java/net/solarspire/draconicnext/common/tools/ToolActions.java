@@ -45,6 +45,10 @@ final class ToolActions {
         if (!player.mayUseItemAt(pos, face, stack) || !level.mayInteract(player, pos)) return false;
         BlockState state = level.getBlockState(pos);
         if (face == Direction.DOWN || !state.is(Blocks.GRASS_BLOCK)) return false;
+        // Only air and replaceable plants make way; anything else above would be deleted without a drop.
+        BlockPos above = pos.above();
+        BlockState cover = level.getBlockState(above);
+        if (!cover.canBeReplaced() || !cover.isAir() && (!player.mayUseItemAt(above, face, stack) || !level.mayInteract(player, above))) return false;
         playSound(level, player, pos, SoundEvents.SHOVEL_FLATTEN);
         if (!level.isClientSide()) {
             // Plants above the new path are cleared.
