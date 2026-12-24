@@ -20,7 +20,7 @@ import java.util.*;
  * tier's rate per tick, nearest to the start first, up to the tier's limit; releasing or finishing moves the drops to the
  * player. State is server-thread only and weakly keyed by player.
  */
-final class TreeFeller {
+public final class TreeFeller {
     private static final Map<Player, Harvest> ACTIVE = new WeakHashMap<>();
     private TreeFeller() {}
 
@@ -43,6 +43,8 @@ final class TreeFeller {
             entity.stopUsingItem();
         }
     }
+    /** Ends a harvest without collecting: a player who logs out never releases the axe. */
+    public static void forget(Player player) { ACTIVE.remove(player); }
     static void finish(LivingEntity entity) {
         Harvest harvest = entity instanceof Player player ? ACTIVE.remove(player) : null;
         if (harvest != null) harvest.finish();

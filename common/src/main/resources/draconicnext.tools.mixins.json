@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "net.solarspire.draconicnext.common.tools.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["LivingEntityLungeMixin"],
+  "mixins": ["LivingEntityLungeMixin", "ServerPlayerFellingMixin"],
   "injectors": { "defaultRequire": 1 }
 }
