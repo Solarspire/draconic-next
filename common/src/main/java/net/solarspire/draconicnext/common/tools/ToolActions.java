@@ -2,6 +2,7 @@ package net.solarspire.draconicnext.common.tools;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -90,9 +91,18 @@ final class ToolActions {
         BlockState above = level.getBlockState(pos.above()), twoAbove = level.getBlockState(pos.above(2));
         boolean soil = above.is(Blocks.DIRT) || above.is(Blocks.GRASS_BLOCK) || above.is(Blocks.FARMLAND);
         if (!above.isAir() && (soil || above.canBeReplaced()) && (twoAbove.isAir() || twoAbove.canBeReplaced())) {
-            if (soil) level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY(), player.getZ(), new ItemStack(Items.DIRT)));
+            if (soil) returnSoil((ServerLevel) level, player, pos.above());
             level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
+    }
+    /**
+     * Gives the cleared soil back as dirt from a server task: a cancelled placement (NeoForge claim mods) restores the
+     * block after the use returns, but would keep an item already dropped.
+     */
+    private static void returnSoil(ServerLevel level, Player player, BlockPos pos) {
+        level.getServer().schedule(level.getServer().wrapRunnable(() -> {
+            if (level.getBlockState(pos).isAir()) level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY(), player.getZ(), new ItemStack(Items.DIRT)));
+        }));
     }
     private static boolean consumeDirt(Player player) {
         var inventory = player.getInventory();
