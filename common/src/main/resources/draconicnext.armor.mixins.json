@@ -8,7 +8,8 @@
     "LivingEntityArmorMixin",
     "ServerPlayerArmorMixin",
     "LivingEntityEquipSoundMixin",
-    "LivingEntityUseAccessor"
+    "LivingEntityUseAccessor",
+    "LivingEntityHurtAccessor"
   ],
   "client": [
     "HudArmorMixin",

@@ -2,6 +2,7 @@ package net.solarspire.draconicnext.common.armor;
 
 import net.solarspire.draconicnext.api.armor.ArmorRules;
 import net.solarspire.draconicnext.common.DraconicNext;
+import net.solarspire.draconicnext.common.armor.mixin.LivingEntityHurtAccessor;
 import net.solarspire.draconicnext.common.tools.ConfigurableItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -127,11 +128,27 @@ public final class ArmorHandler {
             player.invulnerableTime = HIT_INVULNERABILITY;
             return true;
         }
-        return hit.passed() <= 1.0E-4F || reapply(player, level, source, hit.passed());
+        return hit.passed() <= 1.0E-4F || reapply(player, level, source, hit.passed(), amount);
     }
-    private static boolean reapply(Player player, ServerLevel level, DamageSource source, float damage) {
+    /**
+     * Hands what the breaking shield could not take back to vanilla. Invulnerability left by absorbed hits would measure
+     * it against an older hit and swallow it, so it lands as a fresh hit; follow-ups are then measured against the whole
+     * {@code amount}, not just the leftover.
+     */
+    private static boolean reapply(Player player, ServerLevel level, DamageSource source, float damage, float amount) {
+        int invulnerable = player.invulnerableTime;
+        player.invulnerableTime = 0;
+        boolean hurt = false;
         passThrough = true;
-        try { player.hurtServer(level, source, damage); } finally { passThrough = false; }
+        try { hurt = player.hurtServer(level, source, damage); }
+        finally {
+            passThrough = false;
+            if (!hurt) player.invulnerableTime = invulnerable;
+        }
+        if (hurt) {
+            var last = (LivingEntityHurtAccessor) player;
+            last.draconicnext$setLastHurt(Math.max(last.draconicnext$lastHurt(), amount));
+        }
         return true;
     }
 
