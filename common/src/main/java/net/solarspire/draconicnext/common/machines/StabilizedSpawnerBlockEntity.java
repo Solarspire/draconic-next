@@ -1,6 +1,7 @@
 package net.solarspire.draconicnext.common.machines;
 
 import net.solarspire.draconicnext.api.machines.MachineRules;
+import net.solarspire.draconicnext.common.machines.mixin.MobPersistenceAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
@@ -16,6 +17,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -27,20 +29,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 import java.util.Optional;
 
 /** Stabilized spawner (docs/next/machines.md section 6): soul selects the mob, core selects the tier, redstone disables. */
 public final class StabilizedSpawnerBlockEntity extends BlockEntity {
     private static final int EVENT_DELAY = 1;
-    private record PendingRelease(WeakReference<Mob> mob, long releaseTick) {}
+    /** Entity tag holding the game time a spawned mob may despawn again; saved with the mob, so it outlives this spawner. */
+    private static final String RELEASE_TAG = "draconicnext.release_at.";
     private int tier;
     private Identifier soul;
     private boolean powered;
     private int spawnDelay = -1;
-    private final List<PendingRelease> persistent = new ArrayList<>();
 
     public StabilizedSpawnerBlockEntity(BlockPos pos, BlockState state) { super(MachinesContent.get().spawnerEntity.get(), pos, state); }
 
@@ -61,7 +61,6 @@ public final class StabilizedSpawnerBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, StabilizedSpawnerBlockEntity spawner) {
         if (!(level instanceof ServerLevel server)) return;
-        spawner.releasePersistence(server.getGameTime());
         if (!spawner.active() || !server.isSpawnerBlockEnabled()) return;
         if (spawner.spawnDelay == -1) spawner.resetTimer();
         if (spawner.spawnDelay > 0) { spawner.spawnDelay--; return; }
@@ -117,11 +116,8 @@ public final class StabilizedSpawnerBlockEntity extends BlockEntity {
                         && mob.checkSpawnObstruction(level) && level.noCollision(mob);
                 if (!allowed) continue;
                 mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.SPAWNER, null);
-                if (!tierRules.requiresPlayer()) {
-                    // Anchored for a while so mobs spawned far from players are not culled at once.
-                    mob.setPersistenceRequired();
-                    persistent.add(new PendingRelease(new WeakReference<>(mob), level.getGameTime() + rules.spawnedMobAnchorTicks()));
-                }
+                // Anchored for a while so mobs spawned far from players are not culled at once.
+                if (!tierRules.requiresPlayer()) anchor(mob, level.getGameTime() + rules.spawnedMobAnchorTicks());
             } else if (!level.noCollision(entity)) continue;
             if (!level.tryAddFreshEntityWithPassengers(entity)) continue;
             level.levelEvent(2004, entity.blockPosition(), 0);
@@ -139,15 +135,31 @@ public final class StabilizedSpawnerBlockEntity extends BlockEntity {
         // Block event values are one unsigned byte: the delay travels in steps of 4 ticks (up to 1020).
         if (level != null) level.blockEvent(worldPosition, getBlockState().getBlock(), EVENT_DELAY, Math.clamp((spawnDelay + 3) / 4, 0, 255));
     }
-    private void releasePersistence(long now) {
-        if (persistent.isEmpty()) return;
-        persistent.removeIf(pending -> {
-            Mob mob = pending.mob().get();
-            if (mob == null || mob.isRemoved()) return true;
-            if (now < pending.releaseTick()) return false;
-            ((net.solarspire.draconicnext.common.machines.mixin.MobPersistenceAccessor) mob).de$setPersistenceRequired(false);
-            return true;
-        });
+    /** Keeps {@code mob} persistent until game time {@code until}; mobs already persistent are left alone. */
+    public static void anchor(Mob mob, long until) {
+        if (mob.isPersistenceRequired()) return;
+        mob.setPersistenceRequired();
+        mob.addTag(RELEASE_TAG + until);
+    }
+    /** Forgets the anchor: the mob keeps whatever persistence it has. */
+    public static void unanchor(Mob mob) {
+        if (!mob.entityTags().isEmpty()) mob.entityTags().removeIf(tag -> tag.startsWith(RELEASE_TAG));
+    }
+    /** Ends an expired anchor, unless a name or picked up gear now keeps the mob (server, from the despawn check). */
+    public static void releaseAnchor(Mob mob) {
+        if (mob.entityTags().isEmpty()) return;
+        for (String tag : mob.entityTags()) {
+            if (!tag.startsWith(RELEASE_TAG)) continue;
+            long until;
+            try { until = Long.parseLong(tag.substring(RELEASE_TAG.length())); }
+            catch (NumberFormatException edited) { return; }
+            if (mob.level().getGameTime() < until) return;
+            unanchor(mob);
+            boolean keptGear = Arrays.stream(EquipmentSlot.values())
+                    .anyMatch(slot -> !mob.getItemBySlot(slot).isEmpty() && mob.getDropChances().isPreserved(slot));
+            if (!mob.hasCustomName() && !keptGear) ((MobPersistenceAccessor) mob).de$setPersistenceRequired(false);
+            return;
+        }
     }
     @Override public boolean triggerEvent(int id, int value) {
         if (id == EVENT_DELAY) { spawnDelay = (value & 0xFF) * 4; return true; }

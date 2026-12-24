@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "net.solarspire.draconicnext.common.machines.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["LivingEntitySoulMixin", "CoreSpawnerMixin", "MobPersistenceAccessor", "ExperienceOrbCountAccessor"],
+  "mixins": ["LivingEntitySoulMixin", "CoreSpawnerMixin", "MobPersistenceAccessor", "MobAnchorMixin", "ExperienceOrbCountAccessor"],
   "injectors": { "defaultRequire": 1 }
 }
