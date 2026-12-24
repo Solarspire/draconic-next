@@ -44,6 +44,8 @@ public final class ReactorCoreBlockEntity extends BlockEntity {
     /** Ticks since the large explosion started; the core stays (invisible) until the explosion effect has played. */
     private int detonationAge = -1;
     private boolean detonationApplied;
+    /** Saved: the large blast has begun. A core reloaded with this set is removed without a second blast. */
+    private boolean detonationStarted;
     /** Length of the client detonation effect; the core block stays (invisible) until it has played. */
     public static final int DETONATION_EFFECT_TICKS = 230;
     public ReactorCoreBlockEntity(BlockPos pos, BlockState state) { super(DraconicNext.content().reactor.coreEntity.get(), pos, state); }
@@ -265,6 +267,8 @@ public final class ReactorCoreBlockEntity extends BlockEntity {
     // endregion
 
     public static void tick(Level level, BlockPos pos, BlockState state, ReactorCoreBlockEntity core) {
+        // Unloaded or restarted during the blast: the running wave is gone, only the core is left to remove.
+        if (core.detonationStarted && core.detonation == null) { level.removeBlock(pos, false); return; }
         core.tick++;
         var result = core.controller.tick();
         var phase = core.controller.snapshot().phase();
@@ -362,6 +366,7 @@ public final class ReactorCoreBlockEntity extends BlockEntity {
         else if (explosion.planned()) {
             detonation = new ReactorBlast(level, worldPosition, explosion);
             detonationAge = 0;
+            detonationStarted = true;
             sync();
             ReactorCollapsePayload.broadcast(level, worldPosition, 0, controller.coreDiameter(), explosion.radius(), true);
         }
@@ -411,6 +416,7 @@ public final class ReactorCoreBlockEntity extends BlockEntity {
         output.putIntArray("component_offsets", offsets);
         output.putString("stabilizer_axis", stabilizerAxis.name());
         output.putInt("explosion_countdown", explosionCountdown);
+        output.putBoolean("detonation_started", detonationStarted);
         output.putDouble("generation_rate", rates.generation()); output.putDouble("containment_upkeep", rates.containmentUpkeep());
         output.putDouble("fuel_burn", rates.fuelBurn()); output.putDouble("stress_change", rates.stressChange());
     }
@@ -424,6 +430,7 @@ public final class ReactorCoreBlockEntity extends BlockEntity {
         }
         try { stabilizerAxis = Direction.Axis.valueOf(input.getStringOr("stabilizer_axis", "Y")); } catch (IllegalArgumentException unknown) { stabilizerAxis = Direction.Axis.Y; }
         explosionCountdown = input.getIntOr("explosion_countdown", -1);
+        detonationStarted = input.getBooleanOr("detonation_started", false);
         int savedAge = input.getIntOr("detonation_age", -1);
         // Syncs arrive every half second while the core changes; the client keeps its own count once the effect runs so
         // the waves never step back (and the explosion sound never replays).
