@@ -53,10 +53,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.BlockAccessor;
-import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
-import snownee.jade.api.ITooltip;
-import snownee.jade.api.config.IPluginConfig;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -73,8 +70,9 @@ final class JadeProviders {
     /**
      * One tooltip provider: a block entity type, the block classes it shows on and the tag it syncs. {@link #read}
      * returns the block entity the values come from (the block's own, or for multiblock parts the controller), or null.
+     * Jade rejects a data provider that is also a component provider, so {@link JadeTooltip} draws the lines.
      */
-    abstract static class Provider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+    abstract static class Provider implements IServerDataProvider<BlockAccessor> {
         private final Identifier uid;
         private final List<Class<?>> serverTargets;
         private final List<Class<? extends Block>> blocks;
@@ -95,12 +93,7 @@ final class JadeProviders {
             var tag = collect(accessor.getBlockEntity());
             if (tag != null) data.put(uid.toString(), tag);
         }
-        @Override public final void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            CompoundTag tag = accessor.getServerData().getCompound(uid.toString()).orElse(null);
-            if (tag == null && !accessor.isServerConnected()) tag = collect(accessor.getBlockEntity());
-            if (tag != null) show(tag, tooltip::add);
-        }
-        private CompoundTag collect(BlockEntity entity) {
+        final CompoundTag collect(BlockEntity entity) {
             if (entity == null || entity.getLevel() == null) return null;
             var tag = new CompoundTag();
             return write(entity, tag) ? tag : null;

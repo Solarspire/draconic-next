@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * Optional Jade integration, loaded only when Jade is installed (NeoForge annotation scan, Fabric entrypoint
  * {@code jade}); nothing else references it. Every tooltip provider in {@link JadeProviders} reads its values on the
- * server and shows them on the client, so it gets its own toggle in Jade's plugin settings. Energy shows as Jade's
+ * server and {@link JadeTooltip} shows them on the client, so it gets its own toggle in Jade's plugin settings. Energy shows as Jade's
  * standard energy bar through {@link JadeEnergy} on both loaders (replacing NeoForge's generic capability bar). The
  * energy core shell ({@code energy_core_part}) is hidden: looking at it shows no Jade tooltip at all.
  */
@@ -53,7 +53,8 @@ public final class DEJadePlugin implements IWailaPlugin {
 
     @Override public void registerClient(IWailaClientRegistration registration) {
         for (var provider : JadeProviders.ALL) {
-            for (var block : provider.blocks()) registration.registerBlockComponent(provider, block);
+            var tooltip = new JadeTooltip(provider);
+            for (var block : provider.blocks()) registration.registerBlockComponent(tooltip, block);
         }
         registration.registerEnergyStorageClient(JadeEnergy.Client.INSTANCE);
     }
