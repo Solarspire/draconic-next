@@ -264,6 +264,7 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
             if (!level.hasChunkAt(pos)) { message(player, Component.translatable("ecore.de.assemble_failed.txt")); return false; }
             var current = level.getBlockState(pos);
             if (current.is(entry.getValue().getBlock())) continue;
+            if (!mayChange(player, pos)) { message(player, protectedAt(pos)); return false; }
             if (shellMaterial(current)) {
                 clear.add(pos);
                 returned.merge(current.getBlock(), 1, Integer::sum);
@@ -297,6 +298,11 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
         var blocks = DraconicNext.content().blocks;
         return state.is(Blocks.REDSTONE_BLOCK) || state.is(blocks.get("draconium_block").get()) || state.is(blocks.get("draconic_block").get());
     }
+    /** Assembly edits blocks far from the core the player opened, so each position is checked on its own. */
+    private boolean mayChange(ServerPlayer player, BlockPos pos) { return player.mayBuild() && level.mayInteract(player, pos); }
+    private static MutableComponent protectedAt(BlockPos pos) {
+        return Component.translatable("message.draconicnext.energy_core.assembly_protected", pos.toShortString());
+    }
     private static boolean buildable(BlockState state) { return state.isAir() || state.canBeReplaced(); }
     private static void message(ServerPlayer player, MutableComponent message) {
         if (player.connection != null) player.sendSystemMessage(message.withStyle(ChatFormatting.RED));
@@ -316,6 +322,7 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
             BlockPos pos = clearQueue.poll();
             BlockState target = materials().get(pos), current = level.getBlockState(pos);
             if (target == null || current.is(target.getBlock()) || !shellMaterial(current)) continue;
+            if (!mayChange(builder, pos)) { stopAssembly(protectedAt(pos)); return; }
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
             if (!builder.getAbilities().instabuild) builder.getInventory().placeItemBackInInventory(new ItemStack(current.getBlock().asItem()), false);
             var sound = current.getSoundType();
@@ -328,6 +335,7 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
             if (target == null) continue;
             var current = level.getBlockState(pos);
             if (current.is(target.getBlock())) continue;
+            if (!mayChange(builder, pos)) { stopAssembly(protectedAt(pos)); return; }
             if (!buildable(current)) { stopAssembly(Component.translatable("ecore.de.assemble_error_expected_air.txt", pos.toShortString())); return; }
             if (!builder.getAbilities().instabuild && !take(builder, target.getBlock().asItem())) {
                 stopAssembly(Component.translatable("ecore.de.assemble_missing_required.txt", target.getBlock().getName()));

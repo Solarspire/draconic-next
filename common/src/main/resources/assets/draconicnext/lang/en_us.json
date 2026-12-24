@@ -1049,6 +1049,7 @@
   "gui.draconicnext.active": "Active",
   "gui.draconicnext.idle": "Idle",
   "message.draconicnext.energy_core.assembly_short": "Assembly needs %s more %s.",
+  "message.draconicnext.energy_core.assembly_protected": "Assembly stopped: you may not build at %s.",
   "message.draconicnext.energy_core.assembled": "Energy core shell assembled.",
   "message.draconicnext.energy_stabilizer.no_core": "No energy core found",
   "message.draconicnext.dislocator_bound": "Dislocator bound to current position.",
