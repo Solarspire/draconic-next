@@ -598,6 +598,23 @@ public final class CoreContractTest {
         checkReactorPersistence(factory);
         checkReactorReadouts(factory);
         checkReactorStructureLoss(factory);
+        checkReactorDrainedCore(factory);
+    }
+    /** Piping the last chaos out of a burnt-out core mid shutdown leaves a legal, massless reactor that cools down. */
+    private static void checkReactorDrainedCore(CoreFactory factory) {
+        for (ReactorPhase phase : new ReactorPhase[]{ReactorPhase.RUNNING, ReactorPhase.STOPPING}) {
+            var reactor = reactor(factory, phase, 0, 1296, 6000, 0, 1, 0.5);
+            require(reactor.exchange(0, 1296) && reactor.snapshot().fuel() + reactor.snapshot().chaos() == 0, "The last chaos can be taken out");
+            for (int tick = 0; tick < 20_000 && reactor.snapshot().phase() != ReactorPhase.COLD; tick++) {
+                require(!feed(reactor, true, false).containmentFailed(), "A massless core never fails");
+                ReactorState state = reactor.snapshot();
+                require(Double.isFinite(state.temperature()) && Double.isFinite(state.flux()) && Double.isFinite(state.containment())
+                        && state.fuel() == 0 && state.chaos() == 0, "A massless core keeps finite values");
+                require(Double.isFinite(reactor.coreDiameter()) && reactor.signal(net.solarspire.draconicnext.api.reactor.ReactorSignal.FUEL) == 0,
+                        "A massless core keeps its readouts");
+            }
+            require(reactor.snapshot().phase() == ReactorPhase.COLD, "A drained " + phase + " reactor cools down to offline");
+        }
     }
     private static void checkReactorLifecycle(CoreFactory factory) {
         ReactorController reactor = factory.createReactor(1, 1);

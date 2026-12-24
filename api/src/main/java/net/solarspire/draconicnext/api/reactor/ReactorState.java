@@ -32,8 +32,9 @@ public record ReactorState(int schema, ReactorPhase phase, boolean structureVali
                 || reservoir < 0 || maxReservoir < reservoir) {
             throw new IllegalArgumentException("Reactor storage outside bounds");
         }
-        if ((phase == ReactorPhase.RUNNING || phase == ReactorPhase.STOPPING) && (maxContainment == 0 || maxReservoir == 0 || fuel + chaos == 0)) {
-            throw new IllegalArgumentException("Online reactor requires fuel, containment and reservoir");
+        if ((phase == ReactorPhase.RUNNING || phase == ReactorPhase.STOPPING) && (maxContainment == 0 || maxReservoir == 0)) {
+            // Zero mass is legal: chaos can be piped out of a burnt-out core before it has finished shutting down.
+            throw new IllegalArgumentException("Online reactor requires containment and reservoir");
         }
     }
     /** An offline reactor holding the given fuel, at ambient heat with empty buffers. */
