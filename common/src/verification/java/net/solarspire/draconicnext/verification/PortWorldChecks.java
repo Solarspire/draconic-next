@@ -40,6 +40,11 @@ public abstract class PortWorldChecks {
      * must leave the core's chaos unchanged, a committed one must take the fragment out.
      */
     protected abstract void checkNativeReactorPort(ServerLevel level, BlockPos stabilizer, java.util.function.DoubleSupplier chaos);
+    /**
+     * Loader item transfer on a fusion injector holding 64 iron ingots in single item mode: aborted and committed
+     * transfers must not destroy any of them, and nothing may be added.
+     */
+    protected abstract void checkNativeInjectorPort(ServerLevel level, BlockPos injector);
     private int checks;
     protected void require(boolean condition, String message) {
         checks++;
@@ -76,6 +81,8 @@ public abstract class PortWorldChecks {
         checkDisenchanter(level);
         checkGrinder(level);
         checkDraconiumChest(level);
+        checkDraconiumChestSharedGrid(level);
+        checkSpawnerAnchor(level);
         checkEntityDetector(level);
         checkFlowGates(level);
         checkReactorPersistence(level);
@@ -83,6 +90,7 @@ public abstract class PortWorldChecks {
         checkReactorPriming(level, 10);
         checkReactorPriming(level, 15);
         checkReactorItemPort(level);
+        checkReactorDetonationReload(level);
         BlastScarChecks.run(level, this::require);
         return checks;
     }
@@ -799,6 +807,18 @@ public abstract class PortWorldChecks {
         reloaded = (FusionInjectorBlockEntity) BlockEntity.loadStatic(pos, level.getBlockState(pos), tag, level.registryAccess());
         require(reloaded != null && reloaded.singleItem(), "An old item limit of one loads as single item mode");
         require(!injector.toggleSingleItem() && injector.getMaxStackSize() == 64, "Toggling again deactivates single item mode");
+        // A stack stored before single item mode survives loader transfers and only shrinks; hoppers cannot add to it.
+        injector.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
+        require(injector.toggleSingleItem(), "Single item mode over a full stack");
+        ItemStack stored = injector.getItem(0);
+        injector.setItem(0, stored.copy());
+        injector.setItem(0, stored);
+        require(injector.getItem(0).getCount() == 64, "Writing the held stack back keeps it whole");
+        checkNativeInjectorPort(level, pos);
+        injector.setItem(0, new ItemStack(Items.IRON_INGOT, 1));
+        ItemStack refused = net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(null, injector, new ItemStack(Items.IRON_INGOT), Direction.UP);
+        require(refused.getCount() == 1 && injector.getItem(0).getCount() == 1, "A hopper cannot stack a second item in single item mode");
+        require(!injector.toggleSingleItem(), "Back to stacks");
         require(injector.ownerPhase() == FusionController.Phase.IDLE && injector.chargeFraction() == 0, "A free injector reports no craft and no share");
         injector.clearContent();
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
@@ -854,6 +874,92 @@ public abstract class PortWorldChecks {
         require(restored.heat() == chest.heat() && restored.energy().amount() == chest.energy().amount(), "Smelter heat and energy must survive NBT reload");
         chest.clearContent();
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+    }
+    /** Two players share the chest's crafting grid: a result is only ever paid for by ingredients still in it. */
+    private void checkDraconiumChestSharedGrid(ServerLevel level) {
+        var machines = net.solarspire.draconicnext.common.machines.MachinesContent.get();
+        BlockPos pos = new BlockPos(24, 250, 16);
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(pos, machines.chest.get().defaultBlockState(), 3);
+        var chest = (net.solarspire.draconicnext.common.machines.DraconiumChestBlockEntity) level.getBlockEntity(pos);
+        var players = new net.minecraft.server.level.ServerPlayer[2];
+        var menus = new net.solarspire.draconicnext.common.machines.DraconiumChestMenu[2];
+        for (int i = 0; i < 2; i++) {
+            // The second viewer takes results, which needs a player with a (dummy) connection.
+            players[i] = i == 1 ? DraconicNext.platform().grinderPlayer(level) : new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
+                    new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEChestCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+            players[i].getInventory().clearContent();
+            players[i].setPos(pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5);
+            menus[i] = net.solarspire.draconicnext.common.machines.DraconiumChestMenu.forChest(i + 1, players[i].getInventory(), chest);
+        }
+        var a = menus[0];
+        var b = menus[1];
+        int grid = net.solarspire.draconicnext.common.machines.DraconiumChestMenu.GRID, result = net.solarspire.draconicnext.common.machines.DraconiumChestMenu.RESULT;
+        for (var input : new net.minecraft.world.inventory.ContainerInput[]{net.minecraft.world.inventory.ContainerInput.PICKUP,
+                net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, net.minecraft.world.inventory.ContainerInput.SWAP,
+                net.minecraft.world.inventory.ContainerInput.THROW}) {
+            a.getSlot(grid).set(new ItemStack(Items.OAK_LOG));
+            b.broadcastChanges();
+            require(b.getSlot(result).getItem().is(Items.OAK_PLANKS), "Another viewer's result follows the shared grid");
+            a.getSlot(grid).set(ItemStack.EMPTY);
+            // B clicks before its menu has ticked again.
+            b.clicked(result, 0, input, players[1]);
+            require(b.getCarried().isEmpty() && players[1].getInventory().isEmpty() && b.getSlot(result).getItem().isEmpty()
+                    && chest.getItem(0).isEmpty(), "A stale result cannot be taken by " + input);
+        }
+        a.getSlot(grid).set(new ItemStack(Items.OAK_LOG, 2));
+        b.broadcastChanges();
+        b.clicked(result, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, players[1]);
+        require(b.getCarried().is(Items.OAK_PLANKS) && b.getCarried().getCount() == 4 && a.getSlot(grid).getItem().getCount() == 1,
+                "A current result is taken and paid for");
+        b.setCarried(ItemStack.EMPTY);
+        b.clicked(result, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, players[1]);
+        int planks = 0;
+        for (int slot = 0; slot < players[1].getInventory().getContainerSize(); slot++)
+            if (players[1].getInventory().getItem(slot).is(Items.OAK_PLANKS)) planks += players[1].getInventory().getItem(slot).getCount();
+        a.broadcastChanges();
+        require(planks == 4 && a.getSlot(grid).getItem().isEmpty() && a.getSlot(result).getItem().isEmpty(), "Shift-click crafts once per ingredient");
+        players[1].getInventory().clearContent();
+        chest.clearContent();
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+    }
+    /** The spawner's anchor lives on the mob and leaves mobs kept for another reason alone. */
+    private void checkSpawnerAnchor(ServerLevel level) {
+        var mobs = new net.minecraft.world.entity.Mob[3];
+        for (int i = 0; i < mobs.length; i++) {
+            mobs[i] = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.SPAWNER);
+            mobs[i].snapTo(24.5, 250, 24.5);
+            net.solarspire.draconicnext.common.machines.StabilizedSpawnerBlockEntity.anchor(mobs[i], level.getGameTime());
+        }
+        mobs[1].setCustomName(net.minecraft.network.chat.Component.literal("kept"));
+        mobs[2].setPersistenceRequired();
+        for (var mob : mobs) mob.checkDespawn();
+        require(!mobs[0].isPersistenceRequired() && mobs[0].entityTags().isEmpty(), "An expired anchor releases the mob");
+        require(mobs[1].isPersistenceRequired() && mobs[2].isPersistenceRequired(), "Named or otherwise kept mobs stay persistent");
+    }
+    /** A core saved after its blast began is removed on the next tick after loading, without blasting again. */
+    private void checkReactorDetonationReload(ServerLevel level) {
+        BlockPos pos = new BlockPos(-800, 200, -800), witness = pos.above(3);
+        level.setBlock(pos, DraconicNext.content().blocks.get("reactor_core").get().defaultBlockState(), 3);
+        var core = (net.solarspire.draconicnext.common.reactor.ReactorCoreBlockEntity) level.getBlockEntity(pos);
+        var tag = core.saveWithFullMetadata(level.registryAccess());
+        tag.putString("phase", "BEYOND_HOPE");
+        tag.putDouble("stress", 1);
+        tag.putInt("explosion_countdown", 0);
+        core = (net.solarspire.draconicnext.common.reactor.ReactorCoreBlockEntity) BlockEntity.loadStatic(pos, core.getBlockState(), tag, level.registryAccess());
+        level.setBlockEntity(core);
+        for (int tick = 0; tick < 2000 && core.detonationAge() < 0; tick++)
+            net.solarspire.draconicnext.common.reactor.ReactorCoreBlockEntity.tick(level, pos, level.getBlockState(pos), core);
+        require(core.detonationAge() >= 0, "The fuse must end in a blast");
+        var saved = core.saveWithFullMetadata(level.registryAccess());
+        require(saved.getBooleanOr("detonation_started", false), "A begun blast is saved");
+        core = (net.solarspire.draconicnext.common.reactor.ReactorCoreBlockEntity) BlockEntity.loadStatic(pos, level.getBlockState(pos), saved, level.registryAccess());
+        level.setBlockEntity(core);
+        level.setBlock(witness, Blocks.OBSIDIAN.defaultBlockState(), 3);
+        net.solarspire.draconicnext.common.reactor.ReactorCoreBlockEntity.tick(level, pos, level.getBlockState(pos), core);
+        require(level.getBlockState(pos).isAir() && core.detonationAge() < 0 && level.getBlockState(witness).is(Blocks.OBSIDIAN),
+                "A reloaded blasting core is removed without a second blast");
+        level.setBlock(witness, Blocks.AIR.defaultBlockState(), 3);
     }
     private void checkEntityDetector(ServerLevel level) {
         var machines = net.solarspire.draconicnext.common.machines.MachinesContent.get();

@@ -59,6 +59,22 @@ public final class PortServerChecks extends PortWorldChecks {
         }
         require(chaos.getAsDouble() < 1e-9, "A committed native pull keeps the chaos out");
     }
+    @Override protected void checkNativeInjectorPort(ServerLevel level, BlockPos pos) {
+        var handler = level.getCapability(Capabilities.Item.BLOCK, pos, Direction.UP);
+        require(handler != null, "Fusion injectors must expose an item handler");
+        var injector = (net.solarspire.draconicnext.common.block.FusionInjectorBlockEntity) level.getBlockEntity(pos);
+        var iron = net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.IRON_INGOT);
+        try (var root = Transaction.openRoot()) {
+            require(handler.insert(0, iron, 1, root) == 0, "A full single item injector accepts nothing");
+            require(handler.extract(0, iron, 1, root) == 1, "One item can be pulled");
+        }
+        require(injector.getItem(0).getCount() == 64, "An aborted pull keeps the whole stack: " + injector.getItem(0).getCount());
+        try (var root = Transaction.openRoot()) {
+            require(handler.extract(0, iron, 1, root) == 1, "One item can be pulled");
+            root.commit();
+        }
+        require(injector.getItem(0).getCount() == 63, "A committed pull takes exactly one: " + injector.getItem(0).getCount());
+    }
     @Override protected void checkNativeGateTransactions(ServerLevel level, BlockPos energyPos, BlockPos fluidPos) {
         var gate = (net.solarspire.draconicnext.common.block.FlowGateBlockEntity) level.getBlockEntity(energyPos);
         var target = (net.solarspire.draconicnext.common.block.EnergyInfuserBlockEntity) level.getBlockEntity(energyPos.east());
