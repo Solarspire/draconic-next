@@ -772,6 +772,7 @@
   "message.draconicnext.exchanger_clear": "Clear Mode",
   "message.draconicnext.exchanger_selected": "Selected: %s",
   "message.draconicnext.exchanger_missing": "[ERROR-404] Set Block not Found",
+  "message.draconicnext.enchant_incompatible": "%s conflicts with an active enchantment; disable that one first.",
   "gui.draconicnext.tool_config": "Tool Configuration",
   "gui.de.junkFilter.name": "Tool Junk Filter",
   "config.field.on.state": "On",

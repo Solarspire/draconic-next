@@ -1111,6 +1111,7 @@
   "message.draconicnext.exchanger_clear": "Clear Mode",
   "message.draconicnext.exchanger_selected": "Selected: %s",
   "message.draconicnext.exchanger_missing": "[ERROR-404] Set Block not Found",
+  "message.draconicnext.enchant_incompatible": "%s conflicts with an active enchantment; disable that one first.",
   "gui.draconicnext.tool_config": "Tool Configuration",
   "config.field.AOE.description": "Sets the replace AOE for the item.",
   "config.field.replaceSame.description": "Only replace blocks that are the same as the one you right clicked.",

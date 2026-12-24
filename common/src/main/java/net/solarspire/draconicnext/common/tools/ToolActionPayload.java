@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 /**
@@ -57,7 +58,7 @@ public record ToolActionPayload(Action action, int slot, String key, double valu
                 ToolData.Config config = ConfigurableItem.config(stack);
                 stack.set(ToolsContent.get().config.get(), config.withCurrent(config.current().named(name)));
             }
-            case TOGGLE_ENCHANT -> toggleEnchant(stack);
+            case TOGGLE_ENCHANT -> toggleEnchant(player, stack);
             case OPEN_JUNK_FILTER -> {
                 if (stack.getItem() instanceof ToolItem tool && tool.hasJunkFilter()) JunkFilterMenu.open(player, stack, tool);
             }
@@ -79,7 +80,7 @@ public record ToolActionPayload(Action action, int slot, String key, double valu
         }
     }
     /** Moves an enchantment between the active and disabled lists (shared by all profiles). */
-    private void toggleEnchant(ItemStack stack) {
+    private void toggleEnchant(ServerPlayer player, ItemStack stack) {
         if (!(stack.getItem() instanceof ToolItem)) return;
         Identifier id = Identifier.tryParse(key);
         if (id == null) return;
@@ -90,6 +91,11 @@ public record ToolActionPayload(Action action, int slot, String key, double valu
             ItemEnchantments source = fromActive ? active : disabled;
             for (Holder<Enchantment> holder : source.keySet()) {
                 if (holder.unwrapKey().map(resourceKey -> resourceKey.identifier().equals(id)).orElse(false)) {
+                    // An enchantment applied while this one was off may exclude it.
+                    if (!fromActive && !EnchantmentHelper.isEnchantmentCompatible(active.keySet(), holder)) {
+                        player.sendOverlayMessage(Component.translatable("message.draconicnext.enchant_incompatible", holder.value().description()));
+                        return;
+                    }
                     int level = source.getLevel(holder);
                     ItemEnchantments.Mutable from = new ItemEnchantments.Mutable(source), to = new ItemEnchantments.Mutable(fromActive ? disabled : active);
                     from.set(holder, 0);
