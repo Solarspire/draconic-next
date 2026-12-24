@@ -33,6 +33,11 @@ import java.util.*;
 public final class MaceStrikes {
     public static final int METEOR_COOLDOWN = 60;
     private static final int SKYFALL_COOLDOWN = 40, RISE_LIMIT = 30, DIVE_LIMIT = 40;
+    /**
+     * Ticks a move waits for the server to see it start: the wielder's client only moves once the push has reached it,
+     * so before then a still player is latency, not a stalled rise or a blocked dive.
+     */
+    private static final int START_LIMIT = 30;
     private static final double DIVE_SPEED = 2.4, METEOR_SPEED = 2.8;
     private static final int EMBER = 0xFFFF7A2E, CRIMSON = 0xFFE0283C, VIOLET = 0xFFB04DFF;
     /**
@@ -70,13 +75,14 @@ public final class MaceStrikes {
         private final ItemStack stack;
         private final int height;
         private final double base;
-        private int ticks, diveTicks;
+        private final double startY;
+        private int ticks, riseTicks, diveTicks;
         private double peakY, lastY;
         private boolean diving;
 
         Skyfall(ServerPlayer player, LivingEntity target, ItemStack stack, int height, double base) {
             this.player = player; this.target = target; this.stack = stack; this.height = height; this.base = base;
-            this.peakY = this.lastY = player.getY();
+            this.startY = this.peakY = this.lastY = player.getY();
         }
 
         @Override public boolean tick(ServerLevel level) {
@@ -85,9 +91,11 @@ public final class MaceStrikes {
             shield(player);
             if (!diving) {
                 peakY = Math.max(peakY, player.getY());
-                boolean stalled = ticks > 3 && player.getY() <= lastY + 0.05;
+                boolean risen = peakY > startY + 0.05;
+                if (risen) riseTicks++;
+                boolean stalled = riseTicks > 3 && player.getY() <= lastY + 0.05;
                 lastY = player.getY();
-                if (stalled || ticks >= RISE_LIMIT) diving = true;
+                if (stalled || riseTicks >= RISE_LIMIT || !risen && ticks >= START_LIMIT) diving = true;
                 else return false;
             }
             diveTicks++;
@@ -147,7 +155,7 @@ public final class MaceStrikes {
         private final ServerPlayer player;
         private final double startY;
         private double lastY;
-        private int ticks;
+        private int ticks, diveTicks;
 
         Meteor(ServerPlayer player, double startY) { this.player = player; this.startY = startY; this.lastY = player.getY(); }
 
@@ -160,8 +168,11 @@ public final class MaceStrikes {
             Vec3 at = player.position().add(0, 0.6, 0);
             level.sendParticles(CustomParticleOptions.plasma(Plasma.EMBER, 0.9F, 0F, 1.6F, EMBER), true, false, at.x, at.y, at.z, 3, 0.3, 0.6, 0.3, 0.02);
             level.sendParticles(CustomParticleOptions.plasma(Plasma.SMOKE, 0.8F, 0.5F, 1.8F), true, false, at.x, at.y + 1.2, at.z, 1, 0.2, 0.3, 0.2, 0.01);
-            boolean stuck = ticks > 3 && lastY - player.getY() < 0.3;
+            double drop = lastY - player.getY();
             lastY = player.getY();
+            // Half the dive speed is the dive itself, not the hop or glide the player was in before the push reached them.
+            if (diveTicks > 0 || drop >= METEOR_SPEED / 2) diveTicks++;
+            boolean stuck = diveTicks > 3 ? drop < 0.3 : diveTicks == 0 && ticks >= START_LIMIT;
             if (player.onGround() || player.isInWater() || stuck || ticks > 200) {
                 impact(level, Math.max(0, startY - player.getY()));
                 return finish();
