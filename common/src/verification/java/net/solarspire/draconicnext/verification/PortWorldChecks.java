@@ -92,6 +92,7 @@ public abstract class PortWorldChecks {
         checkReactorItemPort(level);
         checkReactorDetonationReload(level);
         BlastScarChecks.run(level, this::require);
+        GearAuditChecks.run(level, this::require);
         return checks;
     }
     /** Reactor core saves round-trip, schema 1 saves load as an offline core with fuel, and legacy comparator names map. */

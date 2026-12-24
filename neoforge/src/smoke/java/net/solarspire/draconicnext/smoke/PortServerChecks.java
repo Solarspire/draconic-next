@@ -116,7 +116,9 @@ public final class PortServerChecks extends PortWorldChecks {
                     }
                 }
             }
-            String result = "Minecraft 26.2 server checks passed: " + run(event.getServer().overworld());
+            int checks = run(event.getServer().overworld());
+            checkDeniedLandFill(event.getServer().overworld());
+            String result = "Minecraft 26.2 server checks passed: " + checks;
             Files.writeString(report, result + System.lineSeparator());
             System.out.println(result);
         } catch (Throwable failure) {
@@ -124,6 +126,16 @@ public final class PortServerChecks extends PortWorldChecks {
             try { Files.writeString(report, "FAILED: " + failure + System.lineSeparator()); } catch (Exception ignored) {}
         } finally {
             event.getServer().halt(false);
+        }
+    }
+    /** A claim mod cancelling the hoe's placement, which NeoForge undoes block by block. */
+    private void checkDeniedLandFill(ServerLevel level) {
+        java.util.function.Consumer<net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent> deny = event -> event.setCanceled(true);
+        NeoForge.EVENT_BUS.addListener(deny);
+        try {
+            net.solarspire.draconicnext.verification.GearAuditChecks.landFill(level, this::require, true);
+        } finally {
+            NeoForge.EVENT_BUS.unregister(deny);
         }
     }
     @Override protected EnergyProbe itemEnergy(net.minecraft.world.Container inventory, int slot, boolean extract) {
