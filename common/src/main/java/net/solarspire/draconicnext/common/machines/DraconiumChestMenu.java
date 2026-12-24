@@ -33,6 +33,8 @@ public final class DraconiumChestMenu extends AbstractContainerMenu {
     private final ContainerData data;
     private final Player player;
     private final DraconiumChestBlockEntity machine;
+    /** Server: the grid contents the result slot was computed from. */
+    private final NonNullList<ItemStack> craftedFrom = NonNullList.withSize(9, ItemStack.EMPTY);
 
     public DraconiumChestMenu(int id, Inventory inventory) {
         this(id, inventory, null, new SimpleContainer(DraconiumChestBlockEntity.SIZE), new SimpleContainerData(DATA_COUNT));
@@ -50,7 +52,9 @@ public final class DraconiumChestMenu extends AbstractContainerMenu {
         for (int slot = 0; slot < 5; slot++) addSlot(new ValidSlot(chest, DraconiumChestBlockEntity.FIRST_FURNACE + slot, 45 + slot * 18, 207, 99));
         addSlot(new ValidSlot(chest, DraconiumChestBlockEntity.CAPACITOR, 8, 245, 1));
         addSlot(new ValidSlot(chest, DraconiumChestBlockEntity.CORE, 17, 207, 1));
-        addSlot(new ResultSlot(player, grid, result, 0, 428, 216));
+        addSlot(new ResultSlot(player, grid, result, 0, 428, 216) {
+            @Override public boolean mayPickup(Player taker) { return resultCurrent() && super.mayPickup(taker); }
+        });
         for (int row = 0; row < 3; row++) for (int column = 0; column < 3; column++) addSlot(new Slot(grid, column + row * 3, 334 + column * 18, 198 + row * 18));
         for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, 161 + column * 18, 245));
         for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column + row * 9 + 9, 161 + column * 18, 189 + row * 18));
@@ -81,7 +85,29 @@ public final class DraconiumChestMenu extends AbstractContainerMenu {
         chest.stopOpen(player);
     }
     @Override public void slotsChanged(Container container) {
-        if (container == grid && player instanceof ServerPlayer server && server.level() instanceof ServerLevel level) {
+        if (container == grid) updateResult();
+        super.slotsChanged(container);
+    }
+    /** The grid is shared by everyone viewing the chest, so another menu may have changed it since the last look. */
+    @Override public void broadcastChanges() {
+        for (int slot = 0; slot < craftedFrom.size(); slot++) {
+            if (!ItemStack.matches(craftedFrom.get(slot), grid.getItem(slot))) {
+                updateResult();
+                break;
+            }
+        }
+        super.broadcastChanges();
+    }
+    /** Server authority for taking: false when the shown result is not what the grid yields now (it is replaced). */
+    private boolean resultCurrent() {
+        if (!(player instanceof ServerPlayer)) return true;
+        ItemStack shown = result.getItem(0).copy();
+        updateResult();
+        return ItemStack.matches(shown, result.getItem(0));
+    }
+    private void updateResult() {
+        if (player instanceof ServerPlayer server && server.level() instanceof ServerLevel level) {
+            for (int slot = 0; slot < craftedFrom.size(); slot++) craftedFrom.set(slot, grid.getItem(slot).copy());
             var input = grid.asCraftInput();
             ItemStack output = ItemStack.EMPTY;
             var recipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level);
@@ -89,9 +115,8 @@ public final class DraconiumChestMenu extends AbstractContainerMenu {
                 ItemStack crafted = recipe.get().value().assemble(input);
                 if (crafted.isItemEnabled(level.enabledFeatures())) output = crafted;
             }
-            result.setItem(0, output);
+            if (!ItemStack.matches(result.getItem(0), output)) result.setItem(0, output);
         }
-        super.slotsChanged(container);
     }
     @Override public boolean clickMenuButton(Player player, int button) {
         if (machine == null || !(player instanceof ServerPlayer) || !stillValid(player) || !player.mayBuild()
@@ -135,9 +160,13 @@ public final class DraconiumChestMenu extends AbstractContainerMenu {
         player.openMenu(new MenuProvider() {
             @Override public Component getDisplayName() { return Component.translatable("block.draconicnext.draconium_chest"); }
             @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
-                return new DraconiumChestMenu(id, inventory, chest, chest, chestData(chest));
+                return forChest(id, inventory, chest);
             }
         });
+    }
+    /** The server menu of a placed chest. */
+    public static DraconiumChestMenu forChest(int id, Inventory inventory, DraconiumChestBlockEntity chest) {
+        return new DraconiumChestMenu(id, inventory, chest, chest, chestData(chest));
     }
     private static ContainerData chestData(DraconiumChestBlockEntity chest) {
         return new ContainerData() {
