@@ -136,7 +136,18 @@ public final class FusionInjectorBlockEntity extends MachineInventory implements
     // ---- Items ----
 
     @Override public int getMaxStackSize() { return singleItem ? 1 : 64; }
-    @Override public boolean canPlaceItem(int slot, ItemStack stack) { return !sealed(); }
+    /** A full slot accepts nothing: hoppers merge up to the item's limit, not this container's. */
+    @Override public boolean canPlaceItem(int slot, ItemStack stack) { return !sealed() && getItem(slot).getCount() < getMaxStackSize(); }
+    /**
+     * Never trims to single item mode: loader transfers write the held stack back through here when they snapshot, commit
+     * or revert, so trimming would destroy the rest of a stack inserted before the mode changed. New inserts are limited
+     * by {@link #getMaxStackSize()} and {@link #canPlaceItem}.
+     */
+    @Override public void setItem(int slot, ItemStack stack) {
+        inventory.set(slot, stack);
+        stack.limitSize(stack.getMaxStackSize());
+        inventoryChanged();
+    }
     @Override public boolean canTakeItem(Container target, int slot, ItemStack stack) { return !sealed(); }
     /** Pipes, hoppers and routers reach the one slot from every face, with the same seal as hand use. */
     private static final int[] SLOTS = {0};
