@@ -147,7 +147,8 @@ public final class StabilizedSpawnerBlockEntity extends BlockEntity {
     }
     /** Ends an expired anchor, unless a name or picked up gear now keeps the mob (server, from the despawn check). */
     public static void releaseAnchor(Mob mob) {
-        if (mob.entityTags().isEmpty()) return;
+        int tagCount = mob.entityTags().size();
+        if (tagCount == 0 || ((AnchorScan) mob).de$cleanTags() == tagCount) return;
         for (String tag : mob.entityTags()) {
             if (!tag.startsWith(RELEASE_TAG)) continue;
             long until;
@@ -160,6 +161,7 @@ public final class StabilizedSpawnerBlockEntity extends BlockEntity {
             if (!mob.hasCustomName() && !keptGear) ((MobPersistenceAccessor) mob).de$setPersistenceRequired(false);
             return;
         }
+        ((AnchorScan) mob).de$setCleanTags(tagCount);
     }
     @Override public boolean triggerEvent(int id, int value) {
         if (id == EVENT_DELAY) { spawnDelay = (value & 0xFF) * 4; return true; }

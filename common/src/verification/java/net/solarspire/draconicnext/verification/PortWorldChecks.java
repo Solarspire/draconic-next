@@ -937,6 +937,41 @@ public abstract class PortWorldChecks {
         for (var mob : mobs) mob.checkDespawn();
         require(!mobs[0].isPersistenceRequired() && mobs[0].entityTags().isEmpty(), "An expired anchor releases the mob");
         require(mobs[1].isPersistenceRequired() && mobs[2].isPersistenceRequired(), "Named or otherwise kept mobs stay persistent");
+        // Mobs whose tags were already searched: an anchor that arrives later, by any way, still ends.
+        var spawner = "draconicnext.release_at.";
+        long now = level.getGameTime();
+        for (int way = 0; way < 4; way++) {
+            var mob = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.SPAWNER);
+            mob.snapTo(24.5, 250, 24.5);
+            mob.addTag("other");
+            mob.addTag("another");
+            mob.checkDespawn();
+            mob.checkDespawn();
+            require(mob.entityTags().size() == 2, "Foreign tags stay");
+            switch (way) {
+                case 0 -> net.solarspire.draconicnext.common.machines.StabilizedSpawnerBlockEntity.anchor(mob, now);
+                case 1 -> { mob.setPersistenceRequired(); mob.removeTag("other"); mob.addTag(spawner + now); }
+                case 2 -> { mob.setPersistenceRequired(); mob.entityTags().add(spawner + now); }
+                default -> {
+                    var saved = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
+                    var source = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.SPAWNER);
+                    source.snapTo(24.5, 250, 24.5);
+                    source.addTag("other");
+                    net.solarspire.draconicnext.common.machines.StabilizedSpawnerBlockEntity.anchor(source, now);
+                    source.saveWithoutId(saved);
+                    mob.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+                }
+            }
+            require(mob.isPersistenceRequired(), "The anchor keeps the mob, way " + way);
+            mob.checkDespawn();
+            require(!mob.isPersistenceRequired() && mob.entityTags().stream().noneMatch(tag -> tag.startsWith(spawner)), "A late anchor still ends, way " + way);
+        }
+        var waiting = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.SPAWNER);
+        waiting.snapTo(24.5, 250, 24.5);
+        waiting.addTag("other");
+        net.solarspire.draconicnext.common.machines.StabilizedSpawnerBlockEntity.anchor(waiting, now + 1000);
+        for (int i = 0; i < 3; i++) waiting.checkDespawn();
+        require(waiting.isPersistenceRequired() && waiting.entityTags().size() == 2, "An anchor that has not expired stays");
     }
     /** A core saved after its blast began is removed on the next tick after loading, without blasting again. */
     private void checkReactorDetonationReload(ServerLevel level) {
