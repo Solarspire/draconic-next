@@ -24,6 +24,6 @@ public abstract class HumanoidArmorLayerMixin {
     private void de$objArmor(PoseStack poseStack, SubmitNodeCollector collector, ItemStack stack, EquipmentSlot slot, int lightCoords,
             HumanoidRenderState state, CallbackInfo callback) {
         if (!(((RenderLayer<?, ?>) (Object) this).getParentModel() instanceof HumanoidModel<?> model)) return;
-        if (ArmorRenderer.renderPiece(model, poseStack, collector, stack, slot, lightCoords)) callback.cancel();
+        if (ArmorRenderer.renderPiece(model, state, poseStack, collector, stack, slot, lightCoords)) callback.cancel();
     }
 }

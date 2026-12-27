@@ -3,6 +3,7 @@ package net.solarspire.draconicnext.common.armor.client;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.armor.ArmorSettings;
 import net.solarspire.draconicnext.common.armor.DraconicArmorItem;
+import net.solarspire.draconicnext.common.armor.client.pose.*;
 import net.solarspire.draconicnext.common.client.obj.ObjModel;
 import net.solarspire.draconicnext.common.client.obj.ObjModels;
 import net.solarspire.draconicnext.common.tools.ConfigurableItem;
@@ -11,6 +12,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -18,6 +21,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +29,8 @@ import java.util.List;
  * Worn Wyvern/Draconic armor drawn with the armor OBJ meshes, plus the shield hit flash.
  * <p>
  * Each mesh is attached to the wearer's posed humanoid model part, so sneaking, swimming, fall flying, riding, babies,
- * zombie arms and armor stand poses follow the wearer. The meshes are authored in their own axes: inside the part frame
+ * zombie arms and armor stand poses follow the wearer. Animation mods that draw the wearer in a pose of their own, with
+ * bent elbows and knees, take over through {@link ArmorPoses}. The meshes are authored in their own axes: inside the part frame
  * each is offset (blocks), scaled, and turned half a revolution about (-1, 0, 1), mapping OBJ (x, y, z) to (-z, -y, -x).
  * Their texture V points down, so the V flip of the shared {@link ObjModel} parser is undone here.
  */
@@ -35,18 +40,20 @@ public final class ArmorRenderer {
 
     /** Armor meshes: file name suffix and the humanoid part they hang from. */
     enum Part {
-        HELMET("helmet"), BODY("body"), BELT("belt"), RIGHT_ARM("right_arm"), LEFT_ARM("left_arm"),
-        RIGHT_LEG("right_leg"), LEFT_LEG("left_leg"), RIGHT_BOOT("right_boot"), LEFT_BOOT("left_boot");
+        HELMET("helmet", Limb.HEAD), BODY("body", Limb.BODY), BELT("belt", Limb.BODY), RIGHT_ARM("right_arm", Limb.RIGHT_ARM),
+        LEFT_ARM("left_arm", Limb.LEFT_ARM), RIGHT_LEG("right_leg", Limb.RIGHT_LEG), LEFT_LEG("left_leg", Limb.LEFT_LEG),
+        RIGHT_BOOT("right_boot", Limb.RIGHT_LEG), LEFT_BOOT("left_boot", Limb.LEFT_LEG);
         final String mesh;
-        Part(String mesh) { this.mesh = mesh; }
+        final Limb limb;
+        Part(String mesh, Limb limb) { this.mesh = mesh; this.limb = limb; }
         ModelPart of(HumanoidModel<?> model) {
-            return switch (this) {
-                case HELMET -> model.head;
-                case BODY, BELT -> model.body;
+            return switch (limb) {
+                case HEAD -> model.head;
+                case BODY -> model.body;
                 case RIGHT_ARM -> model.rightArm;
                 case LEFT_ARM -> model.leftArm;
-                case RIGHT_LEG, RIGHT_BOOT -> model.rightLeg;
-                case LEFT_LEG, LEFT_BOOT -> model.leftLeg;
+                case RIGHT_LEG -> model.rightLeg;
+                case LEFT_LEG -> model.leftLeg;
             };
         }
     }
@@ -79,7 +86,7 @@ public final class ArmorRenderer {
     private static final float GLINT_UV_SCALE = 0.75F;
 
     /** A mesh converted to the part frame, rebuilt whenever {@link ObjModels} reloads the source. */
-    private record Baked(ObjModel source, Identifier texture, List<ObjModel.Quad> quads, List<ObjModel.Quad> glint) {}
+    private record Baked(ObjModel source, Identifier texture, BendingMesh mesh, BendingMesh glint) {}
     private static final Baked[][] BAKED = new Baked[TIERS.length][Part.values().length];
     private static Baked shield;
 
@@ -95,7 +102,7 @@ public final class ArmorRenderer {
                 quads.add(new ObjModel.Quad(a, b, c, d));
                 glint.add(new ObjModel.Quad(glint(a), glint(b), glint(c), glint(d)));
             }
-            baked = new Baked(source, DraconicNext.id("textures/models/armor/" + name + ".png"), List.copyOf(quads), List.copyOf(glint));
+            baked = new Baked(source, DraconicNext.id("textures/models/armor/" + name + ".png"), new BendingMesh(quads), new BendingMesh(glint));
             BAKED[tier][part.ordinal()] = baked;
         }
         return baked;
@@ -115,44 +122,51 @@ public final class ArmorRenderer {
      * Replaces the vanilla equipment layer for one DE armor piece. Returns true when vanilla must not draw it: always,
      * unless the {@code disable3DModels} client option asks for the flat armor texture.
      */
-    public static boolean renderPiece(HumanoidModel<?> model, PoseStack pose, SubmitNodeCollector collector, ItemStack stack, EquipmentSlot slot, int light) {
+    public static boolean renderPiece(HumanoidModel<?> model, HumanoidRenderState wearer, PoseStack pose, SubmitNodeCollector collector, ItemStack stack, EquipmentSlot slot, int light) {
         if (!(stack.getItem() instanceof DraconicArmorItem armor) || armor.slot() != slot) return false;
         if (hidden(stack)) return true;
         if (ArmorSettings.get().disable3DModels()) return false;
         boolean foil = stack.hasFoil();
         int tier = armor.tier();
+        ArmorPose bent = ArmorPoses.capture(wearer, model, stack, slot);
         switch (slot) {
-            case HEAD -> submit(model, Part.HELMET, tier, pose, collector, light, foil);
+            case HEAD -> submit(model, Part.HELMET, tier, bent, pose, collector, light, foil);
             case CHEST -> {
-                submit(model, Part.BODY, tier, pose, collector, light, foil);
-                submit(model, Part.RIGHT_ARM, tier, pose, collector, light, foil);
-                submit(model, Part.LEFT_ARM, tier, pose, collector, light, foil);
+                submit(model, Part.BODY, tier, bent, pose, collector, light, foil);
+                submit(model, Part.RIGHT_ARM, tier, bent, pose, collector, light, foil);
+                submit(model, Part.LEFT_ARM, tier, bent, pose, collector, light, foil);
             }
             case LEGS -> {
-                submit(model, Part.BELT, tier, pose, collector, light, foil);
-                submit(model, Part.RIGHT_LEG, tier, pose, collector, light, foil);
-                submit(model, Part.LEFT_LEG, tier, pose, collector, light, foil);
+                submit(model, Part.BELT, tier, bent, pose, collector, light, foil);
+                submit(model, Part.RIGHT_LEG, tier, bent, pose, collector, light, foil);
+                submit(model, Part.LEFT_LEG, tier, bent, pose, collector, light, foil);
             }
             case FEET -> {
-                submit(model, Part.RIGHT_BOOT, tier, pose, collector, light, foil);
-                submit(model, Part.LEFT_BOOT, tier, pose, collector, light, foil);
+                submit(model, Part.RIGHT_BOOT, tier, bent, pose, collector, light, foil);
+                submit(model, Part.LEFT_BOOT, tier, bent, pose, collector, light, foil);
             }
             default -> {}
         }
         return true;
     }
-    private static void submit(HumanoidModel<?> model, Part part, int tier, PoseStack pose, SubmitNodeCollector collector, int light, boolean foil) {
+    private static void submit(HumanoidModel<?> model, Part part, int tier, @Nullable ArmorPose bent, PoseStack pose, SubmitNodeCollector collector, int light, boolean foil) {
+        Baked baked = baked(tier, part);
         pose.pushPose();
         model.root().translateAndRotate(pose);
         part.of(model).translateAndRotate(pose);
-        submit(baked(tier, part), pose, collector, light, foil);
+        submit(baked.mesh, part.limb, bent, pose, collector, RenderTypes.armorCutoutNoCull(baked.texture), light);
+        if (foil) submit(baked.glint, part.limb, bent, pose, collector, RenderTypes.armorEntityGlint(), light);
         pose.popPose();
     }
-    private static void submit(Baked baked, PoseStack pose, SubmitNodeCollector collector, int light, boolean foil) {
-        ObjModels.submit(pose, collector, baked.quads, RenderTypes.armorCutoutNoCull(baked.texture), light, OverlayTexture.NO_OVERLAY, -1);
-        if (foil) ObjModels.submit(pose, collector, baked.glint, RenderTypes.armorEntityGlint(), light, OverlayTexture.NO_OVERLAY, -1);
+    /** The bent pose is only read once the mesh is drawn, like the body it has to match; without one the mesh stays on the vanilla part. */
+    private static void submit(BendingMesh mesh, Limb limb, @Nullable ArmorPose bent, PoseStack pose, SubmitNodeCollector collector, RenderType type, int light) {
+        if (mesh.quads().isEmpty()) return;
+        collector.submitCustomGeometry(pose, type, (matrix, buffer) -> {
+            PartPose part = bent == null ? null : bent.part(limb);
+            if (part == null) ObjModels.emit(matrix, buffer, mesh.quads(), light, OverlayTexture.NO_OVERLAY, -1);
+            else mesh.emit(part, buffer, light, OverlayTexture.NO_OVERLAY, -1);
+        });
     }
-
 
     /**
      * Shield hit flash: an egg-shaped bubble around the wearer that swells outwards as it fades. Its tint follows the
@@ -173,10 +187,10 @@ public final class ArmorRenderer {
         float red = power < 0.5F ? 1F : 1F - 1.6F * (power - 0.5F), green = power < 0.5F ? 0.15F + 1.5F * power : 0.9F + 0.1F * (power - 0.5F) * 2F,
                 blue = power < 0.5F ? 0.1F : 0.1F + 0.3F * (power - 0.5F);
         float fade = flash.alpha();
-        ObjModels.submit(pose, collector, sphere.quads, RenderTypes.entityTranslucentEmissive(sphere.texture), LightCoordsUtil.FULL_BRIGHT,
+        ObjModels.submit(pose, collector, sphere.mesh.quads(), RenderTypes.entityTranslucentEmissive(sphere.texture), LightCoordsUtil.FULL_BRIGHT,
                 OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(fade, red, green, blue));
         pose.scale(1.01F, 1.01F, 1.01F);
-        ObjModels.submit(pose, collector, sphere.quads, RenderTypes.eyes(sphere.texture), LightCoordsUtil.FULL_BRIGHT,
+        ObjModels.submit(pose, collector, sphere.mesh.quads(), RenderTypes.eyes(sphere.texture), LightCoordsUtil.FULL_BRIGHT,
                 OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(fade, red * GLOW * fade, green * GLOW * fade, blue * GLOW * fade));
         pose.popPose();
     }
@@ -191,7 +205,7 @@ public final class ArmorRenderer {
                 quads.add(new ObjModel.Quad(a, b, c, d));
                 quads.add(new ObjModel.Quad(d, c, b, a));
             }
-            shield = new Baked(source, DraconicNext.id("textures/models/armor/shield_sphere.png"), List.copyOf(quads), List.of());
+            shield = new Baked(source, DraconicNext.id("textures/models/armor/shield_sphere.png"), new BendingMesh(quads), new BendingMesh(List.of()));
         }
         return shield;
     }

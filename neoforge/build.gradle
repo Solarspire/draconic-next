@@ -89,8 +89,14 @@ tasks.register('transactionTest', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'net.solarspire.draconicnext.neoforge.NeoForgeEnergyContractTest'
 }
+tasks.register('bendingMeshTest', JavaExec) {
+    group = 'verification'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'net.solarspire.draconicnext.neoforge.BendingMeshTest'
+}
 tasks.named('test') { enabled = false }
-tasks.named('check') { dependsOn transactionTest }
+tasks.named('check') { dependsOn transactionTest, bendingMeshTest }
 tasks.named('check') { dependsOn compileSmokeJava }
 tasks.register('prepareSmokeWorld') {
     doLast {

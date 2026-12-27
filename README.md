@@ -26,6 +26,12 @@ Loader jars and source jars are written to `neoforge/build/libs` and `fabric/bui
 
 Another core implementation can be built with `-Pcore_directory=<provider project directory>`. The provider implements [CoreFactory](api/src/main/java/net/solarspire/draconicnext/api/CoreFactory.java), publishes its Java service descriptor, and preserves the API state schemas.
 
+## Animation mods
+
+Worn Wyvern and Draconic armor follows animation mods that pose the vanilla player model without any setup. [Mo' Bends](https://github.com/mobends/MoBends), which draws a bent model of its own, is supported when it is installed: the armor bends with the elbows and knees.
+
+Another mod that draws its own pose can register an [ArmorPoseSource](common/src/main/java/net/solarspire/draconicnext/common/armor/client/pose/ArmorPoseSource.java) with `ArmorPoses.register`. It returns a matrix for each part of each limb and where the limb bends, and the armor meshes are fitted to that.
+
 ## License
 
 The code is licensed under the [Draconic Next License](LICENSE). In short: you may use the mod, read and build the code, make addons, and share unmodified copies (modpacks included) without asking. You may fork and modify it, but **redistributing a modified version needs the author's written permission**. It is not an open source license.
