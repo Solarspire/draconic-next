@@ -20,6 +20,30 @@ subprojects {
         from(rootProject.file('CREDITS.md'))
     }
 }
+// The loader jars already contain api, core and common, so their POMs list no dependencies.
+configure([project(':api'), project(':neoforge'), project(':fabric')]) {
+    apply plugin: 'maven-publish'
+    publishing {
+        publications {
+            maven(MavenPublication) {
+                artifactId = "draconic-next-${project.name}"
+                version = "${rootProject.mod_version}+mc${rootProject.minecraft_version}"
+                artifact tasks.named('jar')
+                artifact tasks.named('sourcesJar')
+            }
+        }
+        repositories {
+            maven {
+                name = 'solarspire'
+                url = 'https://maven.solarspire.net/releases'
+                credentials {
+                    username = System.getenv('SOLARSPIRE_MAVEN_USER')
+                    password = System.getenv('SOLARSPIRE_MAVEN_TOKEN')
+                }
+            }
+        }
+    }
+}
 project(':core') {
     dependencies { api project(':api') }
     sourceSets.test.java.srcDir(project(':api').file('src/contract/java'))
