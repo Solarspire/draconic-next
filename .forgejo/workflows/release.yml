@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - '26.2'
+      - Release
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Set up workspace
+        uses: https://data.forgejo.org/actions/checkout@v7
+
+      - name: Set up Java 25
+        uses: https://data.forgejo.org/actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '25'
+
+      - name: Restore Gradle cache
+        uses: https://data.forgejo.org/actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - name: Publish to Solarspire Maven
+        if: forgejo.ref == 'refs/heads/Release'
+        env:
+          SOLARSPIRE_MAVEN_USER: draconic-next
+          SOLARSPIRE_MAVEN_TOKEN: ${{ secrets.SOLARSPIRE_MAVEN_TOKEN }}
+        run: ./gradlew publishAllPublicationsToSolarspireRepository --no-daemon
