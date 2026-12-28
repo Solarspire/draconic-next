@@ -82,7 +82,7 @@ public final class FabricWorldTest extends PortWorldChecks implements FabricClie
     @Override public void runTest(ClientGameTestContext context) {
         try (var singleplayer = context.worldBuilder().create()) {
             int checks = singleplayer.getServer().computeOnServer(server -> run(server.overworld()));
-            String result = "Minecraft 26.2 Fabric world checks passed: " + checks;
+            String result = "Minecraft 26.3 Fabric world checks passed: " + checks;
             System.out.println(result);
             try { Files.writeString(Path.of("port-checks.txt"), result + System.lineSeparator()); }
             catch (java.io.IOException failure) { throw new java.io.UncheckedIOException(failure); }
@@ -192,7 +192,7 @@ public final class FabricWorldTest extends PortWorldChecks implements FabricClie
                 if (!singleplayer.getServer().computeOnServer(server -> playerFlowGatePassed(server.getPlayerList().getPlayers().getFirst(), fluid)))
                     throw new AssertionError("Flow gate Apply packet must update authoritative signed-long rates");
             }
-            System.out.println("Minecraft 26.2 Fabric client checks passed: 7 screens; settings packet; particle lifetime; dislocator use packet; pedestal renderer and use packet; disenchanter button; grinder energy synchronization; flux/fluid gate Apply packets");
+            System.out.println("Minecraft 26.3 Fabric client checks passed: 7 screens; settings packet; particle lifetime; dislocator use packet; pedestal renderer and use packet; disenchanter button; grinder energy synchronization; flux/fluid gate Apply packets");
         }
     }
 }

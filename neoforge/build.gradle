@@ -121,7 +121,7 @@ tasks.named('runSmokeServer') {
     dependsOn prepareSmokeWorld
     doLast {
         def report = file('build/smoke-server/port-checks.txt')
-        if (!report.isFile() || !report.text.startsWith('Minecraft 26.2 server checks passed:')) {
+        if (!report.isFile() || !report.text.startsWith('Minecraft 26.3 server checks passed:')) {
             throw new GradleException(report.isFile() ? report.text : 'Server checks did not run')
         }
     }
@@ -162,7 +162,7 @@ tasks.named('runPackagedServer') {
     dependsOn preparePackagedWorld
     doLast {
         def report = file('build/packaged-server/port-checks.txt')
-        if (!report.isFile() || !report.text.startsWith('Minecraft 26.2 server checks passed:')) {
+        if (!report.isFile() || !report.text.startsWith('Minecraft 26.3 server checks passed:')) {
             throw new GradleException(report.isFile() ? report.text : 'Packaged server checks did not run')
         }
     }
@@ -180,7 +180,7 @@ tasks.named('runPackagedClient') {
     dependsOn preparePackagedClient
     doLast {
         def report = file('build/packaged-client/client-checks.txt')
-        if (!report.isFile() || !report.text.startsWith('Minecraft 26.2 NeoForge client checks passed:')) {
+        if (!report.isFile() || !report.text.startsWith('Minecraft 26.3 NeoForge client checks passed:')) {
             throw new GradleException(report.isFile() ? report.text : 'Packaged client checks did not run')
         }
         def log = file('build/packaged-client/logs/latest.log')

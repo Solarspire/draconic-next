@@ -47,7 +47,7 @@ tasks.register('runProductionWorldTest', net.fabricmc.loom.task.prod.ClientProdu
     doLast {
         def directory = file('build/run/productionWorldTest')
         def report = new File(directory, 'port-checks.txt')
-        if (!report.isFile() || !report.text.startsWith('Minecraft 26.2 Fabric world checks passed:')) {
+        if (!report.isFile() || !report.text.startsWith('Minecraft 26.3 Fabric world checks passed:')) {
             throw new GradleException('Packaged Fabric world checks did not complete')
         }
         def log = new File(directory, 'logs/latest.log')

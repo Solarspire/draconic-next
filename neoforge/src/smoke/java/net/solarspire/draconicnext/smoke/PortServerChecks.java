@@ -118,7 +118,7 @@ public final class PortServerChecks extends PortWorldChecks {
             }
             int checks = run(event.getServer().overworld());
             checkDeniedLandFill(event.getServer().overworld());
-            String result = "Minecraft 26.2 server checks passed: " + checks;
+            String result = "Minecraft 26.3 server checks passed: " + checks;
             Files.writeString(report, result + System.lineSeparator());
             System.out.println(result);
         } catch (Throwable failure) {

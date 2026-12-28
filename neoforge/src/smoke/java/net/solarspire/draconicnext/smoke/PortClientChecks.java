@@ -231,7 +231,7 @@ public final class PortClientChecks {
                 }
                 case 28 -> {
                     if (screenshots.get() != 8) return;
-                    String result = "Minecraft 26.2 NeoForge client checks passed: " + checks + " world assertions; 7 screens; settings packet; particle lifetime; dislocator use packet; pedestal renderer and use packet; disenchanter button; grinder energy synchronization; flux/fluid gate Apply packets";
+                    String result = "Minecraft 26.3 NeoForge client checks passed: " + checks + " world assertions; 7 screens; settings packet; particle lifetime; dislocator use packet; pedestal renderer and use packet; disenchanter button; grinder energy synchronization; flux/fluid gate Apply packets";
                     Files.writeString(Path.of("client-checks.txt"), result + System.lineSeparator()); System.out.println(result);
                     stage = 29; client.stop();
                 }
