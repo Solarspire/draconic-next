@@ -250,9 +250,19 @@ public class ToolItem extends Item implements EnergyItem, UpgradableItem, Config
         }
         return area(pos, face, radius, depth);
     }
+    /**
+     * The face of {@code pos} the player looks at, or null. Forge and NeoForge call {@code mineBlock} before the broken
+     * block is removed, vanilla (Fabric) after it: then the view ray passes through the emptied space, so the face is
+     * where the ray enters that block's cube, unless something nearer blocks the view.
+     */
     static Direction hitFace(Level level, Player player, BlockPos pos) {
         BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
-        return hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos) ? hit.getDirection() : null;
+        if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos)) return hit.getDirection();
+        if (!level.getBlockState(pos).getShape(level, pos).isEmpty()) return null;
+        net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
+        BlockHitResult cube = net.minecraft.world.phys.shapes.Shapes.block().clip(eye, eye.add(player.getLookAngle().scale(8)), pos);
+        if (cube == null || hit.getType() == HitResult.Type.BLOCK && hit.getLocation().distanceToSqr(eye) < cube.getLocation().distanceToSqr(eye)) return null;
+        return cube.getDirection();
     }
     @Override public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity owner) {
         if (level.isClientSide() || !(type().mining() || type() == ToolType.SWORD)) return false;
