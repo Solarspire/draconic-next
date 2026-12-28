@@ -9,7 +9,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -65,7 +64,8 @@ public final class GrinderBlockEntity extends MachineInventory implements Energy
         fake.setPos(worldPosition.getX() + .5, worldPosition.getY() + .5, worldPosition.getZ() + .5);
         var source = server.damageSources().playerAttack(fake);
         var targets = server.getEntitiesOfClass(LivingEntity.class, box, target ->
-                !(target instanceof Player) && target.isAlive() && !target.getType().builtInRegistryHolder().is(BLACKLIST) && !target.isInvulnerableTo(server, source));
+                // Mobs only: an armor stand never dies and would take a strike and its energy every sweep.
+                target instanceof net.minecraft.world.entity.Mob && target.isAlive() && !target.getType().builtInRegistryHolder().is(BLACKLIST) && !target.isInvulnerableTo(server, source));
         int kills = 0;
         if (!targets.isEmpty()) {
             float[] health = new float[targets.size()], absorption = new float[targets.size()];

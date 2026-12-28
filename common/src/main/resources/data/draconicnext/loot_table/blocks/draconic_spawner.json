@@ -12,7 +12,8 @@
               "function": "minecraft:copy_components",
               "source": "block_entity",
               "include": [
-                "draconicnext:spawner_tier"
+                "draconicnext:spawner_tier",
+                "draconicnext:mob_soul"
               ]
             }
           ]
