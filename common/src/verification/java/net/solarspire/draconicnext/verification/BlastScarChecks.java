@@ -223,8 +223,8 @@ final class BlastScarChecks {
             int baseX = chunk.getPos().getMinBlockX() >> 2, baseZ = chunk.getPos().getMinBlockZ() >> 2;
             for (int index = 0; index < chunk.getSectionsCount(); index++) {
                 LevelChunkSection section = chunk.getSection(index);
-                section.fillBiomesFromNoise((qx, qy, qz, sampler) -> filter.test(qx, qy, qz) ? biome : section.getNoiseBiome(qx & 3, qy & 3, qz & 3),
-                        level.getChunkSource().randomState().sampler(), baseX, chunk.getSectionYFromSectionIndex(index) * 4, baseZ);
+                section.fillBiomesFromNoise((qx, qy, qz) -> filter.test(qx, qy, qz) ? biome : section.getNoiseBiome(qx & 3, qy & 3, qz & 3),
+                        baseX, chunk.getSectionYFromSectionIndex(index) * 4, baseZ);
             }
             chunk.markUnsaved();
         }

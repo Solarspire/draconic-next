@@ -383,7 +383,7 @@ public abstract class PortWorldChecks {
                 var target = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                 target.setPos(center); target.setNoAi(true); target.setNoGravity(true); level.addFreshEntity(target);
                 var immune = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-                immune.setPos(center.add(1, 0, 0)); immune.setNoAi(true); immune.setInvulnerable(true); level.addFreshEntity(immune);
+                immune.setPos(center.add(1, 0, 0)); immune.setNoAi(true); immune.setPermanentlyInvulnerable(true); level.addFreshEntity(immune);
                 var behind = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                 behind.setPos(net.minecraft.world.phys.Vec3.atCenterOf(pos.relative(face.getOpposite(), 4))); behind.setNoAi(true); level.addFreshEntity(behind);
                 var orb = new net.minecraft.world.entity.ExperienceOrb(level, center.x, center.y, center.z, 5); level.addFreshEntity(orb);
@@ -1033,7 +1033,7 @@ public abstract class PortWorldChecks {
         GeneratorBlockEntity.tick(level, pos, generator.getBlockState(), generator);
         require(generator.isEmpty() && generator.energy().amount() == 0, "Refueling must consume one fuel item before generation starts");
         var reference = DraconicNext.core().createGenerator();
-        reference.refuel(level.fuelValues().burnDuration(new ItemStack(Items.COAL)));
+        reference.refuel(generator.burnDuration(level, new ItemStack(Items.COAL)));
         long expected = 0;
         for (int i = 0; i < 40; i++) {
             GeneratorBlockEntity.tick(level, pos, generator.getBlockState(), generator);
@@ -1113,8 +1113,8 @@ public abstract class PortWorldChecks {
         }
         BlockPos center = new BlockPos(32, 110, 0);
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-8, -8, -8), center.offset(8, 8, 8))) level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
-        var configured = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE)
-                .getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, DraconicNext.id("draconium_overworld"))).value();
+        var configured = level.registryAccess().lookupOrThrow(Registries.FEATURE)
+                .getOrThrow(ResourceKey.create(Registries.FEATURE, DraconicNext.id("draconium_overworld"))).value();
         for (int x = 1; x <= 2; x++) for (int z = -1; z <= 0; z++) {
             net.minecraft.world.level.levelgen.Heightmap.primeHeightmaps(level.getChunk(x, z),
                     java.util.EnumSet.of(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG));
