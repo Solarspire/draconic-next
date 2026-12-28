@@ -1,7 +1,8 @@
 package net.solarspire.draconicnext.common.world.scar;
 
+import net.minecraft.commands.CommandPermissionLevels;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -25,16 +26,16 @@ public final class BlastScarCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("de_scar")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("list").executes(command -> list(command.getSource())))
                 .then(Commands.literal("clear")
                         .executes(command -> clear(command.getSource(), -1))
-                        .then(Commands.argument("radius", IntegerArgumentType.integer(0, 1_000_000))
-                                .executes(command -> clear(command.getSource(), IntegerArgumentType.getInteger(command, "radius")))))
+                        .then(Commands.argument("radius", IntegerArgument.integer(0, 1_000_000))
+                                .executes(command -> clear(command.getSource(), IntegerArgument.getInteger(command, "radius")))))
                 .then(Commands.literal("clear_all").executes(command -> clearAll(command.getSource())))
                 .then(Commands.literal("create")
-                        .then(Commands.argument("radius", IntegerArgumentType.integer(BlastScars.MIN_RADIUS, BlastScar.MAX_RADIUS))
-                                .executes(command -> create(command.getSource(), IntegerArgumentType.getInteger(command, "radius"))))));
+                        .then(Commands.argument("radius", IntegerArgument.integer(BlastScars.MIN_RADIUS, BlastScar.MAX_RADIUS))
+                                .executes(command -> create(command.getSource(), IntegerArgument.getInteger(command, "radius"))))));
     }
 
     private static int list(CommandSourceStack source) {

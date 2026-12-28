@@ -1,9 +1,9 @@
 package net.solarspire.draconicnext.common.guardian;
 
+import net.minecraft.core.HolderGetter;
 import net.solarspire.draconicnext.api.guardian.GuardianTimeline;
 import net.solarspire.draconicnext.common.world.ChaosIslandImplosion;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -178,6 +178,6 @@ public final class ChaosCrystalBlockEntity extends BlockEntity {
         lockDimension = input.getStringOr("dim_lock", "");
     }
 
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveWithoutMetadata(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 }

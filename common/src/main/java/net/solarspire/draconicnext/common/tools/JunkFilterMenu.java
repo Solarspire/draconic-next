@@ -35,9 +35,9 @@ public final class JunkFilterMenu extends AbstractContainerMenu {
         this.filter = filter;
         this.rows = rows;
         int playerY = 29 + rows * 18;
-        for (int x = 0; x < 9; x++) addSlot(new Slot(inventory, x, 8 + 18 * x, playerY + 54 + 4));
-        for (int y = 0; y < 3; y++) for (int x = 0; x < 9; x++) addSlot(new Slot(inventory, x + y * 9 + 9, 8 + 18 * x, playerY + y * 18));
-        for (int i = 0; i < rows * 9; i++) addSlot(new Slot(filter, i, 8 + i % 9 * 18, 21 + i / 9 * 18));
+        for (int x = 0; x < 9; x++) addSlot(new Slot(inventory, x, 8 + 18 * x, playerY + 54 + 4, Slot.Section.HOTBAR));
+        for (int y = 0; y < 3; y++) for (int x = 0; x < 9; x++) addSlot(new Slot(inventory, x + y * 9 + 9, 8 + 18 * x, playerY + y * 18, Slot.Section.INVENTORY));
+        for (int i = 0; i < rows * 9; i++) addSlot(new Slot(filter, i, 8 + i % 9 * 18, 21 + i / 9 * 18, Slot.Section.CONTAINER));
     }
     public static void open(ServerPlayer player, ItemStack tool, ToolItem item) {
         int rows = Math.clamp(item.junkFilterSlots() / 9, 1, 3);

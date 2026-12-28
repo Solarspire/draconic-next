@@ -29,7 +29,7 @@ public final class ChaosCrystalRise {
 
     /** 0 while the crystal still fights its socket, 1 when it is drawn for the last time. */
     public static float ascentAt(float transform) {
-        return Mth.clamp((transform - LIFTOFF) / (RENDER_CUTOFF - LIFTOFF), 0F, 1F);
+        return Math.clamp((transform - LIFTOFF) / (RENDER_CUTOFF - LIFTOFF), 0F, 1F);
     }
 
     /** Height above the plinth. Before liftoff it dips into the socket and back, a wind-up before it tears loose. */
@@ -37,12 +37,12 @@ public final class ChaosCrystalRise {
         if (transform <= 0F) return 0D;
         float ascent = ascentAt(transform);
         if (ascent > 0F) return Math.pow(ascent, CLIMB_CURVE) * RISE_HEIGHT;
-        return -WIND_UP_DIP * Mth.sin(Mth.clamp(transform / LIFTOFF, 0F, 1F) * Mth.PI);
+        return -WIND_UP_DIP * Mth.sin(Math.clamp(transform / LIFTOFF, 0F, 1F) * Mth.PI);
     }
 
     /** 1 at the start of the transform, 0 once the crystal breaks free: drives the tremor. */
     public static float strainAt(float transform) {
-        return transform <= 0F ? 0F : 1F - Mth.clamp(transform / LIFTOFF, 0F, 1F);
+        return transform <= 0F ? 0F : 1F - Math.clamp(transform / LIFTOFF, 0F, 1F);
     }
 
     /** How far the crystal has come apart: 0 intact, 1 barely holding together. */

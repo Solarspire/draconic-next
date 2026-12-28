@@ -31,16 +31,16 @@ public final class ReactorMenu extends AbstractContainerMenu {
     private ReactorMenu(int id, Inventory inventory, ReactorCoreBlockEntity core, ReactorComponentBlockEntity component, Container fuel, ContainerData data) {
         super(DraconicNext.content().reactor.menu.get(), id);
         this.core = core; this.component = component; this.data = data;
-        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(new ColdSlot(inventory, column + row * 9 + 9, 13 + column * 18, 140 + row * 18));
-        for (int column = 0; column < 9; column++) addSlot(new ColdSlot(inventory, column, 13 + column * 18, 198));
-        for (int slot = 0; slot < 6; slot++) addSlot(new ColdSlot(fuel, slot, 183 + (slot % 3) * 18, slot < 3 ? 149 : 180) {
+        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(new ColdSlot(inventory, column + row * 9 + 9, 13 + column * 18, 140 + row * 18, Slot.Section.INVENTORY));
+        for (int column = 0; column < 9; column++) addSlot(new ColdSlot(inventory, column, 13 + column * 18, 198, Slot.Section.HOTBAR));
+        for (int slot = 0; slot < 6; slot++) addSlot(new ColdSlot(fuel, slot, 183 + (slot % 3) * 18, slot < 3 ? 149 : 180, Slot.Section.CONTAINER) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public boolean mayPickup(Player player) { return false; }
         });
         addDataSlots(data);
     }
     private class ColdSlot extends Slot {
-        ColdSlot(Container container, int index, int x, int y) { super(container, index, x, y); }
+        ColdSlot(Container container, int index, int x, int y, Section section) { super(container, index, x, y, section); }
         @Override public boolean isActive() { return phase() == ReactorPhase.COLD; }
     }
 

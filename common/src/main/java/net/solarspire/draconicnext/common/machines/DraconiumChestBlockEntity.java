@@ -1,5 +1,6 @@
 package net.solarspire.draconicnext.common.machines;
 
+import net.minecraft.core.HolderGetter;
 import net.solarspire.draconicnext.api.energy.EnergyLimits;
 import net.solarspire.draconicnext.api.energy.EnergyState;
 import net.solarspire.draconicnext.api.energy.EnergyStore;
@@ -8,7 +9,6 @@ import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.block.EnergyOwner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -337,7 +337,7 @@ public final class DraconiumChestBlockEntity extends BlockEntity implements Worl
         if (level != null && level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
     }
     /** Clients only need the colour for tinting. */
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         var tag = new CompoundTag();
         tag.putInt("colour", colour);
         return tag;

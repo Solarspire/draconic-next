@@ -18,7 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import java.util.LinkedHashMap;
@@ -73,7 +73,7 @@ public final class MachinesContent {
         detectorSettings = platform.register(Registries.DATA_COMPONENT_TYPE, DraconicNext.id("detector_settings"), () -> DataComponentType.<DetectorSettings>builder()
                 .persistent(DetectorSettings.CODEC).networkSynchronized(DetectorSettings.STREAM_CODEC).build());
 
-        chest = block(platform, "draconium_chest", properties -> new DraconiumChestBlock(properties.strength(5, 20).sound(SoundType.METAL).noOcclusion()));
+        chest = block(platform, "draconium_chest", properties -> new DraconiumChestBlock(properties.strength(5, 20).sound(BlockSoundSets.METAL).noOcclusion()));
         content.items.put("draconium_chest", platform.register(Registries.ITEM, DraconicNext.id("draconium_chest"), () ->
                 new DraconiumChestItem(chest.get(), itemProperties("draconium_chest").useBlockDescriptionPrefix())));
         spawner = block(platform, "draconic_spawner", properties -> new StabilizedSpawnerBlock(properties.strength(5, 20).noOcclusion()));

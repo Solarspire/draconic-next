@@ -1,5 +1,6 @@
 package net.solarspire.draconicnext.common.reactor;
 
+import net.minecraft.core.HolderGetter;
 import net.solarspire.draconicnext.api.energy.*;
 import net.solarspire.draconicnext.api.reactor.ReactorPhase;
 import net.solarspire.draconicnext.api.reactor.ReactorSignal;
@@ -9,7 +10,6 @@ import net.solarspire.draconicnext.common.particle.CustomParticleOptions;
 import net.solarspire.draconicnext.common.particle.CustomParticleOptions.Plasma;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -259,6 +259,6 @@ public final class ReactorComponentBlockEntity extends BlockEntity implements En
         power = Math.clamp(input.getIntOr("power", 0), 0, 15);
         fuelInput = input.read("fuel_input", ItemStack.CODEC).orElse(ItemStack.EMPTY);
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveWithoutMetadata(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 }

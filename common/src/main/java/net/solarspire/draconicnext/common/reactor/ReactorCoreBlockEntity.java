@@ -1,11 +1,11 @@
 package net.solarspire.draconicnext.common.reactor;
 
+import net.minecraft.core.HolderGetter;
 import net.solarspire.draconicnext.api.energy.*;
 import net.solarspire.draconicnext.api.reactor.*;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -474,7 +474,7 @@ public final class ReactorCoreBlockEntity extends BlockEntity {
         var fuel = components.get(DraconicNext.content().reactor.fuel.get());
         if (fuel != null) controller.setFuel(fuel.reactable(), fuel.converted());
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
         // Presentation only: the explosion effect timer is synced but never saved.
         tag.putInt("detonation_age", detonationAge);

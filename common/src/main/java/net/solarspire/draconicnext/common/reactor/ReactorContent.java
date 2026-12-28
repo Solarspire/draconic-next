@@ -13,7 +13,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import java.util.Set;
@@ -38,9 +38,9 @@ public final class ReactorContent {
         for (String name : PARTS) content.items.put(name, platform.register(Registries.ITEM, DraconicNext.id(name), () -> new Item(item(name))));
         fuel = platform.register(Registries.DATA_COMPONENT_TYPE, DraconicNext.id("reactor_fuel"), () ->
                 DataComponentType.<ReactorFuel>builder().persistent(ReactorFuel.CODEC).networkSynchronized(ReactorFuel.STREAM_CODEC).build());
-        core = block(platform, content, "reactor_core", () -> new ReactorCoreBlock(block("reactor_core").strength(25, 2000).noOcclusion().sound(SoundType.METAL)));
-        stabilizer = block(platform, content, "reactor_stabilizer", () -> new ReactorComponentBlock(block("reactor_stabilizer").strength(25, 2000).noOcclusion().sound(SoundType.METAL), false));
-        injector = block(platform, content, "reactor_injector", () -> new ReactorComponentBlock(block("reactor_injector").strength(25, 2000).noOcclusion().sound(SoundType.METAL), true));
+        core = block(platform, content, "reactor_core", () -> new ReactorCoreBlock(block("reactor_core").strength(25, 2000).noOcclusion().sound(BlockSoundSets.METAL)));
+        stabilizer = block(platform, content, "reactor_stabilizer", () -> new ReactorComponentBlock(block("reactor_stabilizer").strength(25, 2000).noOcclusion().sound(BlockSoundSets.METAL), false));
+        injector = block(platform, content, "reactor_injector", () -> new ReactorComponentBlock(block("reactor_injector").strength(25, 2000).noOcclusion().sound(BlockSoundSets.METAL), true));
         coreEntity = platform.register(Registries.BLOCK_ENTITY_TYPE, DraconicNext.id("reactor_core"), () -> new BlockEntityType<>(ReactorCoreBlockEntity::new, Set.of(core.get())));
         componentEntity = platform.register(Registries.BLOCK_ENTITY_TYPE, DraconicNext.id("reactor_component"), () ->
                 new BlockEntityType<>(ReactorComponentBlockEntity::new, Set.of(stabilizer.get(), injector.get())));

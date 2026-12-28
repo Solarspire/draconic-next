@@ -55,9 +55,9 @@ public final class DraconiumChestMenu extends AbstractContainerMenu {
         addSlot(new ResultSlot(player, grid, result, 0, 428, 216) {
             @Override public boolean mayPickup(Player taker) { return resultCurrent() && super.mayPickup(taker); }
         });
-        for (int row = 0; row < 3; row++) for (int column = 0; column < 3; column++) addSlot(new Slot(grid, column + row * 3, 334 + column * 18, 198 + row * 18));
-        for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, 161 + column * 18, 245));
-        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column + row * 9 + 9, 161 + column * 18, 189 + row * 18));
+        for (int row = 0; row < 3; row++) for (int column = 0; column < 3; column++) addSlot(new Slot(grid, column + row * 3, 334 + column * 18, 198 + row * 18, Slot.Section.INPUT));
+        for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, 161 + column * 18, 245, Slot.Section.HOTBAR));
+        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column + row * 9 + 9, 161 + column * 18, 189 + row * 18, Slot.Section.INVENTORY));
         addDataSlots(data);
         if (machine != null) slotsChanged(grid);
     }
@@ -196,7 +196,7 @@ public final class DraconiumChestMenu extends AbstractContainerMenu {
     /** Validating slot with a per-slot stack limit (capacitor and core hold one item). */
     private static final class ValidSlot extends Slot {
         private final int limit;
-        ValidSlot(Container container, int slot, int x, int y, int limit) { super(container, slot, x, y); this.limit = limit; }
+        ValidSlot(Container container, int slot, int x, int y, int limit) { super(container, slot, x, y, Section.CONTAINER); this.limit = limit; }
         @Override public boolean mayPlace(ItemStack stack) { return container.canPlaceItem(getContainerSlot(), stack); }
         @Override public int getMaxStackSize() { return Math.min(limit, super.getMaxStackSize()); }
         @Override public int getMaxStackSize(ItemStack stack) { return Math.min(limit, super.getMaxStackSize(stack)); }

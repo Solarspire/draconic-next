@@ -405,7 +405,7 @@ public final class GuardianFightManager {
     private void startDevourerRitual(DraconicGuardian guardian, int killed) {
         if (level.getBlockEntity(origin) instanceof ChaosCrystalBlockEntity crystal) {
             // Nothing is left to mine, so the shards mining it would drop go straight to the killer.
-            List<ItemStack> shards = Block.getDrops(crystal.getBlockState(), level, origin, crystal);
+            List<ItemStack> shards = Block.getDrops(crystal.getBlockState(), level, origin, crystal, null, ItemStack.EMPTY);
             crystal.shatterForDevourer();
             giveShards(shards, guardian.killerId());
         }

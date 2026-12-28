@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -299,7 +298,7 @@ public final class MaceStrikes {
 
     /** A flat ring of embers racing out across the ground. */
     private static void ring(ServerLevel level, Vec3 at, double radius) {
-        int points = Mth.clamp((int) (radius * 8), 24, 96);
+        int points = Math.clamp((int) (radius * 8), 24, 96);
         for (int i = 0; i < points; i++) {
             double a = Math.PI * 2 * i / points;
             double dx = Math.cos(a), dz = Math.sin(a);

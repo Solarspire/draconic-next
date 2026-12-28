@@ -1,5 +1,6 @@
 package net.solarspire.draconicnext.common.machines;
 
+import net.minecraft.core.HolderGetter;
 import net.solarspire.draconicnext.api.energy.EnergyLimits;
 import net.solarspire.draconicnext.api.energy.EnergyState;
 import net.solarspire.draconicnext.api.energy.EnergyStore;
@@ -8,7 +9,6 @@ import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.block.EnergyOwner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.solarspire.draconicnext.common.particle.CustomParticleOptions;
@@ -167,7 +167,7 @@ public final class EntityDetectorBlockEntity extends BlockEntity implements Ener
         energy.restore(new EnergyState(Math.clamp(input.getLongOr("energy", 0), 0, energy.limits().capacity()), energy.limits()));
         output = Math.clamp(input.getIntOr("output", 0), 0, 15);
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveWithoutMetadata(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
     @Override protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);

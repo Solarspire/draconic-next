@@ -89,7 +89,7 @@ public class BarragePhase extends GuardianPhaseInstance {
     @Override
     public double cruiseSpeed() {
         if (target == null) return 1D;
-        return Mth.clamp((target.distanceTo(guardian) - SWEET_SPOT) / 10D, 1.0D, 3.0D);
+        return Math.clamp((target.distanceTo(guardian) - SWEET_SPOT) / 10D, 1.0D, 3.0D);
     }
 
     @Override public double acceleration() { return 0.2D; }

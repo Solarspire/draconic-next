@@ -75,7 +75,7 @@ public class GuardianCrystal extends net.minecraft.world.entity.Entity {
     /** Fraction of the ward remaining, for rendering. */
     public float wardFraction() {
         float max = wardMax();
-        return max <= 0 ? 0F : Mth.clamp(ward() / max, 0F, 1F);
+        return max <= 0 ? 0F : Math.clamp(ward() / max, 0F, 1F);
     }
 
     @Override

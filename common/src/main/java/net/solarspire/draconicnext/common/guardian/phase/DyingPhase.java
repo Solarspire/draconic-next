@@ -141,7 +141,7 @@ public class DyingPhase extends GuardianPhaseInstance {
     private void followScript(int ticks) {
         Vec3 pull = scriptedPoint(ticks).subtract(guardian.position()).scale(ticks < SPIRAL_END ? 0.16D : 0.24D);
         // The guardian's own momentum fades out over the first second so the death does not snap its flight.
-        float handover = smooth(Mth.clamp(ticks / MOMENTUM_HANDOVER, 0F, 1F));
+        float handover = smooth(Math.clamp(ticks / MOMENTUM_HANDOVER, 0F, 1F));
         Vec3 motion = startMotion.scale(1F - handover).add(guardian.getDeltaMovement().scale(0.35D * handover)).add(pull.scale(0.65D * handover));
         guardian.setDeltaMovement(motion);
         guardian.move(MoverType.SELF, motion);
@@ -149,7 +149,7 @@ public class DyingPhase extends GuardianPhaseInstance {
             float yaw = DraconicGuardian.yawToward(motion.x, motion.z);
             guardian.setYRot(guardian.getYRot() + Mth.wrapDegrees(yaw - guardian.getYRot()) * 0.28F);
         }
-        guardian.setXRot(Mth.clamp((float) (-motion.y * 18D), -45F, 45F));
+        guardian.setXRot(Math.clamp((float) (-motion.y * 18D), -45F, 45F));
         guardian.yBodyRot = guardian.getYRot();
     }
 

@@ -1,7 +1,6 @@
 package net.solarspire.draconicnext.common.guardian;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -55,7 +54,7 @@ public final class GuardianLeash {
             dx *= RADIUS / distance;
             dz *= RADIUS / distance;
         }
-        double y = Mth.clamp(goal.y, origin.getY() + FLOOR, origin.getY() + CEILING);
+        double y = Math.clamp(goal.y, origin.getY() + FLOOR, origin.getY() + CEILING);
         return new Vec3(cx(origin) + dx, y, cz(origin) + dz);
     }
 
@@ -81,7 +80,7 @@ public final class GuardianLeash {
         if (distance <= STEER || heading.horizontalDistanceSqr() < 1.0E-8) return 0D;
         double outward = (heading.x * dx + heading.z * dz) / (distance * heading.horizontalDistance());
         if (outward <= 0) return 0D;
-        return Mth.clamp((distance - STEER) / (RETURN - STEER), 0D, 1D) * Math.max(0.35D, outward);
+        return Math.clamp((distance - STEER) / (RETURN - STEER), 0D, 1D) * Math.max(0.35D, outward);
     }
 
     /** {@code step} cut back so that it never carries the guardian further out than the hard wall or its current distance. */
@@ -95,7 +94,7 @@ public final class GuardianLeash {
             dz *= limit / distance;
         }
         double height = pos.y - origin.getY();
-        double y = Mth.clamp(next.y, origin.getY() + Math.min(HARD_FLOOR, height), origin.getY() + Math.max(HARD_CEILING, height));
+        double y = Math.clamp(next.y, origin.getY() + Math.min(HARD_FLOOR, height), origin.getY() + Math.max(HARD_CEILING, height));
         return new Vec3(cx(origin) + dx - pos.x, y - pos.y, cz(origin) + dz - pos.z);
     }
 }

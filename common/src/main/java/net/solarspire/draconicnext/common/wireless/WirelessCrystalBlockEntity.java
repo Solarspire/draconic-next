@@ -1,5 +1,6 @@
 package net.solarspire.draconicnext.common.wireless;
 
+import net.minecraft.core.HolderGetter;
 import net.solarspire.draconicnext.api.crystal.*;
 import net.solarspire.draconicnext.api.energy.EnergyLimits;
 import net.solarspire.draconicnext.api.energy.EnergyState;
@@ -9,7 +10,6 @@ import net.solarspire.draconicnext.common.block.CrystalBlockEntity;
 import net.solarspire.draconicnext.common.block.EnergyOwner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.Level;
@@ -224,6 +224,6 @@ public final class WirelessCrystalBlockEntity extends BlockEntity implements Ene
         flows = current ? input.getIntArray("flows").orElse(new int[0]) : new int[0];
         linkFlows = current ? input.getIntArray("link_flows").orElse(new int[0]) : new int[0];
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveWithoutMetadata(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 }

@@ -26,8 +26,8 @@ public final class CelestialMenu extends AbstractContainerMenu {
         super(MachinesContent.get().celestialMenu.get(), id);
         this.machine = machine; this.data = data;
         checkContainerDataCount(data, DATA_COUNT);
-        for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, 10 + column * 18, 178));
-        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column + row * 9 + 9, 10 + column * 18, 120 + row * 18));
+        for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, 10 + column * 18, 178, Slot.Section.HOTBAR));
+        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column + row * 9 + 9, 10 + column * 18, 120 + row * 18, Slot.Section.INVENTORY));
         addDataSlots(data);
     }
     public long energy() { return longData(0); }

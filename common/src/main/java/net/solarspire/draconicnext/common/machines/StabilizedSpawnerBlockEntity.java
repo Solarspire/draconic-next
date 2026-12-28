@@ -1,9 +1,9 @@
 package net.solarspire.draconicnext.common.machines;
 
+import net.minecraft.core.HolderGetter;
 import net.solarspire.draconicnext.api.machines.MachineRules;
 import net.solarspire.draconicnext.common.machines.mixin.MobPersistenceAccessor;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.particles.ParticleTypes;
@@ -181,7 +181,7 @@ public final class StabilizedSpawnerBlockEntity extends BlockEntity {
         }
         if (held.getItem() instanceof SpawnEggItem) {
             if (player.hasInfiniteMaterials() && level instanceof ServerLevel) {
-                EntityType<?> type = SpawnEggItem.getType(held);
+                EntityType<?> type = net.minecraft.world.item.component.TypedEntityData.getType(held);
                 if (type != null) { soul = BuiltInRegistries.ENTITY_TYPE.getKey(type); sync(); }
             }
             return InteractionResult.SUCCESS;
@@ -218,7 +218,7 @@ public final class StabilizedSpawnerBlockEntity extends BlockEntity {
         powered = input.getBooleanOr("powered", false);
         spawnDelay = Math.max(-1, input.getIntOr("spawn_delay", -1));
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveWithoutMetadata(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
     @Override protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);

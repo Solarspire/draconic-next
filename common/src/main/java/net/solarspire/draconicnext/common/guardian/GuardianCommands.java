@@ -1,5 +1,6 @@
 package net.solarspire.draconicnext.common.guardian;
 
+import net.minecraft.commands.CommandPermissionLevels;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
@@ -25,12 +26,12 @@ public final class GuardianCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(Commands.literal("de_guardian")
-                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
                 .executes(ctx -> createFight(ctx.getSource(), BlockPos.containing(ctx.getSource().getPosition())))
                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .executes(ctx -> createFight(ctx.getSource(), BlockPosArgument.getBlockPos(ctx, "pos")))));
         dispatcher.register(Commands.literal("de_killguardian")
-                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
                 .executes(ctx -> killGuardian(ctx.getSource())));
     }
 

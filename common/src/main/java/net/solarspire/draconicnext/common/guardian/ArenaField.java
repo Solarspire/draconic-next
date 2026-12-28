@@ -4,7 +4,6 @@ import net.solarspire.draconicnext.common.particle.CustomParticleOptions;
 import net.solarspire.draconicnext.common.particle.CustomParticleOptions.Plasma;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -112,7 +111,7 @@ public final class ArenaField {
             if (player.onGround() || !high) {
                 airborne = 0;
             } else if (++airborne > AIRBORNE_GRACE) {
-                double pull = Mth.clamp(airborne - AIRBORNE_GRACE, 0, 120) / 240D;
+                double pull = Math.clamp(airborne - AIRBORNE_GRACE, 0, 120) / 240D;
                 player.setDeltaMovement(player.getDeltaMovement().add(0, -pull, 0));
             }
         } else {

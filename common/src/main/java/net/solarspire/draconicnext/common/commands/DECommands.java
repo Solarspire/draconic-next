@@ -1,18 +1,21 @@
 package net.solarspire.draconicnext.common.commands;
 
+import net.minecraft.commands.CommandPermissionLevels;
 import net.solarspire.draconicnext.api.tools.ToolUpgrade;
 import net.solarspire.draconicnext.common.tools.UpgradableItem;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import java.util.Comparator;
 import java.util.List;
@@ -31,32 +34,32 @@ public final class DECommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         // Chaos islands generate in the End, thousands of blocks apart; this reports the nearest crystal position.
         dispatcher.register(Commands.literal("de_island")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(command -> island(command.getSource())));
         // Reactor blast scars: list, force-revert and preview (docs/next/explosion.md, section 8).
         net.solarspire.draconicnext.common.world.scar.BlastScarCommand.register(dispatcher);
         // Admin level. Custom fusion recipes are datapack JSON, so reloading them is a datapack reload.
         dispatcher.register(Commands.literal("de_reload_custom_fusion")
-                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
                 .executes(command -> reloadFusion(command.getSource())));
         // Owner-only: edits upgrade levels of the held upgradable item, within its tier cap but ignoring its upgrade capacity.
         dispatcher.register(Commands.literal("de_upgrade")
-                .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS))
                 .executes(command -> usage(command.getSource()))
                 .then(Commands.literal("clear").executes(command -> clear(command.getSource())))
                 .then(Commands.literal("list").executes(command -> list(command.getSource())))
-                .then(Commands.argument("upgrade", StringArgumentType.word())
-                        .suggests((command, builder) -> {
+                .then(Commands.argument("upgrade", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, command, builder) -> {
                             try {
-                                ItemStack stack = upgradable(command.getSource());
-                                return SharedSuggestionProvider.suggest(valid(stack).stream().map(ToolUpgrade::id), builder);
+                                ItemStack stack = upgradable(command.getSource().entity() instanceof Player player ? player.getMainHandItem() : ItemStack.EMPTY);
+                                return SuggestionContext.suggest(valid(stack).stream().map(ToolUpgrade::id), builder);
                             } catch (CommandSyntaxException e) {
                                 return builder.buildFuture();
                             }
-                        })
-                        .then(Commands.argument("level", IntegerArgumentType.integer(0, 15))
-                                .executes(command -> set(command.getSource(), StringArgumentType.getString(command, "upgrade"),
-                                        IntegerArgumentType.getInteger(command, "level"))))));
+                        }))
+                        .then(Commands.argument("level", IntegerArgument.integer(0, 15))
+                                .executes(command -> set(command.getSource(), StringArgument.getString(command, "upgrade"),
+                                        IntegerArgument.getInteger(command, "level"))))));
     }
 
     private static int island(CommandSourceStack source) {
@@ -90,7 +93,9 @@ public final class DECommands {
         return 1;
     }
     private static ItemStack upgradable(CommandSourceStack source) throws CommandSyntaxException {
-        ItemStack stack = source.getPlayerOrException().getMainHandItem();
+        return upgradable(source.getPlayerOrException().getMainHandItem());
+    }
+    private static ItemStack upgradable(ItemStack stack) throws CommandSyntaxException {
         if (stack.isEmpty()) throw NO_ITEM.create();
         if (!(stack.getItem() instanceof UpgradableItem)) throw NOT_UPGRADABLE.create();
         return stack;

@@ -15,6 +15,7 @@ import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -207,40 +208,58 @@ public final class BlastScars {
         for (int x = 0; x < 4; x++) for (int z = 0; z < 4; z++) if (scar.containsCell(baseX + x, Integer.MAX_VALUE / 8, baseZ + z)) columns |= 1 << (x | z << 2);
         if (columns == 0) return false;
         final int mask = columns;
-        long[] room = {BlastScarData.MAX_TRACKED_CELLS - data.trackedCells()};
-        boolean[] changed = {false};
+        long room = BlastScarData.MAX_TRACKED_CELLS - data.trackedCells();
+        boolean changed = false;
         for (int index = 0; index < chunk.getSectionsCount(); index++) {
             int sectionY = chunk.getSectionYFromSectionIndex(index);
             if (sectionY * 16 + 14 < scar.bottomY) continue;
             LevelChunkSection section = chunk.getSection(index);
-            section.fillBiomesFromNoise((qx, qy, qz) -> {
-                Holder<Biome> current = section.getNoiseBiome(qx & 3, qy & 3, qz & 3);
-                if ((mask >> ((qx & 3) | (qz & 3) << 2) & 1) == 0 || !scar.containsCell(qx, qy, qz)) return current;
-                int cell = ScarSection.cell(qx, qy, qz);
-                if (current.is(PLASMA_SCAR)) {
+            boolean[] scarred = new boolean[ScarSection.CELLS];
+            boolean any = false;
+            for (int cell = 0; cell < ScarSection.CELLS; cell++) {
+                int x = cell & 3, z = cell >> 2 & 3, y = cell >> 4;
+                if ((mask >> (x | z << 2) & 1) == 0 || !scar.containsCell(baseX + x, QuartPos.fromSection(sectionY) + y, baseZ + z)) continue;
+                if (holdsScar(section, x, y, z)) {
                     // Already scarred: an overlapping scar takes the cell over with its earliest original and its later timeline.
-                    if (scar.original(key, sectionY, cell) != null) return current;
+                    if (scar.original(key, sectionY, cell) != null) continue;
                     String original = null;
                     for (BlastScar other : data.scars()) {
                         if (other == scar) continue;
                         String previous = other.untrack(key, sectionY, cell);
                         if (previous != null && original == null) original = previous;
-                        else if (previous != null) room[0]++;
+                        else if (previous != null) room++;
                     }
                     if (original != null) scar.track(key, sectionY, cell, original);
-                    else if (room[0] > 0 && scar.track(key, sectionY, cell, UNKNOWN_ORIGINAL)) room[0]--;
-                    return current;
+                    else if (room > 0 && scar.track(key, sectionY, cell, UNKNOWN_ORIGINAL)) room--;
+                    continue;
                 }
-                if (room[0] <= 0) return current;
-                scar.track(key, sectionY, cell, current.unwrapKey().map(biome -> biome.identifier().toString()).orElse(UNKNOWN_ORIGINAL));
-                room[0]--;
-                changed[0] = true;
-                return scarBiome;
-            }, baseX, QuartPos.fromSection(sectionY), baseZ);
+                if (room <= 0) continue;
+                scar.track(key, sectionY, cell, original(section, x, y, z));
+                room--;
+                scarred[cell] = any = true;
+            }
+            if (!any) continue;
+            section.fillBiome((x, y, z) -> scarred[cell(x, y, z)] ? scarBiome : section.getBiome(x & 15, y & 15, z & 15),
+                    chunk.getPos().getMinBlockX(), SectionPos.sectionToBlockCoord(sectionY), chunk.getPos().getMinBlockZ());
+            changed = true;
         }
-        if (changed[0]) chunk.markUnsaved();
+        if (changed) chunk.markUnsaved();
         data.setDirty();
-        return changed[0];
+        return changed;
+    }
+
+    /** Cell index of block coordinates: scars keep 4 x 4 x 4 cells, the world stores one biome per block. */
+    private static int cell(int x, int y, int z) { return ScarSection.cell(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)); }
+    /** True when any block of the section-local cell has the scar biome. */
+    private static boolean holdsScar(LevelChunkSection section, int x, int y, int z) {
+        for (int i = 0; i < 64; i++) if (section.getBiome(x * 4 + (i & 3), y * 4 + (i >> 4), z * 4 + (i >> 2 & 3)).is(PLASMA_SCAR)) return true;
+        return false;
+    }
+    /** The one biome id of a section-local cell. A cell on a biome border has several and is generated again block by block. */
+    private static String original(LevelChunkSection section, int x, int y, int z) {
+        Holder<Biome> first = section.getBiome(x * 4, y * 4, z * 4);
+        for (int i = 1; i < 64; i++) if (!section.getBiome(x * 4 + (i & 3), y * 4 + (i >> 4), z * 4 + (i >> 2 & 3)).equals(first)) return UNKNOWN_ORIGINAL;
+        return first.unwrapKey().map(biome -> biome.identifier().toString()).orElse(UNKNOWN_ORIGINAL);
     }
 
     /**
@@ -267,11 +286,12 @@ public final class BlastScars {
             int sectionY = chunk.getSectionYFromSectionIndex(index);
             // Decide first, so sections that need nothing (a live scar's own cells) are left untouched.
             @SuppressWarnings("unchecked") Holder<Biome>[] targets = (Holder<Biome>[]) new Holder<?>[ScarSection.CELLS];
+            boolean[] restore = new boolean[ScarSection.CELLS];
             boolean any = false;
             cells:
             for (int cell = 0; cell < ScarSection.CELLS; cell++) {
                 int x = cell & 3, z = cell >> 2 & 3, y = cell >> 4;
-                if (scarBiome != null && !section.getNoiseBiome(x, y, z).is(PLASMA_SCAR)) continue;
+                if (scarBiome != null && !holdsScar(section, x, y, z)) continue;
                 String original = null;
                 boolean tracked = false;
                 for (BlastScar scar : trackers) {
@@ -283,14 +303,16 @@ public final class BlastScars {
                 }
                 if (!tracked && scarBiome == null) continue;
                 Holder<Biome> restored = original == null ? null : resolved.computeIfAbsent(original, id -> resolve(level, id));
-                targets[cell] = restored != null ? restored : level.getUncachedNoiseBiome(baseX + x, QuartPos.fromSection(sectionY) + y, baseZ + z);
-                any = true;
+                targets[cell] = restored;
+                restore[cell] = any = true;
             }
             if (!any) continue;
-            section.fillBiomesFromNoise((qx, qy, qz) -> {
-                Holder<Biome> target = targets[ScarSection.cell(qx, qy, qz)];
-                return target != null ? target : section.getNoiseBiome(qx & 3, qy & 3, qz & 3);
-            }, baseX, QuartPos.fromSection(sectionY), baseZ);
+            section.fillBiome((x, y, z) -> {
+                Holder<Biome> current = section.getBiome(x & 15, y & 15, z & 15);
+                int cell = cell(x, y, z);
+                if (!restore[cell] || scarBiome != null && !current.is(PLASMA_SCAR)) return current;
+                return targets[cell] != null ? targets[cell] : level.getUncachedBiome(x, y, z);
+            }, chunk.getPos().getMinBlockX(), SectionPos.sectionToBlockCoord(sectionY), chunk.getPos().getMinBlockZ());
             changed[0] = true;
         }
         for (BlastScar scar : trackers) {
@@ -321,7 +343,7 @@ public final class BlastScars {
             for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, box, BlastScars::burnable)) {
                 if (seen.put(entity, Boolean.TRUE) != null || !scar.containsColumn(entity.getX(), entity.getZ())) continue;
                 BlockPos pos = entity.blockPosition();
-                if (!level.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ())).is(PLASMA_SCAR)) continue;
+                if (!level.getBiome(pos).is(PLASMA_SCAR)) continue;
                 entity.igniteForTicks(FIRE_PULSE_TICKS);
             }
         }

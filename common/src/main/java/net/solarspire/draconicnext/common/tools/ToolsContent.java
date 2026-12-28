@@ -61,7 +61,7 @@ public final class ToolsContent {
         junkFilter = platform.register(Registries.DATA_COMPONENT_TYPE, DraconicNext.id("junk_filter"), () -> DataComponentType.<ItemContainerContents>builder()
                 .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build());
         exchangerBlock = platform.register(Registries.DATA_COMPONENT_TYPE, DraconicNext.id("exchanger_block"), () -> DataComponentType.<BlockState>builder()
-                .persistent(BlockState.CODEC).networkSynchronized(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY)).build());
+                .persistent(BlockState.CODEC).networkSynchronized(Block.BLOCK_STATE_REGISTRY_STREAM_CODEC).build());
 
         lungeAwakened = platform.register(Registries.DATA_COMPONENT_TYPE, DraconicNext.id("lunge_awakened"), () -> DataComponentType.<Unit>builder()
                 .persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)).build());

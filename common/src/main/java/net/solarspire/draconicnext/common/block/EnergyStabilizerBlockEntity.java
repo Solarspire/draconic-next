@@ -1,11 +1,11 @@
 package net.solarspire.draconicnext.common.block;
 
+import net.minecraft.core.HolderGetter;
 import net.solarspire.draconicnext.api.energy.EnergyCoreController;
 import net.solarspire.draconicnext.api.energy.EnergyCoreController.StabilizerKind;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.Level;
@@ -230,7 +230,7 @@ public final class EnergyStabilizerBlockEntity extends BlockEntity {
         int axis = input.getIntOr("ring", -1);
         ring = axis >= 0 && axis < 3 && centre == null ? Direction.Axis.values()[axis] : null;
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveWithoutMetadata(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
     // endregion

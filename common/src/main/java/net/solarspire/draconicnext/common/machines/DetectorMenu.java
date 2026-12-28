@@ -33,12 +33,12 @@ public final class DetectorMenu extends AbstractContainerMenu {
         super(MachinesContent.get().detectorMenu.get(), id);
         this.machine = machine; this.data = data;
         checkContainerDataCount(data, DATA_COUNT);
-        for (int column = 0; column < 9; column++) addSlot(new PlayerSlot(inventory, column, 10 + column * 18, 182));
-        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(new PlayerSlot(inventory, column + row * 9 + 9, 10 + column * 18, 124 + row * 18));
+        for (int column = 0; column < 9; column++) addSlot(new PlayerSlot(inventory, column, 10 + column * 18, 182, Slot.Section.HOTBAR));
+        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(new PlayerSlot(inventory, column + row * 9 + 9, 10 + column * 18, 124 + row * 18, Slot.Section.INVENTORY));
         addDataSlots(data);
     }
     private final class PlayerSlot extends Slot {
-        PlayerSlot(Inventory inventory, int slot, int x, int y) { super(inventory, slot, x, y); }
+        PlayerSlot(Inventory inventory, int slot, int x, int y, Section section) { super(inventory, slot, x, y, section); }
         @Override public boolean isActive() { return !slotsHidden; }
     }
     public long energy() { return longData(0); }

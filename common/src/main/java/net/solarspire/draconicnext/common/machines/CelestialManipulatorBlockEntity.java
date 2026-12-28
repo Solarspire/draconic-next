@@ -1,5 +1,6 @@
 package net.solarspire.draconicnext.common.machines;
 
+import net.minecraft.core.HolderGetter;
 import net.solarspire.draconicnext.api.energy.EnergyLimits;
 import net.solarspire.draconicnext.api.energy.EnergyState;
 import net.solarspire.draconicnext.api.energy.EnergyStore;
@@ -8,7 +9,6 @@ import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.block.EnergyOwner;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -199,7 +199,7 @@ public final class CelestialManipulatorBlockEntity extends BlockEntity implement
             phase = next;
         }
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         var tag = new CompoundTag();
         tag.putString("phase", phase.name());
         return tag;

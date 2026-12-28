@@ -1,5 +1,6 @@
 package net.solarspire.draconicnext.common.block;
 
+import net.minecraft.core.HolderGetter;
 import net.solarspire.draconicnext.api.crystal.GridPosition;
 import net.solarspire.draconicnext.api.energy.*;
 import net.solarspire.draconicnext.api.energy.EnergyCoreController.Phase;
@@ -9,7 +10,6 @@ import net.solarspire.draconicnext.common.particle.CustomParticleOptions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -325,8 +325,8 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
             if (!mayChange(builder, pos)) { stopAssembly(protectedAt(pos)); return; }
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
             if (!builder.getAbilities().instabuild) builder.getInventory().placeItemBackInInventory(new ItemStack(current.getBlock().asItem()), false, net.minecraft.util.Prediction.SERVER_ONLY);
-            var sound = current.getSoundType();
-            level.playSound(null, pos, sound.getBreakSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.9F);
+            var sound = current.getSounds(level);
+            sound.breakSound().ifPresent(event -> level.playSound(null, pos, event, SoundSource.BLOCKS, (sound.volume() + 1) / 2, sound.pitch() * 0.9F));
             actions++;
         }
         while (actions < ASSEMBLY_RATE && !buildQueue.isEmpty()) {
@@ -342,8 +342,8 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
                 return;
             }
             level.setBlock(pos, target, 3);
-            var sound = target.getSoundType();
-            level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.9F);
+            var sound = target.getSounds(level);
+            sound.placeSound().ifPresent(event -> level.playSound(null, pos, event, SoundSource.BLOCKS, (sound.volume() + 1) / 2, sound.pitch() * 0.9F));
             actions++;
         }
         if (clearQueue.isEmpty() && buildQueue.isEmpty()) {
@@ -516,7 +516,7 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
         if (colour < -1 || colour > 0xFFFFFF) colour = -1;
         validationCursor = 0;
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveWithoutMetadata(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
     // endregion

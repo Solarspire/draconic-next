@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -44,7 +43,7 @@ public class DislocatorItem extends Item {
         return true;
     }
     public static DislocatorDestination here(Entity entity) {
-        return new DislocatorDestination(entity.level().dimension(), entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), Mth.clamp(entity.getXRot(), -90, 90));
+        return new DislocatorDestination(entity.level().dimension(), entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), Math.clamp(entity.getXRot(), -90, 90));
     }
     @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer serverPlayer) {

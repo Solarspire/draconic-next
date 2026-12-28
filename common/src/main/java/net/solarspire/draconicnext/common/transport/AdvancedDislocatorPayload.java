@@ -9,7 +9,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -24,7 +23,7 @@ public record AdvancedDislocatorPayload(Action action, int index, int value, Str
     public enum Action { ADD, RENAME, SET_HERE, REMOVE, LOCK, SELECT, MOVE, ADD_FUEL, TELEPORT, CYCLE }
     public static final Type<AdvancedDislocatorPayload> TYPE = new Type<>(DraconicNext.id("advanced_dislocator"));
     public static final StreamCodec<RegistryFriendlyByteBuf, AdvancedDislocatorPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT.map(id -> Action.values()[Mth.clamp(id, 0, Action.values().length - 1)], Action::ordinal), AdvancedDislocatorPayload::action,
+            ByteBufCodecs.VAR_INT.map(id -> Action.values()[Math.clamp(id, 0, Action.values().length - 1)], Action::ordinal), AdvancedDislocatorPayload::action,
             ByteBufCodecs.VAR_INT, AdvancedDislocatorPayload::index, ByteBufCodecs.VAR_INT, AdvancedDislocatorPayload::value,
             ByteBufCodecs.stringUtf8(AdvancedDislocatorData.MAX_NAME * 4), AdvancedDislocatorPayload::text, AdvancedDislocatorPayload::new);
     public static AdvancedDislocatorPayload of(Action action, int index, int value) { return new AdvancedDislocatorPayload(action, index, value, ""); }

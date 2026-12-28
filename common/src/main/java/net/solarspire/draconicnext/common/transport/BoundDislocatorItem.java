@@ -153,7 +153,7 @@ public final class BoundDislocatorItem extends DislocatorItem {
         if (id != null) BoundLinkData.get(level.getServer()).storedAt(id, level.dimension(), pos);
     }
     private static DislocatorDestination at(net.minecraft.resources.ResourceKey<Level> dimension, double x, double y, double z, float yaw, float pitch) {
-        return new DislocatorDestination(dimension, x, y, z, yaw, Mth.clamp(pitch, -90, 90));
+        return new DislocatorDestination(dimension, x, y, z, yaw, Math.clamp(pitch, -90, 90));
     }
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {

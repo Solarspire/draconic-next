@@ -27,7 +27,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import java.util.LinkedHashMap;
@@ -136,7 +136,7 @@ public final class DEContent {
         }
         for (String name : new String[]{"draconium_block", "charged_draconium_block", "draconic_block", "infused_obsidian"}) {
             Supplier<Block> block = platform.register(Registries.BLOCK, DraconicNext.id(name),
-                    () -> new Block(blockProperties(name).strength(name.equals("infused_obsidian") ? 100 : 10, 2000).sound(SoundType.METAL)));
+                    () -> new Block(blockProperties(name).strength(name.equals("infused_obsidian") ? 100 : 10, 2000).sound(BlockSoundSets.METAL)));
             blocks.put(name, block);
             blockItem(platform, name, block);
         }
@@ -212,7 +212,7 @@ public final class DEContent {
         // A formed pylon's glass: no item; it drops and picks as glass.
         Supplier<Block> pylonLens = platform.register(Registries.BLOCK, DraconicNext.id("energy_pylon_lens"), () ->
                 new net.solarspire.draconicnext.common.block.PylonLensBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.GLASS)
-                        .sound(net.minecraft.world.level.block.SoundType.STONE)
+                        .sound(net.minecraft.world.level.block.sounds.BlockSoundSets.STONE)
                         .setId(ResourceKey.create(Registries.BLOCK, DraconicNext.id("energy_pylon_lens")))));
         blocks.put("energy_pylon_lens", pylonLens);
         energyCoreEntity = platform.register(Registries.BLOCK_ENTITY_TYPE, DraconicNext.id("energy_storage_core"), () ->

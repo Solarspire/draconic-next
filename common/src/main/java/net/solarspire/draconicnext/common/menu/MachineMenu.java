@@ -73,7 +73,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         int[][] positions = kind.slotPositions();
         for (int slot = 0; slot < kind.slots; slot++) {
             int index = slot;
-            addSlot(new Slot(container, slot, positions[slot][0], positions[slot][1]) {
+            addSlot(new Slot(container, slot, positions[slot][0], positions[slot][1], Slot.Section.CONTAINER) {
                 @Override public boolean mayPlace(ItemStack stack) {
                     return !(kind == Kind.FUSION && index == 1 || kind == Kind.DISENCHANTER && index == 2) && container.canPlaceItem(index, stack);
                 }
@@ -85,14 +85,14 @@ public final class MachineMenu extends AbstractContainerMenu {
         int[] origin = kind.playerSlots();
         if (origin != null) {
             for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(player, column + row * 9 + 9, origin[0] + column * 18, origin[1] + row * 18));
+                addSlot(new Slot(player, column + row * 9 + 9, origin[0] + column * 18, origin[1] + row * 18, Slot.Section.INVENTORY));
             }
-            for (int slot = 0; slot < 9; slot++) addSlot(new Slot(player, slot, origin[0] + slot * 18, origin[1] + 58));
+            for (int slot = 0; slot < 9; slot++) addSlot(new Slot(player, slot, origin[0] + slot * 18, origin[1] + 58, Slot.Section.HOTBAR));
         }
         playerEnd = slots.size();
         display = new SimpleContainer(kind == Kind.FUSION ? FUSION_DISPLAY : 0);
         for (int slot = 0; slot < display.getContainerSize(); slot++) {
-            addSlot(new Slot(display, slot, -10_000, -10_000) {
+            addSlot(new Slot(display, slot, -10_000, -10_000, Slot.Section.CONTAINER) {
                 @Override public boolean mayPlace(ItemStack stack) { return false; }
                 @Override public boolean mayPickup(Player player) { return false; }
                 @Override public boolean isActive() { return false; }

@@ -1,9 +1,9 @@
 package net.solarspire.draconicnext.common.transport;
 
+import net.minecraft.core.HolderGetter;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Containers;
@@ -121,6 +121,6 @@ public final class PlacedItemBlockEntity extends BlockEntity {
         java.util.Arrays.fill(rotation, 0);
         input.read("rotation", Codec.INT.listOf()).ifPresent(list -> { for (int i = 0; i < Math.min(SLOTS, list.size()); i++) rotation[i] = Math.floorMod(list.get(i), TURNS); });
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveWithoutMetadata(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 }

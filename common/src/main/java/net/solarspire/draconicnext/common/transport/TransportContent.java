@@ -14,7 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
@@ -60,14 +60,14 @@ public final class TransportContent {
         content.items.put("ender_energy_manipulator", manipulator);
 
         receptacle = platform.register(Registries.BLOCK, DraconicNext.id("dislocator_receptacle"), () ->
-                new DislocatorReceptacleBlock(block("dislocator_receptacle").strength(5, 10).sound(SoundType.STONE)));
+                new DislocatorReceptacleBlock(block("dislocator_receptacle").strength(5, 10).sound(BlockSoundSets.STONE)));
         content.blocks.put("dislocator_receptacle", receptacle);
         content.items.put("dislocator_receptacle", item(platform, "dislocator_receptacle", () -> new BlockItem(receptacle.get(), item("dislocator_receptacle").useBlockDescriptionPrefix())));
         portal = platform.register(Registries.BLOCK, DraconicNext.id("portal"), () -> new DislocatorPortalBlock(block("portal")
-                .strength(-1, 3_600_000).noCollision().noOcclusion().noLootTable().sound(SoundType.GLASS).pushReaction(PushReaction.IMMOVEABLE)));
+                .strength(-1, 3_600_000).noCollision().noOcclusion().noLootTable().sound(BlockSoundSets.GLASS).pushReaction(PushReaction.IMMOVEABLE)));
         content.blocks.put("portal", portal);
         placedItem = platform.register(Registries.BLOCK, DraconicNext.id("placed_item"), () ->
-                new PlacedItemBlock(block("placed_item").strength(1.5f, 10).noOcclusion().noLootTable().sound(SoundType.STONE).pushReaction(PushReaction.POPPED)));
+                new PlacedItemBlock(block("placed_item").strength(1.5f, 10).noOcclusion().noLootTable().sound(BlockSoundSets.STONE).pushReaction(PushReaction.POPPED)));
         content.blocks.put("placed_item", placedItem);
 
         receptacleEntity = platform.register(Registries.BLOCK_ENTITY_TYPE, DraconicNext.id("dislocator_receptacle"), () ->

@@ -191,7 +191,7 @@ public class DraconicGuardian extends Mob implements Enemy {
 
     public float shieldFraction() {
         float max = maxShield();
-        return max <= 0 ? 0F : Mth.clamp(getShieldPower() / max, 0F, 1F);
+        return max <= 0 ? 0F : Math.clamp(getShieldPower() / max, 0F, 1F);
     }
 
     public int aliveCrystals() {
@@ -330,7 +330,7 @@ public class DraconicGuardian extends Mob implements Enemy {
     public void turnToward(Vec3 point, float maxStep) {
         float target = yawToward(point.x - getX(), point.z - getZ());
         float diff = Mth.wrapDegrees(target - getYRot());
-        bank = Mth.clamp(diff, -maxStep, maxStep);
+        bank = Math.clamp(diff, -maxStep, maxStep);
         setYRot(getYRot() + bank);
         yBodyRot = getYRot();
     }
@@ -448,7 +448,7 @@ public class DraconicGuardian extends Mob implements Enemy {
             rate = 0.085F;
         } else {
             float speed = (float) Math.min(1D, motion.horizontalDistance() / FULL_SPEED);
-            float climb = Mth.clamp((float) motion.y * 2F, 0F, 1F);
+            float climb = Math.clamp((float) motion.y * 2F, 0F, 1F);
             rate = 0.03F + 0.05F * climb + 0.02F * (1F - speed);
         }
         if (slowed) rate *= 0.6F;
@@ -472,7 +472,7 @@ public class DraconicGuardian extends Mob implements Enemy {
         Vec3 heading = speedNow > 0.05F ? getDeltaMovement() : forward();
         double pressure = origin == null ? 0D : GuardianLeash.pressure(position(), heading, origin);
         float maxTurn = phase.turnRate() / (1F + speedNow * 0.6F) * (1F + 2F * (float) pressure);
-        float wantedRate = Mth.clamp(diff * 0.25F, -maxTurn, maxTurn);
+        float wantedRate = Math.clamp(diff * 0.25F, -maxTurn, maxTurn);
         bank += (wantedRate - bank) * 0.3F;
         setYRot(getYRot() + bank);
 
@@ -481,7 +481,7 @@ public class DraconicGuardian extends Mob implements Enemy {
         double speed = phase.cruiseSpeed() * (0.45D + 0.55D * align) * (1D - 0.5D * pressure);
         double arrival = phase.arrivalRadius();
         if (arrival > 0 && distance < arrival) speed *= Math.max(0.25D, distance / arrival);
-        double climb = Mth.clamp(to.y * 0.08D, -phase.climbRate(), phase.climbRate());
+        double climb = Math.clamp(to.y * 0.08D, -phase.climbRate(), phase.climbRate());
         Vec3 desired = forward.scale(speed).add(0, climb, 0);
         Vec3 velocity = getDeltaMovement().lerp(desired, Math.max(phase.acceleration(), 0.15D + 0.25D * pressure));
         if (slowed) velocity = velocity.scale(0.85D);
@@ -835,8 +835,8 @@ public class DraconicGuardian extends Mob implements Enemy {
 
     /** Only beneficial effects apply (lets operators heal it for testing). */
     @Override
-    public boolean canBeAffected(MobEffectInstance effect) {
-        return effect.getEffect().value().isBeneficial() && super.canBeAffected(effect);
+    public boolean addEffect(MobEffectInstance effect, @Nullable Entity source) {
+        return effect.getEffect().value().isBeneficial() && super.addEffect(effect, source);
     }
 
     @Override
