@@ -241,7 +241,7 @@ public final class GearAuditChecks {
         float expected = reference.getHealth();
         player.hurtServer(level, source, 8);
         player.setHealth(20);
-        player.invulnerableTime = 15;
+        player.setInvulnerableTime(15);
         DraconicArmorItem.setShield(player.getItemBySlot(EquipmentSlot.HEAD), ShieldData.of(1));
         ArmorPlayer.of(player).de$setEntropy(0);
         player.hurtServer(level, source, 5);

@@ -136,14 +136,14 @@ public final class ArmorHandler {
      * {@code amount}, not just the leftover.
      */
     private static boolean reapply(Player player, ServerLevel level, DamageSource source, float damage, float amount) {
-        int invulnerable = player.invulnerableTime;
-        player.invulnerableTime = 0;
+        int invulnerable = player.getInvulnerableTime();
+        player.setInvulnerableTime(0);
         boolean hurt = false;
         passThrough = true;
         try { hurt = player.hurtServer(level, source, damage); }
         finally {
             passThrough = false;
-            if (!hurt) player.invulnerableTime = invulnerable;
+            if (!hurt) player.setInvulnerableTime(invulnerable);
         }
         if (hurt) {
             var last = (LivingEntityHurtAccessor) player;

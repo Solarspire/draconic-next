@@ -427,7 +427,7 @@ public final class GuardianFightManager {
         for (ItemStack stack : shards) {
             LOGGER.info("Chaos crystal shattered: {} to {}", stack, receiver == null ? origin : receiver.getScoreboardName());
             if (receiver != null) {
-                receiver.getInventory().placeItemBackInInventory(stack);
+                receiver.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
                 continue;
             }
             ItemEntity item = new ItemEntity(level, origin.getX() + 0.5, origin.getY() + 0.5, origin.getZ() + 0.5, stack, 0, 0, 0);
