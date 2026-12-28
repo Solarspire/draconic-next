@@ -6,6 +6,7 @@ import net.solarspire.draconicnext.common.client.ui.Paint;
 import net.solarspire.draconicnext.common.client.ui.Skins;
 import net.solarspire.draconicnext.common.client.ui.UiScreen;
 import net.solarspire.draconicnext.common.tools.ConfigurableItem;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -96,7 +97,7 @@ public final class ToolConfigScreen extends UiScreen {
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
-        if (event.button() != 0 || minecraft.player == null) return false;
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT || minecraft.player == null) return false;
         for (Cell cell : cells) {
             if (!Paint.inside(event.x(), event.y(), cell.x(), cell.y(), CELL, CELL)) continue;
             ItemStack stack = stack(cell.slot());

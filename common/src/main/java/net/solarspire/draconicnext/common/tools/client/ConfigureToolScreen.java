@@ -10,6 +10,7 @@ import net.solarspire.draconicnext.common.tools.ConfigurableItem;
 import net.solarspire.draconicnext.common.tools.ToolActionPayload;
 import net.solarspire.draconicnext.common.tools.client.ToolFields.Control;
 import net.solarspire.draconicnext.common.tools.client.ToolFields.Row;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -159,15 +160,15 @@ public final class ConfigureToolScreen extends UiScreen {
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (profileName != null && !profileName.isMouseOver(event.x(), event.y())) profileName.setFocused(false);
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             int field = fieldAt(event.x(), event.y());
             if (field >= 0 && field != selected) { click(1F); selected = field; adjuster.select(rows.get(field)); }
             adjuster.press(event.x(), event.y());
         }
-        return super.mouseClicked(event, doubleClick) || event.button() == 0;
+        return super.mouseClicked(event, doubleClick) || event.button() == InputConstants.MOUSE_BUTTON_LEFT;
     }
     @Override public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0) adjuster.release(event.x());
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) adjuster.release(event.x());
         return super.mouseReleased(event);
     }
     @Override public boolean keyPressed(KeyEvent event) {
