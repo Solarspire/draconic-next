@@ -204,7 +204,11 @@ public final class AdvancedDislocatorScreen extends UiScreen {
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (name.isVisible() && !name.isMouseOver(event.x(), event.y())) name.setFocused(false);
-        if (super.mouseClicked(event, doubleClick)) return true;
+        if (super.mouseClicked(event, doubleClick)) {
+            // The clicked button takes the focus; while a name is being edited, typing still goes to the name.
+            if (edit != Edit.NONE) setFocused(name);
+            return true;
+        }
         var data = data();
         int firstRow = window(data);
         int localX = (int) event.x() - left, localY = (int) event.y() - top;
