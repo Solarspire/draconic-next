@@ -256,7 +256,14 @@ public final class CoreContractTest {
         equal(1_000_000_000, chaotic.energy().limits().capacity()); equal(24_000_000, chaotic.linkRate());
         require(factory.linkRelays(basic, chaotic), "The stronger crystal carries a long link");
         require(basic.links().contains(chaotic.position()) && chaotic.links().contains(basic.position()), "Links are reciprocal");
-        require(!factory.linkRelays(basic, factory.createRelay(new GridPosition(-30, 64, 0), 0)), "Basic pair is limited to 24 blocks");
+        int[] ranges = {32, 64, 128, 256}, machines = {16, 32, 64, 128}, reach = {128, 128, 128, 256};
+        for (int tier = 0; tier < 4; tier++) {
+            CrystalController near = factory.createRelay(new GridPosition(0, 0, 0), tier);
+            require(!factory.linkRelays(near, factory.createRelay(new GridPosition(ranges[tier] + 1, 0, 0), tier)), "Link range ends at " + ranges[tier]);
+            require(factory.linkRelays(near, factory.createRelay(new GridPosition(ranges[tier], 0, 0), tier)), "Links reach " + ranges[tier] + " blocks");
+            var hub = factory.createWirelessCrystal(new GridPosition(0, 0, 0), tier, 1_000, 100);
+            require(hub.maxReceivers() == machines[tier] && hub.receiverReach() == reach[tier], "Wireless limits of tier " + tier);
+        }
         require(!factory.linkRelays(basic, basic), "Self-links are rejected");
         for (int i = 0; i < 100; i++) basic.energy().insert(50_000, false);
         equal(5_000_000, basic.energy().amount());
@@ -316,18 +323,20 @@ public final class CoreContractTest {
     }
     private static void checkWirelessCrystal(CoreFactory factory) {
         var wireless = factory.createWirelessCrystal(new GridPosition(0, 64, 0), 0, 1_000, 100);
-        require(wireless.role() == CrystalController.Role.SINK && wireless.maxLinks() == 2 && wireless.maxReceivers() == 6, "Basic wireless crystal limits");
+        require(wireless.role() == CrystalController.Role.SINK && wireless.maxLinks() == 2 && wireless.maxReceivers() == 16, "Basic wireless crystal limits");
         wireless.setInputMode(true);
         require(wireless.role() == CrystalController.Role.SOURCE, "Input mode makes the crystal a source");
         wireless.setInputMode(false);
-        require(wireless.toggleReceiver(new GridPosition(17, 64, 0), 1) == WirelessCrystalController.ReceiverLink.OUT_OF_RANGE, "Receiver reach is 16 blocks");
-        for (int i = 1; i <= 6; i++) require(wireless.toggleReceiver(new GridPosition(i, 64, 0), 1) == WirelessCrystalController.ReceiverLink.LINKED, "Receiver links");
-        require(wireless.toggleReceiver(new GridPosition(7, 64, 0), 1) == WirelessCrystalController.ReceiverLink.LIMIT_REACHED, "Receiver limit");
+        require(wireless.toggleReceiver(new GridPosition(129, 64, 0), 1) == WirelessCrystalController.ReceiverLink.OUT_OF_RANGE, "Receiver reach is 128 blocks");
+        require(wireless.toggleReceiver(new GridPosition(128, 64, 0), 1) == WirelessCrystalController.ReceiverLink.LINKED
+                && wireless.toggleReceiver(new GridPosition(128, 64, 0), 1) == WirelessCrystalController.ReceiverLink.UNLINKED, "A receiver at full reach links");
+        for (int i = 1; i <= 16; i++) require(wireless.toggleReceiver(new GridPosition(i, 64, 0), 1) == WirelessCrystalController.ReceiverLink.LINKED, "Receiver links");
+        require(wireless.toggleReceiver(new GridPosition(17, 64, 0), 1) == WirelessCrystalController.ReceiverLink.LIMIT_REACHED, "Receiver limit");
         require(!wireless.canLink(new GridPosition(1, 64, 0)), "A receiver cannot also be a crystal link");
-        require(wireless.toggleReceiver(new GridPosition(6, 64, 0), 1) == WirelessCrystalController.ReceiverLink.UNLINKED, "Second bind unlinks the receiver");
+        require(wireless.toggleReceiver(new GridPosition(16, 64, 0), 1) == WirelessCrystalController.ReceiverLink.UNLINKED, "Second bind unlinks the receiver");
         equal(84, wireless.share(250, 3)); equal(100, wireless.share(1_000, 2)); equal(0, wireless.share(0, 1)); equal(1, wireless.share(1, 5));
         var order0 = wireless.due(0); var order1 = wireless.due(1);
-        require(order0.size() == 5 && order1.getFirst().equals(order0.get(1)), "Service order rotates every tick");
+        require(order0.size() == 15 && order1.getFirst().equals(order0.get(1)), "Service order rotates every tick");
         var device = new GridPosition(1, 64, 0);
         wireless.reportTransfer(device, 10, 0);
         require(wireless.due(11).stream().noneMatch(r -> r.position().equals(device)) && wireless.due(12).stream().anyMatch(r -> r.position().equals(device)), "Idle devices back off");

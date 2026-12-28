@@ -23,6 +23,8 @@ public final class CrystalEffects {
     /** Fraction of the remaining distance to the target power covered per client tick. */
     private static final float EASING = 0.15F;
     private static final int MAX_SPARKS_PER_DEVICE = 24;
+    /** Shared by all devices of one crystal, so a full chaotic crystal draws no more than 48 busy devices did. */
+    private static final int MAX_SPARKS = 48 * MAX_SPARKS_PER_DEVICE;
     private float[] linkPower = new float[0];
     private float[] receiverPower = new float[0];
     private final List<Spark> sparks = new ArrayList<>();
@@ -45,9 +47,10 @@ public final class CrystalEffects {
         if (age % 2 != 0) return;
         int[] counts = new int[receiverPower.length];
         for (Spark spark : sparks) counts[spark.receiver]++;
+        int perDevice = Math.min(MAX_SPARKS_PER_DEVICE, MAX_SPARKS / Math.max(1, receiverPower.length));
         for (int i = 0; i < receiverPower.length; i++) {
             float power = receiverPower[i];
-            if (power <= random.nextFloat() || counts[i] >= MAX_SPARKS_PER_DEVICE) continue;
+            if (power <= random.nextFloat() || counts[i] >= perDevice) continue;
             // Stronger flows travel faster: 1.5 s when barely flowing, half a second at full power.
             int travel = 10 + (int) ((1 - power) * 20) + random.nextInt(10);
             sparks.add(new Spark(i, travel, 0.2F + random.nextFloat() * 0.6F, 0.2F + random.nextFloat() * 0.6F, 0.2F + random.nextFloat() * 0.6F));

@@ -14,7 +14,7 @@ public interface CrystalController {
     /** Balancing role: sources shed their charge early, sinks fill first. */
     enum Role { RELAY, SOURCE, SINK }
     /** Absolute limit of any link, including saved ones. */
-    int MAX_LINK_RANGE = 128;
+    int MAX_LINK_RANGE = 256;
 
     GridPosition position();
     int tier();

@@ -8,12 +8,12 @@ public final class CrystalNetwork {
 
     public static final long[] CAPACITY = {5_000_000L, 30_000_000L, 180_000_000L, 1_000_000_000L};
     public static final long[] LINK_RATE = {50_000L, 400_000L, 3_000_000L, 24_000_000L};
-    public static final int[] LINK_RANGE = {24, 48, 80, 128};
+    public static final int[] LINK_RANGE = {32, 64, 128, 256};
     public static final int[] RELAY_LINKS = {6, 10, 16, 24};
     public static final int[] DIRECT_LINKS = {1, 2, 3, 4};
     public static final int[] WIRELESS_LINKS = {2, 4, 6, 8};
-    public static final int[] WIRELESS_RECEIVERS = {6, 12, 24, 48};
-    public static final int[] RECEIVER_REACH = {16, 24, 32, 48};
+    public static final int[] WIRELESS_RECEIVERS = {16, 32, 64, 128};
+    public static final int[] RECEIVER_REACH = {128, 128, 128, 256};
     /** Absolute limit for any link, including saved ones. */
     public static final int MAX_RANGE = CrystalController.MAX_LINK_RANGE;
     /** Pressure head per role. */

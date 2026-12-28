@@ -229,7 +229,7 @@ public final class CrystalRenderer<T extends BlockEntity> implements BlockEntity
 
     /** Beams reach far beyond the block: render from the global list and keep NeoForge's frustum box wide. */
     @Override public boolean shouldRenderOffScreen() { return true; }
-    @Override public int getViewDistance() { return 128; }
+    @Override public int getViewDistance() { return 256; }
     /** NeoForge {@code getRenderBoundingBox} (erased signature); vanilla ignores it. Covers every link endpoint. */
     public AABB getRenderBoundingBox(BlockEntity entity) {
         BlockPos pos = entity.getBlockPos();
