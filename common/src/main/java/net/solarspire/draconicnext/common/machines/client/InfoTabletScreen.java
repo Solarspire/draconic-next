@@ -164,8 +164,8 @@ public final class InfoTabletScreen extends UiScreen {
         Paint.fill(g, (double) x + w - 1, y + 1, 0.5, h - 2, shade);
         if (lit) Paint.edge(g, x + 1, y + 1, w - 2, h - 2, 1, 0xFF000000);
         int iconY = y + (h - 18) / 2;
-        Paint.item(g, topic.icon(), x + 4, iconY + 1);
         Chrome.frameSlot(g, x + 3, iconY, 18, 18);
+        Paint.item(g, topic.icon(), x + 4, iconY + 1);
         List<FormattedCharSequence> lines = font.split(Component.literal(topic.title()), w - 28);
         int textY = y + (h - lines.size() * font.lineHeight) / 2;
         for (FormattedCharSequence line : lines) {
