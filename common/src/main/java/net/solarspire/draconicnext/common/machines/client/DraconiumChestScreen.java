@@ -97,7 +97,7 @@ public final class DraconiumChestScreen extends UiMenuScreen<DraconiumChestMenu>
             for (AutoSmeltMode mode : AutoSmeltMode.values()) {
                 String name = mode.name().toLowerCase(Locale.ROOT);
                 int rowY = y + 1 + mode.ordinal() * 12;
-                button(Button.solid(x + 1, rowY, 88, 12, name).onPress(() -> sendButton(mode.ordinal())));
+                button(Button.solid(x + 1, rowY, 88, 12, Fmt.tr("gui.draconiumChest.fMode." + name + ".btn")).onPress(() -> sendButton(mode.ordinal())));
                 hints.add(Hint.text(x + 1, rowY, 88, 12, Fmt.tr("gui.draconiumChest.fMode." + name + ".info")));
             }
         }

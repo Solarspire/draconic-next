@@ -292,6 +292,8 @@ public final class DetectorScreen extends UiMenuScreen<DetectorMenu> {
             try {
                 Entity entity = type.create(level, EntitySpawnReason.LOAD);
                 if (entity == null || entity instanceof ItemEntity) continue;
+                // Drawing a living entity needs an id; it is never added to the level.
+                entity.setId(-1);
                 Choice choice = new Choice(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(), entity.getDisplayName().getString(), entity);
                 (entity instanceof LivingEntity ? living : other).add(choice);
             } catch (Throwable unsupported) {
