@@ -215,14 +215,12 @@ public final class EnderEnergyManipulatorEntity extends Entity {
             dragon.setHealth(Math.max(1, dragon.getHealth() - dragon.getMaxHealth() * DRAIN_FRACTION));
             dragon.getPhaseManager().setPhase(EnderDragonPhase.TAKEOFF);
         }
-        BlockPos eggSpot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BlockPos.ZERO);
-        if (level.getBlockState(eggSpot).isAir()) level.setBlock(eggSpot, Blocks.DRAGON_EGG.defaultBlockState(), 3);
-        else {
-            ItemEntity egg = new ItemEntity(level, getX(), getY(), getZ(), new ItemStack(Blocks.DRAGON_EGG));
-            egg.setDeltaMovement(Vec3.ZERO);
-            egg.setUnlimitedLifetime();
-            level.addFreshEntity(egg);
-        }
+        // An item, not a block on the pillar: the dragon sits there and breaks blocks, dragon eggs too, as it takes off.
+        ItemEntity egg = new ItemEntity(level, getX(), getY(), getZ(), new ItemStack(Blocks.DRAGON_EGG));
+        egg.setDeltaMovement(Vec3.ZERO);
+        egg.setUnlimitedLifetime();
+        egg.setInvulnerable(true);
+        level.addFreshEntity(egg);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 4, 1.2f);
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, true, true, getX(), getY(), getZ(), 120, .6, .6, .6, .3);
     }
