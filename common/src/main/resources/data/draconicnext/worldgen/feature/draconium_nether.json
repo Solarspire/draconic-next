@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:simple_random_selector",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:ore",
+        "discard_chance_on_air_exposure": 0.0,
+        "size": 3,
+        "targets": [
+          {
+            "state": "draconicnext:nether_draconium_ore",
+            "target": {
+              "block": "minecraft:netherrack",
+              "predicate_type": "minecraft:block_match"
+            }
+          }
+        ]
+      },
+      "placement": []
+    },
+    {
+      "feature": {
+        "type": "minecraft:ore",
+        "discard_chance_on_air_exposure": 0.0,
+        "size": 6,
+        "targets": [
+          {
+            "state": "draconicnext:nether_draconium_ore",
+            "target": {
+              "block": "minecraft:netherrack",
+              "predicate_type": "minecraft:block_match"
+            }
+          }
+        ]
+      },
+      "placement": []
+    }
+  ]
+}

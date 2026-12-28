@@ -2,22 +2,18 @@
   "pools": [
     {
       "rolls": 1,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
       "entries": [
         {
-          "functions": [
-            {
-              "source": "block_entity",
-              "include": [
-                "draconicnext:flow_settings"
-              ],
-              "function": "minecraft:copy_components"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "source": "block_entity",
+            "include": [
+              "draconicnext:flow_settings"
+            ]
+          },
           "type": "minecraft:item",
           "name": "draconicnext:flux_gate"
         }

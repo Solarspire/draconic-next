@@ -2,22 +2,18 @@
   "pools": [
     {
       "rolls": 1,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
       "entries": [
         {
-          "functions": [
-            {
-              "block": "draconicnext:potentiometer",
-              "properties": [
-                "power"
-              ],
-              "function": "minecraft:copy_state"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:copy_state",
+            "block": "draconicnext:potentiometer",
+            "properties": [
+              "power"
+            ]
+          },
           "type": "minecraft:item",
           "name": "draconicnext:potentiometer"
         }

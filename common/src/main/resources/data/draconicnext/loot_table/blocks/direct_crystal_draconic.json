@@ -2,22 +2,18 @@
   "pools": [
     {
       "rolls": 1,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
       "entries": [
         {
-          "functions": [
-            {
-              "block": "draconicnext:direct_crystal_draconic",
-              "properties": [
-                "output"
-              ],
-              "function": "minecraft:copy_state"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:copy_state",
+            "block": "draconicnext:direct_crystal_draconic",
+            "properties": [
+              "output"
+            ]
+          },
           "type": "minecraft:item",
           "name": "draconicnext:direct_crystal_draconic"
         }
