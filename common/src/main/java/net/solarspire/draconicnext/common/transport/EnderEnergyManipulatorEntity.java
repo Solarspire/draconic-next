@@ -105,7 +105,7 @@ public final class EnderEnergyManipulatorEntity extends Entity {
         }
         List<Enderman> gathered = stage == Stage.HARVEST ? level.getEntitiesOfClass(Enderman.class, new AABB(home, home).inflate(GATHER_RADIUS), LivingEntity::isAlive) : List.of();
         int inReach = 0;
-        for (Enderman enderman : gathered) if (enderman.distanceToSqr(home) <= REACH * REACH) inReach++;
+        for (Enderman enderman : gathered) if (inReach(enderman, home)) inReach++;
         boolean close = dragon != null && dragon.distanceToSqr(home) <= DRAGON_CLOSE * DRAGON_CLOSE;
         Orders orders = ritual.tick(new Sight(dragon != null, unshielded, missing, gathered.size(), inReach, close, harvested));
         harvested = 0;
@@ -179,10 +179,15 @@ public final class EnderEnergyManipulatorEntity extends Entity {
             count--;
         }
     }
+    /** The skull hovers high above the portal floor where the endermen gather, so only the distance along the ground counts. */
+    private static boolean inReach(Enderman enderman, Vec3 home) {
+        double x = enderman.getX() - home.x, z = enderman.getZ() - home.z;
+        return x * x + z * z <= REACH * REACH && Math.abs(enderman.getY() - home.y) <= 2 * REACH;
+    }
     /** The nearest endermen within reach dissolve into souls; they leave no drops. */
     private void harvest(ServerLevel level, List<Enderman> gathered, Vec3 home, int limit) {
         List<Enderman> near = new ArrayList<>();
-        for (Enderman enderman : gathered) if (enderman.isAlive() && enderman.distanceToSqr(home) <= REACH * REACH) near.add(enderman);
+        for (Enderman enderman : gathered) if (enderman.isAlive() && inReach(enderman, home)) near.add(enderman);
         near.sort(Comparator.comparingDouble(enderman -> enderman.distanceToSqr(home)));
         for (Enderman enderman : near.subList(0, Math.min(limit, near.size()))) {
             soul(level, enderman.position().add(0, 1.4, 0), 0);
