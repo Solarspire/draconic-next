@@ -228,7 +228,7 @@ public final class ReactorScreen extends UiMenuScreen<ReactorMenu> {
         double max = menu.maxContainment(), field = max > 0 ? menu.containment() / max : 0;
         boolean fieldReady = field >= IGNITION_FIELD, heatReady = menu.temperature() >= IGNITION_HEAT;
         y = stat(g, y, KEY + "prime.field.info", (fieldReady ? ChatFormatting.GREEN : ChatFormatting.GOLD) + Fmt.percent(field)
-                + ChatFormatting.GRAY + " / " + Fmt.percent(IGNITION_FIELD) + "  (" + Fmt.grouped(Math.round(menu.containment())) + " FE)");
+                + ChatFormatting.GRAY + " / " + Fmt.percent(IGNITION_FIELD) + "  (" + Fmt.compact(Math.round(menu.containment())) + " FE)");
         y = stat(g, y, KEY + "prime.heat.info", (heatReady ? ChatFormatting.GREEN : ChatFormatting.GOLD) + Fmt.grouped(Math.round(menu.temperature()))
                 + ChatFormatting.GRAY + " / " + Fmt.grouped(Math.round(IGNITION_HEAT)) + " C");
         y = stat(g, y, KEY + "upkeep.info", Fmt.grouped(Math.round(menu.containmentUpkeep())) + " FE/t");
