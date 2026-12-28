@@ -1,13 +1,14 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
-#moj_import <draconicnext:de_reactor_beam.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
+#include <draconicnext:de_reactor_beam.glsl>
 
 // Draconic Next extraction beam (docs/next/visuals.md, section 4): the field beam's churning plasma running hot and
 // outward: amber and gold streams drawn out of the core toward the stabilizer, swirling against the field beam around
 // it. Premultiplied output like reactor_beam_i. Inputs: de_reactor_beam.glsl (power = extraction level).
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 void main() {
     DeBeam b = deBeam();
@@ -46,5 +47,5 @@ void main() {
     if (fade <= 0.003) {
         discard;
     }
-    fragColor = deFogPremultiplied(vec4(colour * emission, clamp(coverage, 0.0, 1.0)) * fade);
+    deOutput(deFogPremultiplied(vec4(colour * emission, clamp(coverage, 0.0, 1.0)) * fade));
 }

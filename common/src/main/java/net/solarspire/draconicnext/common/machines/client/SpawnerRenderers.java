@@ -57,7 +57,7 @@ public final class SpawnerRenderers {
         for (double y : new double[]{.975, .025}) {
             pose.pushPose();
             pose.translate(.5, y, .5);
-            pose.mulPose(Axis.XP.rotationDegrees(90));
+            pose.rotate(Axis.XP.rotationDegrees(90));
             pose.scale(.5F, .5F, .5F);
             core.submit(pose, collector, DEEffectsLight.FULL, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
@@ -134,9 +134,9 @@ public final class SpawnerRenderers {
                 float scale = .53125F / Math.max(1, Math.max(entity.getBbWidth(), entity.getBbHeight()));
                 pose.pushPose();
                 pose.translate(.5, .4, .5);
-                pose.mulPose(Axis.YP.rotationDegrees(time() * 10));
+                pose.rotate(Axis.YP.rotationDegrees(time() * 10));
                 pose.translate(0, -.2, 0);
-                pose.mulPose(Axis.XP.rotationDegrees(-30));
+                pose.rotate(Axis.XP.rotationDegrees(-30));
                 pose.scale(scale, scale, scale);
                 submitEntity(pose, collector, entity, light);
                 pose.popPose();
@@ -166,8 +166,8 @@ public final class SpawnerRenderers {
             pose.pushPose();
             pose.translate(.5, .175, .5);
             pose.scale(scale, scale, scale);
-            pose.mulPose(Axis.of(new Vector3f(1, 0, -.5F).normalize()).rotationDegrees((float) Math.sin(time / 50F) * 15F));
-            pose.mulPose(Axis.YP.rotationDegrees(time * 3));
+            pose.rotate(Axis.of(new Vector3f(1, 0, -.5F).normalize()).rotationDegrees((float) Math.sin(time / 50F) * 15F));
+            pose.rotate(Axis.YP.rotationDegrees(time * 3));
             submitEntity(pose, collector, entity, light);
             pose.popPose();
         }

@@ -104,7 +104,7 @@ public final class EnergyInfuserRenderer implements BlockEntityRenderer<EnergyIn
             pose.pushPose();
             pose.translate(.5, .7, .5);
             pose.scale(.5F, .5F, .5F);
-            pose.mulPose(Axis.YN.rotationDegrees(state.rotation));
+            pose.rotate(Axis.YN.rotationDegrees(state.rotation));
             state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
         }
@@ -121,13 +121,13 @@ public final class EnergyInfuserRenderer implements BlockEntityRenderer<EnergyIn
         float shift = .025F;
         for (int wing = 0; wing < 4; wing++) {
             pose.translate(1.62F, 0, -shift);
-            pose.mulPose(Axis.YP.rotationDegrees(wing == 0 ? state.rotation : 90));
+            pose.rotate(Axis.YP.rotationDegrees(wing == 0 ? state.rotation : 90));
             pose.translate(-1.62F, 0, shift);
             collector.submitCustomGeometry(pose, type, (matrix, buffer) -> sprite(matrix, buffer, 92 * PIXEL, 0, 0, 51 * PIXEL, 92, 51, .0625F, light));
         }
         pose.translate(1.26F, 0, .31F);
-        pose.mulPose(Axis.YP.rotationDegrees(90));
-        pose.mulPose(Axis.XP.rotationDegrees(90));
+        pose.rotate(Axis.YP.rotationDegrees(90));
+        pose.rotate(Axis.XP.rotationDegrees(90));
         pose.scale(1.4F, 1.4F, 1.4F);
         collector.submitCustomGeometry(pose, type, (matrix, buffer) -> sprite(matrix, buffer, 33 * PIXEL, 51 * PIXEL, 0, 83 * PIXEL, 32, 32, .0625F, light));
         pose.popPose();

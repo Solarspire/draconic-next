@@ -1,14 +1,15 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:globals.glsl>
+#include <minecraft:globals.glsl>
 
 // Draconic Next detonation white-out (docs/next/visuals.md), drawn over the HUD. texCoord0 = window fraction of the
 // pixel (origin bottom left). params.xy = the reactor's window fraction, (-1, -1) when it is behind the camera.
 // params.z = intensity, 0..1 (1 is a fully white screen). ScreenSize corrects the aspect ratio.
-in vec2 texCoord0;
-in vec3 params;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 void main() {
     float intensity = clamp(params.z, 0.0, 1.0);
@@ -31,5 +32,5 @@ void main() {
 
     float alpha = clamp(max(wash, glare), 0.0, 1.0);
     vec3 colour = mix(vec3(1.0, 0.93, 0.82), vec3(1.0), intensity);
-    fragColor = vec4(colour, alpha);
+    deOutput(vec4(colour, alpha));
 }

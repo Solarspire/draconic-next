@@ -41,7 +41,7 @@ public final class GuardianProjectileRenderer extends EntityRenderer<GuardianPro
         pose.pushPose();
         float pulse = 1.7F + 0.15F * (float) Math.sin(state.age * 0.9F);
         pose.scale(pulse, pulse, pulse);
-        pose.mulPose(camera.orientation);
+        pose.rotate(camera.orientation);
         int frame = Math.floorMod(state.age / 2, FRAMES);
         float v0 = frame / (float) FRAMES, v1 = (frame + 1) / (float) FRAMES;
         collector.submitCustomGeometry(pose, GuardianRenderTypes.additive(TEXTURE), (quadPose, buffer) -> {

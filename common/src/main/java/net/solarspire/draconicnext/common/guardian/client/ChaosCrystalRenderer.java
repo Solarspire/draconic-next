@@ -170,8 +170,8 @@ public final class ChaosCrystalRenderer implements BlockEntityRenderer<ChaosCrys
             double spin, float scale) {
         pose.pushPose();
         pose.translate(pos.x, pos.y, pos.z);
-        if (lean != 0) pose.mulPose(Axis.of(leanAxis).rotation((float) lean));
-        pose.mulPose(Axis.YP.rotation((float) spin));
+        if (lean != 0) pose.rotate(Axis.of(leanAxis).rotation((float) lean));
+        pose.rotate(Axis.YP.rotation((float) spin));
         pose.scale(-scale, -scale, -scale);
         ObjModels.submit(pose, collector, model, type, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, colour);
         pose.popPose();

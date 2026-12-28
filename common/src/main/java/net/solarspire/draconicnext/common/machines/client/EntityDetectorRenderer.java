@@ -41,8 +41,8 @@ public final class EntityDetectorRenderer implements BlockEntityRenderer<EntityD
         pose.pushPose();
         pose.translate(.5, .73, .5);
         pose.scale(state.scale, state.scale, state.scale);
-        pose.mulPose(Axis.YP.rotationDegrees(state.yaw));
-        pose.mulPose(Axis.XP.rotationDegrees(state.pitch));
+        pose.rotate(Axis.YP.rotationDegrees(state.yaw));
+        pose.rotate(Axis.XP.rotationDegrees(state.pitch));
         state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }

@@ -1,4 +1,5 @@
-#version 330
+#ifndef DRACONICNEXT_DE_FOG_GLSL
+#define DRACONICNEXT_DE_FOG_GLSL
 
 // Draconic Next world fog (docs/next/visuals.md, section 6). World pipelines define DE_FOG and carry the vanilla Fog
 // bind group (DEShaders); the vertex stages pass the camera-relative position as fogPosition, and the distances are
@@ -10,9 +11,9 @@
 //               the covered fraction, so a fogged beam ends up exactly like a fogged vanilla translucent surface.
 
 #ifdef DE_FOG
-#moj_import <minecraft:fog.glsl>
+#include <minecraft:fog.glsl>
 
-in vec3 fogPosition;
+layout(location = 7) in vec3 fogPosition;
 
 float deFogAmount() {
     return total_fog_value(fog_spherical_distance(fogPosition), fog_cylindrical_distance(fogPosition),
@@ -46,4 +47,6 @@ vec4 deFogFade(vec4 colour) {
 vec4 deFogPremultiplied(vec4 colour) {
     return colour;
 }
+#endif
+
 #endif

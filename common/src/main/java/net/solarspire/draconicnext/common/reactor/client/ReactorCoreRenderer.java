@@ -109,7 +109,7 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
         }
         if (state.beams && state.beamCount > 0) beams(state, pose, collector);
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotation(state.time / 300F));
+        pose.rotate(Axis.YP.rotation(state.time / 300F));
         pose.scale(state.diameter, state.diameter, state.diameter);
         core(pose, collector, sphere, state.animation, state.heat, state.unrest, state.collapse);
         if (state.shieldState > 0) shield(pose, collector, sphere, state.shieldTime, state.power);

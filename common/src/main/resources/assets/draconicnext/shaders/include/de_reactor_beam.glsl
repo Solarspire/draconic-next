@@ -1,4 +1,5 @@
-#version 330
+#ifndef DRACONICNEXT_DE_REACTOR_BEAM_GLSL
+#define DRACONICNEXT_DE_REACTOR_BEAM_GLSL
 
 // Shared inputs of the reactor beam shaders (reactor_beam_e/i/o, docs/next/visuals.md section 4). The beam is one closed
 // tube from the component to just inside the core (ReactorRendering.shaderBeam): 32 sides, u = side / 32 exactly, so
@@ -8,12 +9,12 @@
 //   params.x = time in units of 50 ticks, seamless on a 20 unit wrap.  params.y = power 0..1.  params.z = startup 0..1.
 //   viewNormal = outward tube normal (DE_NORMAL); the silhouette fades with it.
 // The beam shaders write premultiplied colour (emission in rgb, coverage in alpha; TRANSLUCENT_PREMULTIPLIED_ALPHA).
-in vec4 vertexColor;
-in vec2 texCoord0;
-in vec3 params;
-in vec3 viewPosition;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
+layout(location = 3) in vec3 viewPosition;
 #ifdef DE_NORMAL
-in vec3 viewNormal;
+layout(location = 4) in vec3 viewNormal;
 #endif
 
 struct DeBeam {
@@ -51,3 +52,5 @@ float deBeamEdge(DeBeam b) {
 float deBeamEnds(DeBeam b) {
     return smoothstep(0.35, 1.1, b.dist) * (1.0 - 0.75 * smoothstep(0.72, 1.0, b.span));
 }
+
+#endif

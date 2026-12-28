@@ -1,7 +1,7 @@
 package net.solarspire.draconicnext.common.client.shader;
 
 import net.solarspire.draconicnext.common.mixin.client.GuiGraphicsExtractorAccessor;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;

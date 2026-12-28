@@ -154,7 +154,7 @@ public final class CrystalRenderer<T extends BlockEntity> implements BlockEntity
         pose.pushPose();
         if (state.kind == Kind.DIRECT) {
             pose.translate(0.5, 0.5, 0.5);
-            pose.mulPose(state.facing.getOpposite().getRotation());
+            pose.rotate(state.facing.getOpposite().getRotation());
             pose.translate(0, -0.5, 0);
             pose.scale(0.5F, 0.5F, 0.5F);
             CrystalModels.base(pose, collector, models.base, EnergyFx.light(200));

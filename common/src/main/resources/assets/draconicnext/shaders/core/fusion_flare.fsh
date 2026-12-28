@@ -1,16 +1,17 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next fusion flare: camera-facing glows of the crafting core and of the ingredient orbs.
 // texCoord0 = quad coordinates (0..1), vertexColor.rgb = tier tint, vertexColor.a = mode (>= 0.5 core flare, < 0.5 orb
 // glow). params.x = time in seconds (wrapped), params.y = intensity, params.z = burst (core: 0..1, extra rays on
 // completion; orb: seed for its ray phase).
-in vec4 vertexColor;
-in vec2 texCoord0;
-in vec3 params;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 void main() {
     vec2 p = texCoord0 * 2.0 - 1.0;
@@ -30,7 +31,7 @@ void main() {
         float halo = exp(-r * r * 5.0) * 0.55 * outside;
         float rays = pow(abs(cos(a * 2.0 + time * 1.3 + burst)), 30.0) * (1.0 - smoothstep(0.3, 1.0, r)) * outside * 0.6;
         vec3 color = (mix(tint, vec3(1.0), limb * 0.55) * limb * 1.3 + tint * (halo + rays)) * intensity * edge;
-        fragColor = deFogFade(vec4(color, 1.0));
+        deOutput(deFogFade(vec4(color, 1.0)));
         return;
     }
 
@@ -43,5 +44,5 @@ void main() {
     rays *= (1.0 - smoothstep(0.05, 1.0, r)) * (0.3 + 1.6 * burst);
 
     vec3 color = (mix(tint, vec3(1.0), heart) * (heart * 1.7 + halo) + tint * (ring + rays)) * intensity * edge;
-    fragColor = deFogFade(vec4(color, 1.0));
+    deOutput(deFogFade(vec4(color, 1.0)));
 }

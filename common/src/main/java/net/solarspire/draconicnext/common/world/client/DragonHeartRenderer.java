@@ -61,7 +61,7 @@ public final class DragonHeartRenderer extends EntityRenderer<DragonHeartEntity,
         pose.pushPose();
         float size = 0.35F + 0.65F * state.formed;
         pose.translate(0, 0.55 + Math.sin(state.ageInTicks / 13D) * 0.08, 0);
-        pose.mulPose(Axis.YP.rotationDegrees(state.spin));
+        pose.rotate(Axis.YP.rotationDegrees(state.spin));
         pose.scale(size, size, size);
         state.item.submit(pose, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
         float swell = 1F + 0.12F * state.beat;

@@ -5,15 +5,16 @@ import net.solarspire.draconicnext.common.client.ClientRegistrar;
 import net.solarspire.draconicnext.common.client.render.DERenderTypes;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
 import net.solarspire.draconicnext.common.mixin.client.RenderTypeInvoker;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.Vec3;
@@ -26,20 +27,17 @@ import net.minecraft.world.phys.Vec3;
  * translucent terrain ({@link DERenderTypes#afterTerrain}).
  */
 public final class CrystalLinkShaders {
-    public static final RenderPipeline PIPELINE = DEShaders.withFog(RenderPipeline.builder()
+    public static final RenderPipeline PIPELINE = DEShaders.translucent(() -> DEShaders.withFog(RenderPipeline.builder()
             .withLocation(DraconicNext.id("pipeline/crystal_link"))
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withVertexShader(DraconicNext.id("core/de_fx"))
             .withFragmentShader(DraconicNext.id("core/crystal_link"))
             .withVertexBinding(0, DEShaders.FX3)
             .withShaderDefine("DE_PARAM2")
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
-            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-            .withCull(false))
-            .build();
+            .withCull(false)), BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA, new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false));
     public static final RenderType TYPE = DERenderTypes.afterTerrain(RenderTypeInvoker.draconicnext$create(DraconicNext.MOD_ID + ":crystal_link",
-            RenderSetup.builder(PIPELINE).sortOnUpload().createRenderSetup()));
+            DEShaders.setup(PIPELINE).sortOnUpload().createRenderSetup()));
     /** Clock wrap of the shader, seconds (every animated term completes whole cycles on it). */
     public static final double PERIOD = 120D;
     /** Half the ribbon width at full power, blocks; the filament is about a tenth of it. */
@@ -49,7 +47,13 @@ public final class CrystalLinkShaders {
 
     private CrystalLinkShaders() {}
 
-    static void register(ClientRegistrar registrar) { registrar.renderPipeline(PIPELINE); }
+    static void register(ClientRegistrar registrar) {
+        registrar.renderPipeline(PIPELINE);
+        OitPipelineSet oit = DEShaders.oit(PIPELINE);
+        registrar.renderPipeline(oit.depthBoundsPipeline());
+        registrar.renderPipeline(oit.transmittancePipeline());
+        registrar.renderPipeline(oit.accumulatePipeline());
+    }
 
     /**
      * A ribbon from {@code from} (the source; energy runs away from it) to {@code to}, facing {@code eye} along its length

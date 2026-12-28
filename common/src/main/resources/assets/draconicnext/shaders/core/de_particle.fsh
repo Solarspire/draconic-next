@@ -1,19 +1,20 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Shader particles (docs/next/visuals.md, section 10): every particle is a camera-facing quad whose shape is drawn here,
 // no sprite. local = quad position in [-1, 1]; data = (clock s, seed, life 0..1, kind); heatGlow = (heat, glow).
 // Kinds: 0 plasma ember, 1 plasma spark (streak along +x), 2 smoke. Output is premultiplied emission + coverage.
 // Heat follows the reactor core palette: 0 blue-cyan, 0.5 violet-white, 1 orange-red.
-in vec2 local;
-in vec4 tint;
-in vec4 data;
-in vec2 heatGlow;
-in vec3 lightColour;
+layout(location = 0) in vec2 local;
+layout(location = 1) in vec4 tint;
+layout(location = 2) in vec4 data;
+layout(location = 3) in vec2 heatGlow;
+layout(location = 4) in vec3 lightColour;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 const vec3 PERIOD = vec3(64.0);
 
@@ -133,5 +134,5 @@ void main() {
     if (colour.a <= 0.0 && max(colour.r, max(colour.g, colour.b)) <= 0.0) {
         discard;
     }
-    fragColor = deFogPremultiplied(colour);
+    deOutput(deFogPremultiplied(colour));
 }

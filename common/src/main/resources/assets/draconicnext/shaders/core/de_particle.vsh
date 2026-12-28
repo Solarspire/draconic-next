@@ -1,31 +1,32 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:dynamictransforms.glsl>
-#moj_import <minecraft:projection.glsl>
-#moj_import <minecraft:sample_lightmap.glsl>
+#include <minecraft:dynamictransforms.glsl>
+#include <minecraft:projection.glsl>
+#include <minecraft:sample_lightmap.glsl>
 
 // Shader particles (docs/next/visuals.md, section 10) on the vanilla particle vertex format. ShaderParticle packs:
 //   UV0   = (+-(1 + clock), +-(1 + seed + life)): the signs mark the quad corner, clock is the particle's own age in
 //           seconds, seed an integer 0..255, life the fraction of the lifetime 0..1.
 //   Color = tint (rgb multiplies the palette) and fade (alpha).
 //   UV2   = (kind | block light << 4 | sky light << 8, heat 0..255 | glow 0..127 << 8).
-in vec3 Position;
-in vec2 UV0;
-in vec4 Color;
-in ivec2 UV2;
+layout(location = 0) in vec3 Position;
+layout(location = 2) in vec2 UV0;
+layout(location = 1) in vec4 Color;
+layout(location = 4) in ivec2 UV2;
 
 uniform sampler2D Sampler2;
 
-out vec2 local;
-out vec4 tint;
+layout(location = 0) out vec2 local;
+layout(location = 1) out vec4 tint;
 // (clock, seed, life, kind)
-out vec4 data;
+layout(location = 2) out vec4 data;
 // (heat 0..1, glow 0..1)
-out vec2 heatGlow;
+layout(location = 3) out vec2 heatGlow;
 // World light at the particle (the lightmap colour), for the smoke.
-out vec3 lightColour;
+layout(location = 4) out vec3 lightColour;
 // Camera-relative position, for de_fog.glsl.
-out vec3 fogPosition;
+layout(location = 7) out vec3 fogPosition;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);

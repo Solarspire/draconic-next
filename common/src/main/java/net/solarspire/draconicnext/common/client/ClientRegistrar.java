@@ -44,5 +44,5 @@ public interface ClientRegistrar {
      * Custom render pipeline. Pipelines compile lazily on first use everywhere; loaders that can register them
      * (NeoForge) do so, which precompiles and validates them together with the vanilla shaders on resource reload.
      */
-    default void renderPipeline(com.mojang.blaze3d.pipeline.RenderPipeline pipeline) {}
+    default void renderPipeline(com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline) {}
 }

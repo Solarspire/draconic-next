@@ -1,7 +1,8 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next reactor core (docs/next/visuals.md, section 4): a stormy plasma star. Storm fronts churn through a
 // four-dimensional noise field sampled on the sphere itself (no UV poles or seams), warped by slower currents; bright
@@ -11,15 +12,15 @@
 // Facing: the view space normal on world pipelines (DE_NORMAL), vertex red in the GUI (written by guiSphere).
 // Collapse (world only): 1 - vertex green, 0..1 over the stellar collapse; the plasma climbs from the critical red through
 // blue-white to white-hot, churns faster and its limb stops darkening (docs/next/explosion.md "Stellar collapse").
-in vec4 vertexColor;
-in vec2 texCoord0;
-in vec3 params;
-in vec3 viewPosition;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
+layout(location = 3) in vec3 viewPosition;
 #ifdef DE_NORMAL
-in vec3 viewNormal;
+layout(location = 4) in vec3 viewNormal;
 #endif
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 float facing() {
 #ifdef DE_NORMAL
@@ -117,5 +118,5 @@ void main() {
     // collapses: a white-hot star is bright to its rim).
     float limb = 0.55 + 0.45 * sqrt(mu);
     colour *= mix(limb, 0.85 + 0.15 * sqrt(mu), collapse);
-    fragColor = deFogBlend(vec4(colour, 1.0));
+    deOutput(deFogBlend(vec4(colour, 1.0)));
 }

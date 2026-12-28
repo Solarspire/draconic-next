@@ -56,9 +56,9 @@ public final class DislocatorPedestalRenderer implements BlockEntityRenderer<Dis
         if (state.name != null) collector.submitNameTag(pose, new Vec3(.5, 1.15, .5), 0, state.name, false, state.lightCoords, camera);
         pose.pushPose();
         pose.translate(.5, 0, .5);
-        pose.mulPose(Axis.YP.rotationDegrees(-state.rotation));
+        pose.rotate(Axis.YP.rotationDegrees(-state.rotation));
         pose.translate(0, .79, .02);
-        pose.mulPose(Axis.XP.rotationDegrees(-67.5f));
+        pose.rotate(Axis.XP.rotationDegrees(-67.5f));
         pose.scale(.5f, .5f, .5f);
         state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();

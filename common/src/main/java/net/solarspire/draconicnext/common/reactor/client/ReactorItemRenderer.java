@@ -47,7 +47,7 @@ public final class ReactorItemRenderer implements SpecialModelRenderer<Integer> 
                 ReactorModels.stabilizer(pose, collector, time * 2, time * 0.4F, 1, light, overlay, null);
             }
             case "injector" -> {
-                pose.mulPose(Axis.XP.rotationDegrees(90));
+                pose.rotate(Axis.XP.rotationDegrees(90));
                 ReactorModels.injector(pose, collector, 1, light, overlay, null);
             }
             default -> ReactorModels.part(part, pose, collector, light, overlay);

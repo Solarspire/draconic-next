@@ -1,7 +1,8 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next stabilizer conduit (docs/next/energy-core.md section 8): a round tube from a stabilizer's emitter face
 // into the energy core, in the core's own charge colour, shaded as a glowing volume. Every fragment of the tube's
@@ -18,14 +19,14 @@
 // params.x = clock in seconds, seamless on a 240 s wrap (every clock term repeats a whole number of times per wrap).
 // params.y = pulse phase in pulses (advanced on the CPU with the energy flow; wraps on 256 pulses).
 // params.z = 8 * axis + tube seed + 0.99 * activity (activity 0..1 from fill and flow).
-in vec4 vertexColor;
-in vec2 texCoord0;
-in vec3 params;
-in vec3 viewPosition;
-in vec3 viewNormal;
-flat in vec3 viewAxis;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
+layout(location = 3) in vec3 viewPosition;
+layout(location = 4) in vec3 viewNormal;
+layout(location = 5) flat in vec3 viewAxis;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 // Glow sheath and filament radii, in tube radii.
 const float SHEATH = 0.75;
@@ -97,5 +98,5 @@ void main() {
         // Far wall: only the strands, seen through the glow.
         colour = mix(charge, vec3(1.0), 0.15) * strands * strandLight * 0.4;
     }
-    fragColor = deFogFade(vec4(colour * pow(fade, 1.2), 1.0));
+    deOutput(deFogFade(vec4(colour * pow(fade, 1.2), 1.0)));
 }

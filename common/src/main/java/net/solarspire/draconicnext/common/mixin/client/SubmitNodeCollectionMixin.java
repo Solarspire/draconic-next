@@ -2,22 +2,23 @@ package net.solarspire.draconicnext.common.mixin.client;
 
 import net.solarspire.draconicnext.common.client.render.DERenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
+import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Draws the Draconic Next effect render types ({@link DERenderTypes#isAfterTerrain}) in vanilla's after-terrain phase,
  * with translucent particles, instead of before translucent terrain, so water no longer blends over glows in front of it.
+ * With improved transparency on, every translucent phase is the one OIT phase, so this changes nothing there.
  */
 @Mixin(SubmitNodeCollection.class)
 public abstract class SubmitNodeCollectionMixin {
@@ -29,14 +30,15 @@ public abstract class SubmitNodeCollectionMixin {
         callback.cancel();
     }
 
-    @Inject(method = "submitModel", at = @At("HEAD"), cancellable = true)
+    /** Only the translucent model submit moves; vanilla's outline (glowing) submit after it is untouched. */
+    @Redirect(method = "submitModel", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/feature/phase/FeatureRenderPhase;submit(Lnet/minecraft/client/renderer/feature/submit/SubmitNode;)V"))
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private void draconicnext$modelEffectsAfterTerrain(Model model, Object state, PoseStack poseStack, RenderType renderType, int lightCoords,
-            int overlayCoords, int tintedColor, @Nullable TextureAtlasSprite sprite, int outlineColor,
-            ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay, CallbackInfo callback) {
-        if (!DERenderTypes.isAfterTerrain(renderType)) return;
-        ((SubmitNodeCollection) (Object) this).afterTerrain.submit(new ModelFeatureRenderer.Submit(renderType, poseStack.last().copy(), model, state,
-                lightCoords, overlayCoords, tintedColor, sprite, null));
-        callback.cancel();
+    private void draconicnext$modelEffectsAfterTerrain(FeatureRenderPhase phase, SubmitNode submit) {
+        if (submit instanceof ModelFeatureRenderer.Submit<?> model && DERenderTypes.isAfterTerrain(model.renderType())) {
+            ((SubmitNodeCollection) (Object) this).afterTerrain.submit(submit);
+        } else {
+            phase.submit(submit);
+        }
     }
 }

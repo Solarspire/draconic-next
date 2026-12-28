@@ -1,14 +1,15 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
-#moj_import <draconicnext:de_reactor_beam.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
+#include <draconicnext:de_reactor_beam.glsl>
 
 // Draconic Next injector beam (docs/next/visuals.md, section 4): a column of flame licking up from the injector into the
 // core. The flame is solid at the injector and breaks into tongues further along (its cut-off rises with distance), the
 // tongues race toward the core, and the heart of the column, where the eye looks through the most flame, burns
 // yellow-white. Premultiplied output like reactor_beam_i. Inputs: de_reactor_beam.glsl.
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 void main() {
     DeBeam b = deBeam();
@@ -40,5 +41,5 @@ void main() {
     if (fade <= 0.003) {
         discard;
     }
-    fragColor = deFogPremultiplied(vec4(colour * emission, clamp(coverage, 0.0, 1.0)) * fade);
+    deOutput(deFogPremultiplied(vec4(colour * emission, clamp(coverage, 0.0, 1.0)) * fade));
 }

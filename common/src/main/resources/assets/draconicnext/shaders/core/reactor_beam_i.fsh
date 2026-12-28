@@ -1,15 +1,16 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
-#moj_import <draconicnext:de_reactor_beam.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
+#include <draconicnext:de_reactor_beam.glsl>
 
 // Draconic Next stabilizer field beam (docs/next/visuals.md, section 4): churning ice-blue plasma swirling down the cone
 // into the core. Turbulent smoke (warped noise) streams along the flow while turning around the axis; bright streaks
 // ride its densest folds, dark teal gaps open between them, and now and then an amber wisp is dragged along.
 // Output is premultiplied: emission in rgb, coverage (the smoke dimming what lies behind) in alpha.
 // Inputs: de_reactor_beam.glsl.
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 void main() {
     DeBeam b = deBeam();
@@ -61,5 +62,5 @@ void main() {
     if (fade <= 0.003) {
         discard;
     }
-    fragColor = deFogPremultiplied(vec4(colour * emission, clamp(coverage, 0.0, 1.0)) * fade);
+    deOutput(deFogPremultiplied(vec4(colour * emission, clamp(coverage, 0.0, 1.0)) * fade));
 }

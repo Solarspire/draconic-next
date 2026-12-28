@@ -136,27 +136,27 @@ public final class GuardianCrystalRenderer extends EntityRenderer<GuardianCrysta
     static void submitModel(Parts parts, float time, PoseStack pose, SubmitNodeCollector collector, RenderType type, int light, int color) {
         pose.scale(2.0F, 2.0F, 2.0F);
         pose.translate(0.0F, -0.5F, 0.0F);
-        collector.submitModelPart(parts.base, pose, type, light, OverlayTexture.NO_OVERLAY, null, color, null);
+        collector.submitModelPart(parts.base, pose, type, light, OverlayTexture.NO_OVERLAY, null, color, 0);
 
         pose.pushPose();
         float breathe = 1.05F + Mth.sin(time * 0.06F) * 0.08F;
         pose.translate(0.0F, 1.0F, 0.0F);
-        pose.mulPose(Axis.YP.rotationDegrees(-time * 2.4F));
-        pose.mulPose(Axis.XP.rotationDegrees(8F + Mth.sin(time * 0.04F) * 6F));
+        pose.rotate(Axis.YP.rotationDegrees(-time * 2.4F));
+        pose.rotate(Axis.XP.rotationDegrees(8F + Mth.sin(time * 0.04F) * 6F));
         pose.scale(breathe, breathe, breathe);
-        collector.submitModelPart(parts.rings, pose, type, light, OverlayTexture.NO_OVERLAY, null, color, null);
+        collector.submitModelPart(parts.rings, pose, type, light, OverlayTexture.NO_OVERLAY, null, color, 0);
         pose.popPose();
 
         float bob = Mth.sin(time * 0.12F) * 0.12F;
         pose.translate(0.0F, 0.85F + bob, 0.0F);
-        pose.mulPose(new Quaternionf().rotateAxis(time * 1.1F * Mth.DEG_TO_RAD, TUMBLE_AXIS));
-        collector.submitModelPart(parts.glass, pose, type, light, OverlayTexture.NO_OVERLAY, null, color, null);
+        pose.rotate(new Quaternionf().rotateAxis(time * 1.1F * Mth.DEG_TO_RAD, TUMBLE_AXIS));
+        collector.submitModelPart(parts.glass, pose, type, light, OverlayTexture.NO_OVERLAY, null, color, 0);
         pose.scale(0.82F, 0.82F, 0.82F);
-        pose.mulPose(new Quaternionf().rotateAxis(-time * 2.2F * Mth.DEG_TO_RAD, TUMBLE_AXIS));
-        collector.submitModelPart(parts.glass, pose, type, light, OverlayTexture.NO_OVERLAY, null, color, null);
+        pose.rotate(new Quaternionf().rotateAxis(-time * 2.2F * Mth.DEG_TO_RAD, TUMBLE_AXIS));
+        collector.submitModelPart(parts.glass, pose, type, light, OverlayTexture.NO_OVERLAY, null, color, 0);
         pose.scale(0.8F, 0.8F, 0.8F);
-        pose.mulPose(Axis.YP.rotationDegrees(time * 3F));
-        collector.submitModelPart(parts.cube, pose, type, light, OverlayTexture.NO_OVERLAY, null, color, null);
+        pose.rotate(Axis.YP.rotationDegrees(time * 3F));
+        collector.submitModelPart(parts.cube, pose, type, light, OverlayTexture.NO_OVERLAY, null, color, 0);
     }
 
     /**
@@ -187,15 +187,15 @@ public final class GuardianCrystalRenderer extends EntityRenderer<GuardianCrysta
         int start = GuardianRenderTypes.argb(0.75F, 0.1F, 1F, 1F), end = GuardianRenderTypes.argb(1F, 0.35F, 0.9F, 1F);
         pose.pushPose();
         pose.translate(0.0F, 1.4F, 0.0F);
-        pose.mulPose(Axis.YP.rotation((float) -Math.atan2(z, x) - (float) Math.PI / 2F));
-        pose.mulPose(Axis.XP.rotation((float) -Math.atan2(xzDist, y) - (float) Math.PI / 2F));
+        pose.rotate(Axis.YP.rotation((float) -Math.atan2(z, x) - (float) Math.PI / 2F));
+        pose.rotate(Axis.XP.rotation((float) -Math.atan2(xzDist, y) - (float) Math.PI / 2F));
         collector.submitCustomGeometry(pose, RenderTypes.endCrystalBeam(BEAM),
                 (beamPose, buffer) -> GuardianRenderTypes.tube(buffer, beamPose, width, length, vStart, vEnd, start, end));
         pose.popPose();
     }
 
     @Override
-    public boolean shouldRender(GuardianCrystal entity, Frustum frustum, double x, double y, double z) {
-        return super.shouldRender(entity, frustum, x, y, z) || entity.beamTarget() != null;
+    public boolean shouldRender(GuardianCrystal entity, Frustum frustum, double x, double y, double z, float partialTicks) {
+        return super.shouldRender(entity, frustum, x, y, z, partialTicks) || entity.beamTarget() != null;
     }
 }

@@ -45,9 +45,9 @@ public final class FusionInjectorRenderer implements BlockEntityRenderer<FusionI
         float lift = .5F + state.bob;
         pose.translate(.5 + facing.getStepX() * lift, .5 + facing.getStepY() * lift, .5 + facing.getStepZ() * lift);
         pose.scale(.45F, .45F, .45F);
-        if (facing == Direction.DOWN) pose.mulPose(Axis.XP.rotationDegrees(180));
-        else if (facing.getAxis() != Direction.Axis.Y) pose.mulPose(new Quaternionf().rotationAxis((float) Math.toRadians(90), facing.getStepZ(), 0, -facing.getStepX()));
-        pose.mulPose(Axis.YN.rotationDegrees(state.spin));
+        if (facing == Direction.DOWN) pose.rotate(Axis.XP.rotationDegrees(180));
+        else if (facing.getAxis() != Direction.Axis.Y) pose.rotate(new Quaternionf().rotationAxis((float) Math.toRadians(90), facing.getStepZ(), 0, -facing.getStepX()));
+        pose.rotate(Axis.YN.rotationDegrees(state.spin));
         state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }

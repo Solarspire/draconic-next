@@ -37,7 +37,7 @@ public final class DisenchanterRenderer implements BlockEntityRenderer<Disenchan
             pose.pushPose();
             pose.translate(.5, 1.05, .5);
             pose.scale(.5F, .5F, .5F);
-            pose.mulPose(Axis.YN.rotationDegrees(state.spin));
+            pose.rotate(Axis.YN.rotationDegrees(state.spin));
             state.input.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
         }
@@ -45,7 +45,7 @@ public final class DisenchanterRenderer implements BlockEntityRenderer<Disenchan
             pose.pushPose();
             pose.translate(.5, .76, .5);
             pose.scale(.5F, .5F, .5F);
-            pose.mulPose(Axis.XP.rotationDegrees(90));
+            pose.rotate(Axis.XP.rotationDegrees(90));
             state.books.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
         }

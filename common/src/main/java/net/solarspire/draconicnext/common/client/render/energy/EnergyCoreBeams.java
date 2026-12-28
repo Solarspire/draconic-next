@@ -8,15 +8,16 @@ import net.solarspire.draconicnext.common.client.render.DERenderTypes;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
 import net.solarspire.draconicnext.common.client.shader.ShaderSettings;
 import net.solarspire.draconicnext.common.mixin.client.RenderTypeInvoker;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -71,19 +72,16 @@ public final class EnergyCoreBeams {
     }
 
     private static final DepthStencilState TEST_NO_WRITE = new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false);
-    public static final RenderPipeline PIPELINE = DEShaders.withFog(RenderPipeline.builder()
+    public static final RenderPipeline PIPELINE = DEShaders.translucent(() -> DEShaders.withFog(RenderPipeline.builder()
             .withLocation(DraconicNext.id("pipeline/energy_core_beam"))
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withVertexShader(DraconicNext.id("core/energy_core_beam"))
             .withFragmentShader(DraconicNext.id("core/energy_core_beam"))
             .withVertexBinding(0, DEShaders.FX3N)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-            .withDepthStencilState(TEST_NO_WRITE)
-            .withCull(false))
-            .build();
+            .withCull(false)), BlendFunction.LIGHTNING, TEST_NO_WRITE);
     public static final RenderType TYPE = DERenderTypes.afterTerrain(RenderTypeInvoker.draconicnext$create(
-            DraconicNext.MOD_ID + ":energy_core_beam", RenderSetup.builder(PIPELINE).sortOnUpload().createRenderSetup()));
+            DraconicNext.MOD_ID + ":energy_core_beam", DEShaders.setup(PIPELINE).sortOnUpload().createRenderSetup()));
 
     /** One conduit: stabilizer centre relative to the core block origin, and its index (pulse pattern seed, 0..7). */
     record Beam(float x, float y, float z, int index) {}
@@ -98,7 +96,13 @@ public final class EnergyCoreBeams {
 
     private EnergyCoreBeams() {}
 
-    public static void register(ClientRegistrar registrar) { registrar.renderPipeline(PIPELINE); }
+    public static void register(ClientRegistrar registrar) {
+        registrar.renderPipeline(PIPELINE);
+        OitPipelineSet oit = DEShaders.oit(PIPELINE);
+        registrar.renderPipeline(oit.depthBoundsPipeline());
+        registrar.renderPipeline(oit.transmittancePipeline());
+        registrar.renderPipeline(oit.accumulatePipeline());
+    }
 
     /** The charge colour ({@link EnergyCoreColour#charge}). */
     public static int chargeRgb(float fill, int tier) { return EnergyCoreColour.charge(fill, tier); }

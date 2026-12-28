@@ -1,20 +1,21 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Additive glow (docs/next/visuals.md, section 9): texture x vertex colour, blended SRC_ALPHA, ONE, so a dark tint adds
 // a little light instead of darkening what lies behind it. Emission fades into fog like vanilla lightning.
 uniform sampler2D Sampler0;
 
-in vec4 vertexColor;
-in vec2 texCoord0;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 void main() {
     vec4 colour = texture(Sampler0, texCoord0) * vertexColor;
     if (colour.a < 0.004) {
         discard;
     }
-    fragColor = deFogFade(colour);
+    deOutput(deFogFade(colour));
 }

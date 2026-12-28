@@ -1,22 +1,23 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next containment field (docs/next/visuals.md, section 4): a soft corona hugging the core. Glow gathers toward
 // the silhouette (where the eye looks through the most field) and fades to nothing exactly at it, with slow aurora-like
 // shimmer drifting through; also the Ender Energy Manipulator shimmer. texCoord0 = sphere UV. params.x = time,
 // seamless on a 1500 unit wrap. params.y = field power: about 0.75 full, 0.15 weak, 0.05 failed, below zero fading out.
 // Facing: the view space normal on world pipelines (DE_NORMAL), vertex red in the GUI (written by guiSphere).
-in vec4 vertexColor;
-in vec2 texCoord0;
-in vec3 params;
-in vec3 viewPosition;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
+layout(location = 3) in vec3 viewPosition;
 #ifdef DE_NORMAL
-in vec3 viewNormal;
+layout(location = 4) in vec3 viewNormal;
 #endif
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 float facing() {
 #ifdef DE_NORMAL
@@ -68,5 +69,5 @@ void main() {
     if (alpha <= 0.002) {
         discard;
     }
-    fragColor = deFogFade(vec4(colour, alpha));
+    deOutput(deFogFade(vec4(colour, alpha)));
 }

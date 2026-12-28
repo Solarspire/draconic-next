@@ -56,15 +56,15 @@ public final class PlacedItemRenderer implements BlockEntityRenderer<PlacedItemB
             pose.pushPose();
             pose.translate(centre.x, centre.y, centre.z);
             // Turn local +Y away from the support face, then lay the item flat on it.
-            pose.mulPose(state.support.getOpposite().getRotation());
-            pose.mulPose(Axis.YP.rotationDegrees(-state.rotation[i]));
+            pose.rotate(state.support.getOpposite().getRotation());
+            pose.rotate(Axis.YP.rotationDegrees(-state.rotation[i]));
             // Blocks stand on the face at a little over half size (through the fixed display transform); flat items lie
             // on it, a lone enchantable item (tools, weapons) drawn larger.
             if (state.block[i]) {
                 pose.translate(0, .15, 0);
                 pose.scale(.6f, .6f, .6f);
             } else {
-                pose.mulPose(Axis.XP.rotationDegrees(-90));
+                pose.rotate(Axis.XP.rotationDegrees(-90));
                 float scale = state.single && state.tool[i] ? .75f : state.single ? .55f : .42f;
                 pose.scale(scale, scale, scale);
             }

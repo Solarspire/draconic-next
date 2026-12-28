@@ -1,16 +1,17 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next chaos tether: the energy link from a guardian crystal to the Chaos Guardian.
 // Drawn on two nested tubes. texCoord0.x = angle around the tube (0..1), texCoord0.y = blocks from the crystal.
 // vertexColor.g = view facing (0.5 + 0.5 * dot(normal, toCamera)), vertexColor.b = layer (0 inner core, 1 outer sheath).
 // params.x = time in seconds (wrapped), params.y = tether length in blocks, params.z = intensity.
-in vec4 vertexColor;
-in vec2 texCoord0;
-in vec3 params;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 float hash12(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -79,5 +80,5 @@ void main() {
     float flicker = 0.88 + 0.12 * valueNoise(vec2(time * 18.0, along * 0.05));
     color *= intensity * ends * flicker * wall;
 
-    fragColor = deFogFade(vec4(color, 1.0));
+    deOutput(deFogFade(vec4(color, 1.0)));
 }

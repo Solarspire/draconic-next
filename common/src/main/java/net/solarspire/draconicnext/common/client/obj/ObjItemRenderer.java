@@ -38,16 +38,17 @@ public final class ObjItemRenderer implements NoDataSpecialModelRenderer {
     }
     private void transform(PoseStack pose) {
         pose.translate(settings.translation.x(), settings.translation.y(), settings.translation.z());
-        pose.mulPose(Axis.XP.rotationDegrees(settings.rotation.x()));
-        pose.mulPose(Axis.YP.rotationDegrees(settings.rotation.y()));
-        pose.mulPose(Axis.ZP.rotationDegrees(settings.rotation.z()));
+        pose.rotate(Axis.XP.rotationDegrees(settings.rotation.x()));
+        pose.rotate(Axis.YP.rotationDegrees(settings.rotation.y()));
+        pose.rotate(Axis.ZP.rotationDegrees(settings.rotation.z()));
         pose.scale(settings.scale, settings.scale, settings.scale);
     }
     @Override public void submit(PoseStack pose, SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline) {
         pose.pushPose();
         transform(pose);
         ObjModels.submit(pose, collector, model, renderType, light, overlay, settings.colour);
-        if (foil) ObjModels.submit(pose, collector, model, RenderTypes.entityGlint(), light, overlay, -1);
+        // The standalone entity glint pass (26.2 entityGlint); it draws in the solid phase, after the base.
+        if (foil) ObjModels.submit(pose, collector, model, RenderTypes.patternedShieldGlint(), light, overlay, -1);
         pose.popPose();
     }
     @Override public void getExtents(Consumer<Vector3fc> output) {

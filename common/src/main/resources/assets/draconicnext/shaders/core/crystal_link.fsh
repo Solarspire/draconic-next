@@ -1,7 +1,8 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next crystal link (docs/next/visuals.md): the slim beam between a guardian crystal and the Chaos Crystal (ward
 // recharge, fracture flicker) or the summoning point. A camera-facing ribbon (CrystalLinkShaders): texCoord0.x = across
@@ -9,11 +10,11 @@
 // 120 s), params.y = length in blocks, params.z = power 0..1. vertexColor.rgb = tint, vertexColor.a = brightness.
 // Look: a crisp violet filament inside a faint rippling sheath, with small sparks running along it. Output is
 // premultiplied (emission in rgb, coverage in alpha).
-in vec4 vertexColor;
-in vec2 texCoord0;
-in vec3 params;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 // Sparks sit in slots SPACING blocks apart that slide along at SPEED blocks per second: 6 * 120 / 2.5 = 288 slots per
 // clock wrap, so slot ids taken mod SLOTS line up again when the clock wraps.
@@ -75,5 +76,5 @@ void main() {
     float strength = ends * vertexColor.a * (0.45 + 0.55 * power);
     // Premultiplied: a little coverage under the filament keeps it violet against a bright sky instead of washing out.
     float coverage = clamp(filament * 0.6 + sheath * 0.1 + sparks * 0.3, 0.0, 1.0);
-    fragColor = deFogPremultiplied(vec4(emission, coverage) * strength);
+    deOutput(deFogPremultiplied(vec4(emission, coverage) * strength));
 }

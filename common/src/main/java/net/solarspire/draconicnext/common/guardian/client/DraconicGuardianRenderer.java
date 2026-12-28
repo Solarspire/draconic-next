@@ -134,8 +134,8 @@ public final class DraconicGuardianRenderer extends EntityRenderer<DraconicGuard
         pose.pushPose();
         float yr = state.getHistoricalPos(7).yRot();
         float tilt = (float) (state.getHistoricalPos(5).y() - state.getHistoricalPos(10).y());
-        pose.mulPose(Axis.YP.rotationDegrees(-yr));
-        pose.mulPose(Axis.XP.rotationDegrees(tilt * 10.0F));
+        pose.rotate(Axis.YP.rotationDegrees(-yr));
+        pose.rotate(Axis.XP.rotationDegrees(tilt * 10.0F));
         pose.translate(0.0F, 0.0F, 1.0F);
         boolean gone = GuardianDeathRenderer.applyBodyTransform(state, pose);
         pose.scale(-1.0F, -1.0F, 1.0F);
@@ -143,16 +143,16 @@ public final class DraconicGuardianRenderer extends EntityRenderer<DraconicGuard
 
         if (!gone) {
             int overlay = OverlayTexture.pack(0.0F, state.hasRedOverlay);
-            collector.submitModel(model, state, pose, TEXTURE, state.lightCoords, overlay, state.outlineColor, null);
+            collector.submitModel(model, state, pose, TEXTURE, state.lightCoords, overlay, state.outlineColor);
             if (state.disintegration > 0F) {
                 // The body burns red from within as it comes apart.
                 float pulse = 0.35F + 0.15F * Mth.sin((state.deathTicks + state.ageInTicks) * 0.4F);
                 collector.submitModel(model, state, pose, GuardianRenderTypes.additive(WHITE), LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                        GuardianRenderTypes.premultiplied(1F, 0.04F, 0.02F, pulse * state.disintegration), null, 0, null);
+                        GuardianRenderTypes.premultiplied(1F, 0.04F, 0.02F, pulse * state.disintegration), null, 0);
             }
             if (!state.dying && (state.shield > 0 || state.immune)) submitShield(state, pose, collector);
             if (state.deathTicks < BUILDUP_END) {
-                collector.submitModel(model, state, pose, RenderTypes.eyes(EYES), LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1, null, 0, null);
+                collector.submitModel(model, state, pose, RenderTypes.eyes(EYES), LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1, null, 0);
             }
         }
         if (state.deathTicks > 0F) {
@@ -189,12 +189,11 @@ public final class DraconicGuardianRenderer extends EntityRenderer<DraconicGuard
     private void submitShield(State state, PoseStack pose, SubmitNodeCollector collector) {
         if (ShaderSettings.useShaders()) {
             int color = siphonTint(state, state.immune ? GuardianRenderTypes.argb(0F, 1F, 1F, 1F) : GuardianRenderTypes.argb(0.1F, 0.5F, 1F, 0.75F * state.shield));
-            collector.submitModel(model, state, pose, DEShaders.GUARDIAN_SHIELD_TYPE, DEShaders.bits(1F), DEShaders.bits(state.shieldTime), color, null, 0,
-                    null);
+            collector.submitModel(model, state, pose, DEShaders.GUARDIAN_SHIELD_TYPE, DEShaders.bits(1F), DEShaders.bits(state.shieldTime), color, null, 0);
         } else {
             int color = siphonTint(state, state.immune ? GuardianRenderTypes.argb(0F, 1F, 1F, 0.4F) : GuardianRenderTypes.argb(0.1F, 0.5F, 1F, 0.35F * state.shield));
             collector.submitModel(model, state, pose, DEShaders.GUARDIAN_SHIELD_FLAT_TYPE, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color,
-                    null, 0, null);
+                    null, 0);
         }
     }
 
@@ -223,8 +222,8 @@ public final class DraconicGuardianRenderer extends EntityRenderer<DraconicGuard
         int end = binding ? GuardianRenderTypes.argb(1F, 0.05F, 0F, 1F) : 0xFFFF1A40;
         pose.pushPose();
         pose.translate(0F, 2F, 0F);
-        pose.mulPose(Axis.YP.rotation((float) -Math.atan2(z, x) - (float) Math.PI / 2F));
-        pose.mulPose(Axis.XP.rotation((float) -Math.atan2(horizontal, y) - (float) Math.PI / 2F));
+        pose.rotate(Axis.YP.rotation((float) -Math.atan2(z, x) - (float) Math.PI / 2F));
+        pose.rotate(Axis.XP.rotation((float) -Math.atan2(horizontal, y) - (float) Math.PI / 2F));
         collector.submitCustomGeometry(pose, GuardianRenderTypes.additive(BEAM),
                 (beamPose, buffer) -> GuardianRenderTypes.tube(buffer, beamPose, width, length, scrollStart, scrollEnd, start, end));
         pose.popPose();

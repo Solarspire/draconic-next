@@ -67,9 +67,9 @@ public final class DraconiumChestRenderer implements BlockEntityRenderer<Draconi
             pose.translate(0, 1, 1);
             pose.scale(1, -1, -1);
             pose.translate(.5, .5, .5);
-            pose.mulPose(Axis.YP.rotationDegrees(yaw));
+            pose.rotate(Axis.YP.rotationDegrees(yaw));
             pose.translate(-.5, -.5, -.5);
-            collector.submitModel(this, open, pose, renderType(TEXTURE), light, overlay, tint, null, 0, null);
+            collector.submitModel(this, open, pose, renderType(TEXTURE), light, overlay, tint, null, 0);
             pose.popPose();
         }
     }

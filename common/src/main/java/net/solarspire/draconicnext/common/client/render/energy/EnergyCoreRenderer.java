@@ -164,7 +164,7 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
         float clock = state.clock, fill = state.fill;
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
-        pose.mulPose(new Quaternionf().rotationAxis((float) Math.toRadians(angle), new Vector3f(1, 3, 1).normalize()));
+        pose.rotate(new Quaternionf().rotationAxis((float) Math.toRadians(angle), new Vector3f(1, 3, 1).normalize()));
         float inner = radius * 0.92F / MODEL_RADIUS;
         pose.scale(inner, inner, inner);
         if (shaders) {
@@ -184,7 +184,7 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
         // Shell: counter-rotating at 35 % of the core speed about another tilt; cyan (tier 8 gold), pulsing gently.
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
-        pose.mulPose(new Quaternionf().rotationAxis((float) Math.toRadians(-angle * 0.35F), new Vector3f(-1, 2, 0.5F).normalize()));
+        pose.rotate(new Quaternionf().rotationAxis((float) Math.toRadians(-angle * 0.35F), new Vector3f(-1, 2, 0.5F).normalize()));
         float outer = radius / MODEL_RADIUS;
         pose.scale(outer, outer, outer);
         if (shaders) {
@@ -232,16 +232,16 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
             pose.pushPose();
             pose.translate(stabilizer.x() + 0.5, stabilizer.y() + 0.5, stabilizer.z() + 0.5);
             // Local frame: -Y points at the core.
-            pose.mulPose(stabilizer.towardCore().getOpposite().getRotation());
+            pose.rotate(stabilizer.towardCore().getOpposite().getRotation());
             pose.pushPose();
             pose.scale(0.42F, 0.42F, 0.42F);
             pose.pushPose();
             pose.scale(0.9F, 0.9F, 0.9F);
-            pose.mulPose(Axis.YN.rotationDegrees(time * 1.4F));
+            pose.rotate(Axis.YN.rotationDegrees(time * 1.4F));
             collector.submitCustomGeometry(pose, EnergyFx.opaque(SPHERE),
                     (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, sphere, 0, 0, 0xFFA24DFF, EnergyFx.FULL_BRIGHT, true));
             pose.popPose();
-            pose.mulPose(Axis.YP.rotationDegrees(time * 0.7F));
+            pose.rotate(Axis.YP.rotationDegrees(time * 0.7F));
             pose.scale(1.12F, 1.12F, 1.12F);
             collector.submitCustomGeometry(pose, EnergyFx.glow(SPHERE),
                     (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, sphere, 0, 0, 0x58A24DFF, EnergyFx.FULL_BRIGHT, true));

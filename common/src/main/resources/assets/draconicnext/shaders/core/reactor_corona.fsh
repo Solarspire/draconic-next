@@ -1,16 +1,17 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next collapsing reactor corona (docs/next/explosion.md "Stellar collapse"): a camera-facing glow hugging the
 // contracting core, a tight white-hot rim and coronal streamers that stream inward and reach further as the core tightens.
 // texCoord0 = position on the square in core radii (the rim at 1, the square reaches 4). params.x = clock in seconds
 // (wrapped at 1000 s; a collapse lasts twenty). params.y = collapse 0..1. params.z = intensity. Additive.
-in vec2 texCoord0;
-in vec3 params;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 void main() {
     vec2 p = texCoord0;
@@ -32,5 +33,5 @@ void main() {
     colour = mix(colour, vec3(1.0), clamp(rim * 0.7 + smoothstep(0.88, 1.0, c) * 0.3, 0.0, 1.0));
     float edge = 1.0 - smoothstep(3.0, 4.0, r);
     vec3 glow = colour * body * edge * c * clamp(params.z, 0.0, 1.0);
-    fragColor = deFogFade(vec4(glow, 1.0));
+    deOutput(deFogFade(vec4(glow, 1.0)));
 }

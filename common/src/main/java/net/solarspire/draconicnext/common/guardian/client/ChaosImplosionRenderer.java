@@ -66,13 +66,13 @@ public final class ChaosImplosionRenderer extends EntityRenderer<ChaosImplosionE
     }
 
     @Override
-    public boolean shouldRender(ChaosImplosionEffect entity, Frustum frustum, double x, double y, double z) { return true; }
+    public boolean shouldRender(ChaosImplosionEffect entity, Frustum frustum, double x, double y, double z, float partialTicks) { return true; }
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         float time = state.time;
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotation(state.spin));
+        pose.rotate(Axis.YP.rotation(state.spin));
         bursts(pose, collector, time, 0, ChaosImplosionEffect.EXPAND_UNTIL, false);
         bursts(pose, collector, time, ChaosImplosionEffect.CONTRACT_FROM, ChaosImplosionEffect.CONTRACT_UNTIL, true);
         float boom = time - ChaosImplosionEffect.BOOM_TICK;

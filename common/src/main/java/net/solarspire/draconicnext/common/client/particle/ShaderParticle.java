@@ -30,7 +30,7 @@ import org.joml.Vector3f;
  */
 public final class ShaderParticle extends SingleQuadParticle {
     /** Additive layers would hide smoke; one premultiplied layer carries all three kinds. */
-    static final SingleQuadParticle.Layer LAYER = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, DEShaders.SHADER_PARTICLE);
+    static final SingleQuadParticle.Layer LAYER = DEParticleLayers.layer(TextureAtlas.LOCATION_PARTICLES, DEShaders.SHADER_PARTICLE);
     /** The particle clock wraps after this many ticks (the shader patterns never repeat within a lifetime). */
     private static final int CLOCK_WRAP = 1200;
 

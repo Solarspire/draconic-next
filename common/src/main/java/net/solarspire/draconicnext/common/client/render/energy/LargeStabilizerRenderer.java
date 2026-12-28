@@ -58,24 +58,24 @@ public final class LargeStabilizerRenderer implements BlockEntityRenderer<Energy
         pose.translate(0.5, 0.5, 0.5);
         // The model ring lies around its Z axis: turn that onto the ring axis.
         switch (state.axis) {
-            case X -> pose.mulPose(Axis.YP.rotationDegrees(90));
-            case Y -> pose.mulPose(Axis.XP.rotationDegrees(90));
+            case X -> pose.rotate(Axis.YP.rotationDegrees(90));
+            case Y -> pose.rotate(Axis.XP.rotationDegrees(90));
             case Z -> { }
         }
         pose.pushPose();
-        pose.mulPose(Axis.ZP.rotationDegrees(time * (state.powered ? 0.75F : 0.2F)));
+        pose.rotate(Axis.ZP.rotationDegrees(time * (state.powered ? 0.75F : 0.2F)));
         collector.submitModelPart(ring, pose, RenderTypes.entityCutout(RING), EnergyFx.light(state.powered ? 230 : 190), OverlayTexture.NO_OVERLAY, null);
         pose.popPose();
         // Crystal: an opaque violet core inside a translucent shell, turning about the ring axis.
-        pose.mulPose(Axis.XP.rotationDegrees(90));
+        pose.rotate(Axis.XP.rotationDegrees(90));
         pose.scale(0.55F, 0.55F, 0.55F);
         pose.pushPose();
         pose.scale(0.9F, 0.9F, 0.9F);
-        pose.mulPose(Axis.YN.rotationDegrees(time * 1.4F));
+        pose.rotate(Axis.YN.rotationDegrees(time * 1.4F));
         collector.submitCustomGeometry(pose, EnergyFx.opaque(SPHERE),
                 (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, sphere, 0, 0, 0xFFA24DFF, EnergyFx.FULL_BRIGHT, true));
         pose.popPose();
-        pose.mulPose(Axis.YP.rotationDegrees(time * 0.7F));
+        pose.rotate(Axis.YP.rotationDegrees(time * 0.7F));
         pose.scale(1.12F, 1.12F, 1.12F);
         int shell = state.powered ? 0x70A24DFF : 0x58A24DFF;
         collector.submitCustomGeometry(pose, EnergyFx.glow(SPHERE),

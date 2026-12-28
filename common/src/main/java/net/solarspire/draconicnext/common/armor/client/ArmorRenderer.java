@@ -155,7 +155,8 @@ public final class ArmorRenderer {
         model.root().translateAndRotate(pose);
         part.of(model).translateAndRotate(pose);
         submit(baked.mesh, part.limb, bent, pose, collector, RenderTypes.armorCutoutNoCull(baked.texture), light);
-        if (foil) submit(baked.glint, part.limb, bent, pose, collector, RenderTypes.armorEntityGlint(), light);
+        // 26.3 folds glint into the base render type; trimmedArmorGlint is the remaining standalone armor glint pass.
+        if (foil) submit(baked.glint, part.limb, bent, pose, collector, RenderTypes.trimmedArmorGlint(), light);
         pose.popPose();
     }
     /** The bent pose is only read once the mesh is drawn, like the body it has to match; without one the mesh stays on the vanilla part. */

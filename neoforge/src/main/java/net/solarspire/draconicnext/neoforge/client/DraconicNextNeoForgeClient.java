@@ -65,8 +65,9 @@ public final class DraconicNextNeoForgeClient {
         final List<Consumer<net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent>> specials = new ArrayList<>();
         final List<Consumer<net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent>> rangeProperties = new ArrayList<>();
         final List<Consumer<net.neoforged.neoforge.client.event.AddClientReloadListenersEvent>> reloads = new ArrayList<>();
-        final List<com.mojang.blaze3d.pipeline.RenderPipeline> pipelines = new ArrayList<>();
-        @Override public void renderPipeline(com.mojang.blaze3d.pipeline.RenderPipeline pipeline) { pipelines.add(pipeline); }
+        final List<com.mojang.renderpearl.api.pipeline.RenderPipeline> pipelines = new ArrayList<>();
+        // Pipeline owners may hand over a pipeline twice (DEShaders lists every translucent pipeline and its OIT phases).
+        @Override public void renderPipeline(com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline) { if (!pipelines.contains(pipeline)) pipelines.add(pipeline); }
         @Override public void keyCategory(KeyMapping.Category category) { categories.add(category); }
         @Override public void specialItemModel(net.minecraft.resources.Identifier id,
                 com.mojang.serialization.MapCodec<? extends net.minecraft.client.renderer.special.SpecialModelRenderer.Unbaked<?>> codec) {

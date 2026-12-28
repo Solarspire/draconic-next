@@ -1,16 +1,17 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next detonation fireball (docs/next/visuals.md): an incandescent ball whose surface churns upward and cools
 // to smoke as the blast ages. Drawn on a flattened sphere: texCoord0.x around (seamless at 0/1), texCoord0.y from the
 // top pole (0) to the bottom pole (1). params.x = time in units of 10 ticks, seamless on a 100 unit wrap.
 // params.y = cooling (0 while fresh, rising to 2 as it burns out). params.z = alpha.
-in vec2 texCoord0;
-in vec3 params;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 void main() {
     float time = params.x;
@@ -35,5 +36,5 @@ void main() {
     if (alpha <= 0.004) {
         discard;
     }
-    fragColor = deFogBlend(vec4(colour, alpha));
+    deOutput(deFogBlend(vec4(colour, alpha)));
 }

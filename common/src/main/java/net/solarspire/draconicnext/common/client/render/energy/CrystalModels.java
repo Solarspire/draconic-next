@@ -37,7 +37,7 @@ final class CrystalModels {
     }
 
     /** Crystal spin: one turn about Y every 100 seconds. */
-    static void spin(PoseStack pose, float time) { pose.mulPose(Axis.YP.rotation(time * (float) (Math.PI * 2 / 2000))); }
+    static void spin(PoseStack pose, float time) { pose.rotate(Axis.YP.rotation(time * (float) (Math.PI * 2 / 2000))); }
 
     /**
      * The {@code energy_crystal} shader ({@code time = ticks / 50}, {@code type = tier}, {@code mipmap} fading to the

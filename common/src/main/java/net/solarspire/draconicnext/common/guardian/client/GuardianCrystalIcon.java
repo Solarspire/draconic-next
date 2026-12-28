@@ -41,9 +41,9 @@ final class GuardianCrystalIcon {
         PoseStack pose = new PoseStack();
         pose.translate(x, y + Mth.sin(t * 0.08F) * 0.6F, 100F);
         pose.scale(SCALE, -SCALE, SCALE);
-        pose.mulPose(Axis.XP.rotationDegrees(200F));
-        pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin(t * 0.03F) * 8F));
-        pose.mulPose(Axis.YP.rotationDegrees(t * 1.5F + Mth.sin(t * 0.05F) * 12F));
+        pose.rotate(Axis.XP.rotationDegrees(200F));
+        pose.rotate(Axis.ZP.rotationDegrees(Mth.sin(t * 0.03F) * 8F));
+        pose.rotate(Axis.YP.rotationDegrees(t * 1.5F + Mth.sin(t * 0.05F) * 12F));
         model(pose, capture, t);
 
         // Back to front: in the GUI eye space +z points towards the viewer.
@@ -85,20 +85,20 @@ final class GuardianCrystalIcon {
         pose.pushPose();
         float breathe = 1.05F + Mth.sin(t * 0.06F) * 0.08F;
         pose.translate(0.0F, 0.15F, 0.0F);
-        pose.mulPose(Axis.YP.rotationDegrees(-t * 2.4F));
-        pose.mulPose(Axis.XP.rotationDegrees(8F));
+        pose.rotate(Axis.YP.rotationDegrees(-t * 2.4F));
+        pose.rotate(Axis.XP.rotationDegrees(8F));
         pose.scale(breathe, breathe, breathe);
         render(parts.rings, pose, capture);
         pose.popPose();
 
         pose.translate(0.0F, 0.75F, 0.0F);
-        pose.mulPose(new Quaternionf().rotateAxis(t * 1.1F * Mth.DEG_TO_RAD, TUMBLE_AXIS));
+        pose.rotate(new Quaternionf().rotateAxis(t * 1.1F * Mth.DEG_TO_RAD, TUMBLE_AXIS));
         render(parts.glass, pose, capture);
         pose.scale(0.82F, 0.82F, 0.82F);
-        pose.mulPose(new Quaternionf().rotateAxis(-t * 2.2F * Mth.DEG_TO_RAD, TUMBLE_AXIS));
+        pose.rotate(new Quaternionf().rotateAxis(-t * 2.2F * Mth.DEG_TO_RAD, TUMBLE_AXIS));
         render(parts.glass, pose, capture);
         pose.scale(0.8F, 0.8F, 0.8F);
-        pose.mulPose(Axis.YP.rotationDegrees(t * 3F));
+        pose.rotate(Axis.YP.rotationDegrees(t * 3F));
         render(parts.cube, pose, capture);
     }
 
@@ -121,6 +121,7 @@ final class GuardianCrystalIcon {
         @Override public VertexConsumer setUv(float u, float v) { return this; }
         @Override public VertexConsumer setUv1(int u, int v) { return this; }
         @Override public VertexConsumer setUv2(int u, int v) { return this; }
+        @Override public VertexConsumer setUv3(float u, float v) { return this; }
         @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
         @Override public VertexConsumer setLineWidth(float width) { return this; }
     }

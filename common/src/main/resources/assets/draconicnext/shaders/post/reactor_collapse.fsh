@@ -1,6 +1,7 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
+#include <draconicnext:de_noise.glsl>
 
 // Draconic Next reactor stellar collapse, screen pass (docs/next/explosion.md "Stellar collapse"; ReactorCollapsePass).
 // Redraws the level image (SceneSampler, a copy of the main colour) through four effects:
@@ -28,9 +29,9 @@ layout(std140) uniform CollapseInfo {
     vec4 Extra;         // x core radius (blocks), y sky weight
 };
 
-in vec2 texCoord;
+layout(location = 0) in vec2 texCoord;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 vec3 worldAt(vec2 ndc, float ndcDepth) {
     vec4 p = InvViewProj * vec4(ndc, ndcDepth, 1.0);

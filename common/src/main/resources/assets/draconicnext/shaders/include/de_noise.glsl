@@ -1,4 +1,5 @@
-#version 330
+#ifndef DRACONICNEXT_DE_NOISE_GLSL
+#define DRACONICNEXT_DE_NOISE_GLSL
 
 // Draconic Next shader noise (docs/next/visuals.md, section 3). Every field here tiles exactly on a whole-number period
 // per axis, so the effects can loop their clocks on the wrap periods the Java callers use (DEShaders.wrap).
@@ -230,3 +231,5 @@ float deFbm4(vec4 p, vec4 period, int octaves, uint salt) {
     }
     return 1.6 * sum / total;
 }
+
+#endif

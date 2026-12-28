@@ -1,6 +1,7 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next chaos siphon: the column the Chaos Guardian draws from the arena's Chaos Crystal while it charges an
 // attack. A dark void core inside a crackling shell of lightning, with rings climbing toward the guardian.
@@ -8,11 +9,11 @@
 // vertexColor.r = pulse (1 right after a charge pulse, falling to 0), vertexColor.g = view facing
 // (0.5 + 0.5 * dot(normal, toCamera)), vertexColor.b = layer (0 void core, 1 lightning shell).
 // params.x = time in seconds (wrapped), params.y = column length in blocks, params.z = charge progress (0..1).
-in vec4 vertexColor;
-in vec2 texCoord0;
-in vec3 params;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 float hash12(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -100,5 +101,5 @@ void main() {
         alpha *= wall;
     }
 
-    fragColor = deFogBlend(vec4(color, alpha * ends * (0.6 + 0.4 * charge)));
+    deOutput(deFogBlend(vec4(color, alpha * ends * (0.6 + 0.4 * charge))));
 }

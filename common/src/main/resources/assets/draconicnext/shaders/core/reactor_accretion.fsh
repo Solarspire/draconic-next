@@ -1,17 +1,18 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next collapsing reactor accretion ring (docs/next/explosion.md "Stellar collapse"): a flat ring of plasma in
 // the stabilizer plane, spiralling into the core. Inner parts orbit faster (the shear draws the gas into spiral arms) and
 // the gas drifts inward; it is hottest and whitest at its inner edge, just outside the core's rim.
 // texCoord0 = position in the plane in core radii (the ring spans 1.12 to 3.4). params.x = clock in seconds (wrapped at
 // 1000 s; a collapse lasts twenty). params.y = collapse 0..1. params.z = intensity. Additive, two-sided.
-in vec2 texCoord0;
-in vec3 params;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 const float INNER = 1.12;
 const float OUTER = 3.4;
@@ -38,5 +39,5 @@ void main() {
     vec3 colour = mix(cool, hot, heat);
     colour = mix(colour, vec3(1.0), exp(-pow((r - INNER) / 0.1, 2.0)) * 0.7);
     vec3 glow = colour * body * smoothstep(0.0, 0.25, c) * (0.5 + 0.5 * c) * clamp(params.z, 0.0, 1.0);
-    fragColor = deFogFade(vec4(glow, 1.0));
+    deOutput(deFogFade(vec4(glow, 1.0)));
 }

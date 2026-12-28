@@ -1,13 +1,15 @@
 package net.solarspire.draconicnext.common.guardian.client;
 
 import net.solarspire.draconicnext.common.DraconicNext;
+import net.solarspire.draconicnext.common.client.particle.DEParticleLayers;
 import net.solarspire.draconicnext.common.client.render.DERenderTypes;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
+import net.solarspire.draconicnext.common.client.shader.DEShaders;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -30,21 +32,19 @@ import net.minecraft.util.LightCoordsUtil;
  */
 public final class GuardianRenderTypes {
     /** Additive particle pipeline for the DE particle sheet; built from public parts only. */
-    private static final RenderPipeline ADDITIVE_PARTICLE_PIPELINE = RenderPipeline.builder()
+    private static final RenderPipeline ADDITIVE_PARTICLE_PIPELINE = DEShaders.translucent(() -> RenderPipeline.builder()
             .withLocation(DraconicNext.id("pipeline/guardian_additive_particle"))
             .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withBindGroupLayout(BindGroupLayouts.FOG)
             .withVertexShader("core/particle")
             .withFragmentShader("core/particle")
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
             .withVertexBinding(0, DefaultVertexFormat.PARTICLE)
-            .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-            .build();
+            .withPrimitiveTopology(PrimitiveTopology.QUADS), BlendFunction.LIGHTNING,
+            new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false));
 
-    public static final SingleQuadParticle.Layer ADDITIVE_PARTICLES = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES,
+    public static final SingleQuadParticle.Layer ADDITIVE_PARTICLES = DEParticleLayers.layer(TextureAtlas.LOCATION_PARTICLES,
             ADDITIVE_PARTICLE_PIPELINE);
 
     private GuardianRenderTypes() {}

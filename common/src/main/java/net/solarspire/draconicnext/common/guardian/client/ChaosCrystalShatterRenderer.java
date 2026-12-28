@@ -90,9 +90,9 @@ public final class ChaosCrystalShatterRenderer extends EntityRenderer<ChaosCryst
             float stretch = 1.3F + random.nextFloat();
             pose.pushPose();
             pose.translate(px, py, pz);
-            pose.mulPose(Axis.XP.rotationDegrees(burstAge * spinX));
-            pose.mulPose(Axis.YP.rotationDegrees(burstAge * spinY));
-            pose.mulPose(Axis.ZP.rotationDegrees(burstAge * spinZ));
+            pose.rotate(Axis.XP.rotationDegrees(burstAge * spinX));
+            pose.rotate(Axis.YP.rotationDegrees(burstAge * spinY));
+            pose.rotate(Axis.ZP.rotationDegrees(burstAge * spinZ));
             pose.scale(size, size * stretch, size);
             int r = pale ? 235 : 125, g = pale ? 210 : 20, b = 255;
             int side = alpha << 24 | r << 16 | g << 8 | b;
@@ -134,7 +134,7 @@ public final class ChaosCrystalShatterRenderer extends EntityRenderer<ChaosCryst
     private void submitSphere(PoseStack pose, SubmitNodeCollector collector, float scale, float yScale, float rotation, int colour) {
         if ((colour >>> 24) == 0) return;
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotation(rotation));
+        pose.rotate(Axis.YP.rotation(rotation));
         pose.scale(scale, scale * yScale, scale);
         collector.submitCustomGeometry(pose, GuardianRenderTypes.additiveColor(), (spherePose, buffer) -> {
             for (ObjModel.Quad quad : sphere) {

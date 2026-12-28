@@ -1,7 +1,8 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next energy core (docs/next/energy-core.md section 8): a geodesic crystal whose triangular facets are cut
 // in the shader from an icosahedron subdivided by tier. Charge waves sweep across the facets, energy runs along the
@@ -12,13 +13,13 @@
 // on a 240 s wrap (every animated term below repeats a whole number of times per wrap). params.y = fill 0..1.
 // params.z = tier 1..8, negative when the core has a custom colour (picked in the core screen), which then comes in
 // vertexColor.rgb. vertexColor.a = forming intensity 0..1.
-in vec4 vertexColor;
-in vec2 texCoord0;
-in vec3 params;
-in vec3 viewPosition;
-in vec3 viewNormal;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
+layout(location = 3) in vec3 viewPosition;
+layout(location = 4) in vec3 viewNormal;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 const float PI = 3.14159265359;
 const float PHI = 1.61803398875;
@@ -122,7 +123,7 @@ void main() {
     tint = mix(tint, charge, 0.3);
     float glow = rim * (0.6 + 0.3 * fill) + line * (0.1 + 0.25 * run) * (0.5 + 0.5 * fill);
     glow *= intensity * (0.92 + 0.08 * sin(DE_TAU * time / 8.0));
-    fragColor = deFogFade(vec4(mix(tint, vec3(1.0), rim * 0.3), clamp(glow, 0.0, 1.0)));
+    deOutput(deFogFade(vec4(mix(tint, vec3(1.0), rim * 0.3), clamp(glow, 0.0, 1.0))));
 #else
     float activity = 0.25 + 0.75 * fill;
     Facet facet = geodesic(d, frequency(tier));
@@ -175,6 +176,6 @@ void main() {
     // Inner glow: brighter toward the middle of the disc, darker toward the limb (the shell supplies the rim).
     colour *= mix(0.5, 1.15, pow(facing, 0.8));
     colour += charge * pow(facing, 6.0) * (0.25 + 0.35 * fill);
-    fragColor = deFogBlend(vec4(colour * (0.35 + 0.65 * intensity), 1.0));
+    deOutput(deFogBlend(vec4(colour * (0.35 + 0.65 * intensity), 1.0)));
 #endif
 }

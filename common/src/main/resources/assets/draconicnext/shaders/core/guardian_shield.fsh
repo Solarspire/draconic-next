@@ -1,7 +1,8 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next guardian shield (docs/next/visuals.md). params.x = time in seconds, seamless on a 300 s wrap.
 // vertexColor.rgb = base colour chosen by the renderer (immune, normal, Chaos Crystal charge).
@@ -13,12 +14,12 @@
 // Flat (DE_SHIELD_FLAT, world pipeline without shaders enabled): the same masked shell in the vertex colour.
 // Bar (DE_SHIELD_BAR, boss bar shield lane, GUI pipeline): pulses rippling outward from the middle of the lane, cut off
 // at the fill fraction params.y. vertexColor.a = strength (1 normal).
-in vec4 vertexColor;
-in vec2 texCoord0;
-in vec3 params;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
 #ifdef DE_NORMAL
-in vec3 viewPosition;
-in vec3 viewNormal;
+layout(location = 3) in vec3 viewPosition;
+layout(location = 4) in vec3 viewNormal;
 #endif
 
 #if defined(DE_SHIELD_BODY) || defined(DE_SHIELD_FLAT)
@@ -26,7 +27,7 @@ uniform sampler2D Sampler0;
 uniform sampler2D Sampler1;
 #endif
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 #if defined(DE_SHIELD_BODY) || defined(DE_SHIELD_FLAT)
 // Coverage left by the model's cutout (entity_cutout drops alpha below 0.1) and the eye glow; discards the holes.
@@ -59,12 +60,12 @@ void main() {
     // Sharp crest with a long soft tail; never quite empty.
     float pulse = max(0.1, exp(-2.2 * sqrt(gap)));
     float alpha = clamp(2.0 * pulse * vertexColor.a, 0.0, 1.0);
-    fragColor = vec4(vertexColor.rgb, alpha);
+    deOutput(vec4(vertexColor.rgb, alpha));
 }
 #elif defined(DE_SHIELD_FLAT)
 void main() {
     float mask = modelMask(texCoord0);
-    fragColor = deFogBlend(vec4(vertexColor.rgb, vertexColor.a * mask));
+    deOutput(deFogBlend(vec4(vertexColor.rgb, vertexColor.a * mask)));
 }
 #else
 void main() {
@@ -109,6 +110,6 @@ void main() {
     }
     vec3 colour = base * (0.75 + 0.5 * edges);
     colour = mix(colour, vec3(1.0), clamp(0.3 * front + 0.4 * spark + 0.2 * rim, 0.0, 0.5));
-    fragColor = deFogBlend(vec4(colour, alpha));
+    deOutput(deFogBlend(vec4(colour, alpha)));
 }
 #endif

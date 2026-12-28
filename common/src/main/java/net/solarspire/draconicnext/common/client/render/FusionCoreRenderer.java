@@ -115,7 +115,7 @@ public final class FusionCoreRenderer implements BlockEntityRenderer<FusionCoreB
             pose.pushPose();
             pose.translate(.5, .5, .5);
             pose.scale(.5F, .5F, .5F);
-            pose.mulPose(Axis.YN.rotationDegrees(state.spin));
+            pose.rotate(Axis.YN.rotationDegrees(state.spin));
             state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
         }

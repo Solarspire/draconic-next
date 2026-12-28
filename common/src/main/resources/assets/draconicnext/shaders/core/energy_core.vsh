@@ -1,26 +1,27 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:dynamictransforms.glsl>
-#moj_import <minecraft:projection.glsl>
+#include <minecraft:dynamictransforms.glsl>
+#include <minecraft:projection.glsl>
 
 // Vertex stage of the energy core sphere (DEShaders.ENERGY_CORE_FORMAT, docs/next/energy-core.md section 8).
 // UV0 = sphere coordinates (u around, v pole to pole) of the rotating core, UV1 = clock, UV2 = fill, LineWidth = tier,
 // Normal = the sphere normal after the pose (used for the facing / rim terms), Color alpha = forming intensity.
-in vec3 Position;
-in vec4 Color;
-in vec2 UV0;
-in float UV1;
-in float UV2;
-in vec3 Normal;
-in float LineWidth;
+layout(location = 0) in vec3 Position;
+layout(location = 1) in vec4 Color;
+layout(location = 2) in vec2 UV0;
+layout(location = 3) in float UV1;
+layout(location = 4) in float UV2;
+layout(location = 6) in vec3 Normal;
+layout(location = 5) in float LineWidth;
 
-out vec4 vertexColor;
-out vec2 texCoord0;
-out vec3 params;
-out vec3 viewPosition;
-out vec3 viewNormal;
+layout(location = 0) out vec4 vertexColor;
+layout(location = 1) out vec2 texCoord0;
+layout(location = 2) out vec3 params;
+layout(location = 3) out vec3 viewPosition;
+layout(location = 4) out vec3 viewNormal;
 // Camera-relative position, for de_fog.glsl.
-out vec3 fogPosition;
+layout(location = 7) out vec3 fogPosition;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);

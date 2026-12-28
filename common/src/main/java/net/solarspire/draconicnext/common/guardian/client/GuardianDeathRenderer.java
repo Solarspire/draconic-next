@@ -53,8 +53,8 @@ final class GuardianDeathRenderer {
         // Rolling on failing wings, with violent lurches when a wing gives out; the suspension steadies it.
         float lurch = Math.max(0F, Mth.sin(spiral * Mth.PI * 4F) - 0.68F);
         float roll = Mth.sin(t * 0.06F) * (18F + reaction * 24F) + lurch * 70F;
-        pose.mulPose(Axis.ZP.rotationDegrees(roll * (1F - suspension * 0.7F)));
-        pose.mulPose(Axis.XP.rotationDegrees(Mth.sin(t * 0.09F) * (6F + reaction * 15F)));
+        pose.rotate(Axis.ZP.rotationDegrees(roll * (1F - suspension * 0.7F)));
+        pose.rotate(Axis.XP.rotationDegrees(Mth.sin(t * 0.09F) * (6F + reaction * 15F)));
         if (t >= DISINTEGRATION_END && t < BUILDUP_END) {
             // The remains shake, harder as the buildup goes on (a new offset every other tick).
             Random jitter = new Random(state.entityId * 31L + (long) (t / 2F));
@@ -156,7 +156,7 @@ final class GuardianDeathRenderer {
         if (t >= BUILDUP_END) size = Math.max(0.08F, size * (1F - progress(t, BUILDUP_END, SHOCKWAVE_TICK)));
         int colour = GuardianRenderTypes.argb(1F, 0.08F + swell * 0.45F, 0.04F, 0.35F + swell * 0.6F);
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotation(t * 0.03F));
+        pose.rotate(Axis.YP.rotation(t * 0.03F));
         pose.scale(size, size, size);
         collector.submitCustomGeometry(pose, GuardianRenderTypes.additiveColor(), (corePose, buffer) -> {
             for (ObjModel.Quad quad : sphere) {

@@ -53,7 +53,7 @@ public final class EnergyPylonRenderer implements BlockEntityRenderer<EnergyPylo
         pose.translate(0.5, state.onTop ? 1.5 : -0.5, 0.5);
         pose.scale(0.35F, 0.35F, 0.35F);
         pose.pushPose();
-        pose.mulPose(new Quaternionf().rotationAxis((float) Math.toRadians(state.time * 1.5F), new Vector3f(0.3F, 1, -0.4F).normalize()));
+        pose.rotate(new Quaternionf().rotationAxis((float) Math.toRadians(state.time * 1.5F), new Vector3f(0.3F, 1, -0.4F).normalize()));
         collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE),
                 (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, sphere, 0, 0, -1, light, true));
         pose.popPose();

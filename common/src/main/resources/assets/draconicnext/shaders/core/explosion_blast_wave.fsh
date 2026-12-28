@@ -1,16 +1,17 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next detonation blast ring (docs/next/visuals.md): a band of burning debris around the equator of a
 // flattened sphere that cools to smoke as it spreads. texCoord0.x runs around (seamless at 0/1), texCoord0.y pole to
 // pole. params.x = time in units of 10 ticks, seamless on a 100 unit wrap. params.y = scale (0..1 over the ring's
 // life). params.z = alpha.
-in vec2 texCoord0;
-in vec3 params;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 void main() {
     float time = params.x;
@@ -38,5 +39,5 @@ void main() {
     if (alpha <= 0.004) {
         discard;
     }
-    fragColor = deFogBlend(vec4(colour, alpha));
+    deOutput(deFogBlend(vec4(colour, alpha)));
 }

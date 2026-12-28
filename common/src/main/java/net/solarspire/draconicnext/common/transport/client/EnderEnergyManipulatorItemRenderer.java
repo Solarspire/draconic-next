@@ -49,9 +49,9 @@ public final class EnderEnergyManipulatorItemRenderer implements SpecialModelRen
         if (!ShaderSettings.useShaders()) return;
         SkullModelBase.State state = new SkullModelBase.State();
         collector.submitModel(model, state, pose, DEShaders.REACTOR_SHIELD_TYPE, DEShaders.bits(0.07F),
-                DEShaders.bits(DEShaders.wrap(ticks / -80D, SHIMMER_PERIOD)), -1, null, 0, null);
+                DEShaders.bits(DEShaders.wrap(ticks / -80D, SHIMMER_PERIOD)), -1, null, 0);
         collector.submitModel(model, state, pose, DEShaders.REACTOR_SHIELD_TYPE, DEShaders.bits(0.03F),
-                DEShaders.bits(DEShaders.wrap(ticks / 120D, SHIMMER_PERIOD)), -1, null, 0, null);
+                DEShaders.bits(DEShaders.wrap(ticks / 120D, SHIMMER_PERIOD)), -1, null, 0);
     }
 
     @Override public void getExtents(Consumer<Vector3fc> output) {

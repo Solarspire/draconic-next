@@ -2,17 +2,17 @@ package net.solarspire.draconicnext.common.reactor.client;
 
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
 import net.solarspire.draconicnext.common.client.shader.ShaderSettings;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.RenderTargetDescriptor;
 import com.mojang.blaze3d.resource.ResourceHandle;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelTargetBundle;
@@ -45,7 +45,7 @@ public final class ReactorCollapsePass {
     /** One frame's values, gathered while the frame graph is built. */
     private record Frame(Matrix4f invViewProj, float[] values) {}
 
-    /** {@code LevelRenderer.addAlwaysOnTopPass} head: adds the pass when there is anything to draw. */
+    /** {@code LevelRenderer.addMainPass} tail: adds the pass when there is anything to draw. */
     public static void addToFrame(FrameGraphBuilder graph, LevelTargetBundle targets) {
         if (!ReactorCollapse.active() || !ShaderSettings.useShaders()) return;
         Frame frame = prepare(DEShaders.partialTick());
@@ -56,7 +56,7 @@ public final class ReactorCollapsePass {
         targets.main = pass.readsAndWrites(targets.main);
         ResourceHandle<RenderTarget> mainHandle = targets.main;
         ResourceHandle<RenderTarget> scene = pass.createsInternal("draconicnext_collapse_scene",
-                new RenderTargetDescriptor(main.width, main.height, false, CLEAR, main.getColorTexture().getFormat()));
+                new RenderTargetDescriptor(main.width, main.height, new RenderTargetDescriptor.TextureProperties(CLEAR, main.getColorTexture().getFormat()), null));
         pass.executes(() -> execute(mainHandle.get(), scene.get(), frame));
     }
 
@@ -129,11 +129,11 @@ public final class ReactorCollapsePass {
         }
         var samplers = RenderSystem.getSamplerCache();
         try (RenderPass pass = encoder.createRenderPass(() -> "Draconic Next reactor collapse", main.getColorTextureView(), Optional.empty())) {
-            pass.setPipeline(DEShaders.REACTOR_COLLAPSE);
+            pass.setPipeline(RenderSystem.getCompiledPipeline(DEShaders.REACTOR_COLLAPSE));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("CollapseInfo", buffer);
-            pass.bindTexture("SceneSampler", scene.getColorTextureView(), samplers.getClampToEdge(FilterMode.LINEAR));
-            pass.bindTexture("DepthSampler", main.getDepthTextureView(), samplers.getClampToEdge(FilterMode.NEAREST));
+            pass.setUniform("SceneSampler", scene.getColorTextureView(), samplers.getClampToEdge(FilterMode.LINEAR));
+            pass.setUniform("DepthSampler", main.getDepthTextureView(), samplers.getClampToEdge(FilterMode.NEAREST));
             pass.draw(3, 1, 0, 0);
         }
         ubo.rotate();

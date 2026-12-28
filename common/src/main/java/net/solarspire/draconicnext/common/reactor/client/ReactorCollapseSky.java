@@ -2,9 +2,11 @@ package net.solarspire.draconicnext.common.reactor.client;
 
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.joml.Vector4f;
+import org.joml.Vector4fc;
 
 /**
  * Sky and fog colours under a reactor collapse (docs/next/explosion.md, "Stellar collapse"), applied to vanilla's own sky
@@ -20,13 +22,13 @@ public final class ReactorCollapseSky {
     public static void sky(SkyRenderState state, float partialTick) {
         var sky = ReactorCollapse.sky(partialTick);
         if (sky == null) return;
-        int colour = state.skyColor;
-        float[] rgb = shift(ARGB.redFloat(colour), ARGB.greenFloat(colour), ARGB.blueFloat(colour), sky, 1);
-        state.skyColor = ARGB.colorFromFloat(ARGB.alphaFloat(colour), rgb[0], rgb[1], rgb[2]);
+        Vector3fc colour = state.skyColor;
+        float[] rgb = shift(colour.x(), colour.y(), colour.z(), sky, 1);
+        state.skyColor = new Vector3f(rgb[0], rgb[1], rgb[2]);
         state.starBrightness *= 1 - sky.starDim();
-        int sunrise = state.sunriseAndSunsetColor;
+        Vector4fc sunrise = state.sunriseAndSunsetColor;
         float keep = 1 - Math.max(sky.tint(), sky.flash());
-        state.sunriseAndSunsetColor = ARGB.color(Math.round(ARGB.alpha(sunrise) * Mth.clamp(keep, 0, 1)), sunrise & 0xFFFFFF);
+        state.sunriseAndSunsetColor = new Vector4f(sunrise.x(), sunrise.y(), sunrise.z(), sunrise.w() * Mth.clamp(keep, 0, 1));
     }
 
     /** {@code FogRenderer.setupFog} return: the fog follows the sky a little more softly. */

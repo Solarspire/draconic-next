@@ -4,19 +4,21 @@ import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.ClientRegistrar;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
 import net.solarspire.draconicnext.common.mixin.client.RenderTypeInvoker;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.Vec3;
+import java.util.List;
 
 /**
  * Fusion crafting pipelines. {@link #CRYSTAL} and {@link #ARC} run on vanilla's {@code rendertype_lightning} shaders
@@ -30,18 +32,15 @@ public final class FusionShaders {
     public static final RenderPipeline CRYSTAL = vanilla("fusion_crystal", BlendFunction.TRANSLUCENT, DepthStencilState.DEFAULT);
     /** Lightning arcs: additive, depth tested, no depth write. */
     public static final RenderPipeline ARC = vanilla("fusion_arc", BlendFunction.LIGHTNING, TEST_NO_WRITE);
-    public static final RenderPipeline FLARE = DEShaders.withFog(RenderPipeline.builder()
+    public static final RenderPipeline FLARE = DEShaders.translucent(() -> DEShaders.withFog(RenderPipeline.builder()
             .withLocation(DraconicNext.id("pipeline/fusion_flare"))
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withVertexShader(DraconicNext.id("core/de_fx"))
             .withFragmentShader(DraconicNext.id("core/fusion_flare"))
             .withVertexBinding(0, DEShaders.FX3)
             .withShaderDefine("DE_PARAM2")
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-            .withDepthStencilState(TEST_NO_WRITE)
-            .withCull(false))
-            .build();
+            .withCull(false)), BlendFunction.LIGHTNING, TEST_NO_WRITE);
     public static final RenderType CRYSTAL_TYPE = type("fusion_crystal", CRYSTAL);
     public static final RenderType ARC_TYPE = type("fusion_arc", ARC);
     public static final RenderType FLARE_TYPE = type("fusion_flare", FLARE);
@@ -49,30 +48,33 @@ public final class FusionShaders {
     private FusionShaders() {}
 
     static void register(ClientRegistrar registrar) {
-        registrar.renderPipeline(CRYSTAL);
-        registrar.renderPipeline(ARC);
-        registrar.renderPipeline(FLARE);
+        for (RenderPipeline pipeline : List.of(CRYSTAL, ARC, FLARE)) {
+            registrar.renderPipeline(pipeline);
+            OitPipelineSet oit = DEShaders.oit(pipeline);
+            if (oit != null) {
+                registrar.renderPipeline(oit.depthBoundsPipeline());
+                registrar.renderPipeline(oit.transmittancePipeline());
+                registrar.renderPipeline(oit.accumulatePipeline());
+            }
+        }
     }
 
     private static RenderPipeline vanilla(String name, BlendFunction blend, DepthStencilState depth) {
-        return RenderPipeline.builder()
+        return DEShaders.translucent(() -> RenderPipeline.builder()
                 .withLocation(DraconicNext.id("pipeline/" + name))
                 .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                 .withBindGroupLayout(BindGroupLayouts.FOG)
                 .withVertexShader("core/rendertype_lightning")
                 .withFragmentShader("core/rendertype_lightning")
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                .withColorTargetState(new ColorTargetState(blend))
-                .withDepthStencilState(depth)
-                .withCull(false)
-                .build();
+                .withCull(false), blend, depth);
     }
 
     private static RenderType type(String name, RenderPipeline pipeline) {
         return DERenderTypes.afterTerrain(RenderTypeInvoker.draconicnext$create(DraconicNext.MOD_ID + ":" + name,
-                RenderSetup.builder(pipeline).sortOnUpload().createRenderSetup()));
+                DEShaders.setup(pipeline).sortOnUpload().createRenderSetup()));
     }
 
     /** A camera-facing core glow of half size {@code radius} at {@code centre} (flare core mode). */

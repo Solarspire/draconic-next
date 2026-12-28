@@ -45,11 +45,11 @@ public final class ReactorComponentRenderer implements BlockEntityRenderer<React
     /** Turns a north-facing model to {@code facing}. */
     static void orient(PoseStack pose, Direction facing) {
         switch (facing) {
-            case SOUTH -> pose.mulPose(Axis.YP.rotationDegrees(180));
-            case EAST -> pose.mulPose(Axis.YP.rotationDegrees(-90));
-            case WEST -> pose.mulPose(Axis.YP.rotationDegrees(90));
-            case UP -> pose.mulPose(Axis.XP.rotationDegrees(90));
-            case DOWN -> pose.mulPose(Axis.XP.rotationDegrees(-90));
+            case SOUTH -> pose.rotate(Axis.YP.rotationDegrees(180));
+            case EAST -> pose.rotate(Axis.YP.rotationDegrees(-90));
+            case WEST -> pose.rotate(Axis.YP.rotationDegrees(90));
+            case UP -> pose.rotate(Axis.XP.rotationDegrees(90));
+            case DOWN -> pose.rotate(Axis.XP.rotationDegrees(-90));
             case NORTH -> { }
         }
     }

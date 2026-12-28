@@ -51,7 +51,7 @@ public final class ArrowShockwaveRenderer extends EntityRenderer<ArrowShockwave,
         state.expired = entity.expired();
     }
 
-    @Override public boolean shouldRender(ArrowShockwave entity, Frustum frustum, double x, double y, double z) { return true; }
+    @Override public boolean shouldRender(ArrowShockwave entity, Frustum frustum, double x, double y, double z, float partialTicks) { return true; }
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
@@ -76,7 +76,7 @@ public final class ArrowShockwaveRenderer extends EntityRenderer<ArrowShockwave,
     private void shell(PoseStack pose, SubmitNodeCollector collector, float spin, float width, float height, int colour) {
         if (width <= 0F || (colour >>> 24) == 0) return;
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotation(spin));
+        pose.rotate(Axis.YP.rotation(spin));
         pose.scale(width, height, width);
         collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (shellPose, buffer) -> {
             for (ObjModel.Quad quad : sphere) {

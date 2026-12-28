@@ -205,7 +205,8 @@ public final class ReactorModels {
     }
     private static void part(SubmitNodeCollector collector, ModelPart part, PoseStack pose, RenderType type, int light, int overlay, int tint,
             ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
-        collector.submitModelPart(part, pose, type, light, overlay, null, tint, crumbling);
+        collector.submitModelPart(part, pose, type, light, overlay, null, tint, 0);
+        if (crumbling != null) collector.order(1).submitCrumblingOverlay(part, pose, type, light, overlay, tint, crumbling);
     }
 
     /** Frame, then each hub and rotor about the spin axis at its own rate, then the focus ring. */
@@ -218,18 +219,18 @@ public final class ReactorModels {
         spun(collector, OUTER_ROTOR, pose, rotation * OUTER_ROTOR_RATE, glow, tint, overlay, crumbling);
         spun(collector, INNER_ROTOR, pose, rotation * INNER_ROTOR_RATE, glow, tint, overlay, crumbling);
         pose.pushPose();
-        pose.mulPose(Axis.XP.rotationDegrees(90));
+        pose.rotate(Axis.XP.rotationDegrees(90));
         // Seats the ring on the frame's front face.
         pose.translate(0, -0.58F, 0);
         pose.scale(0.95F, 0.95F, 0.95F);
-        pose.mulPose(Axis.YP.rotationDegrees(ringRotation));
+        pose.rotate(Axis.YP.rotationDegrees(ringRotation));
         ring(pose, collector, -45 - 20 * ease(brightness), brightness, light, overlay);
         pose.popPose();
     }
     private static void spun(SubmitNodeCollector collector, ModelPart part, PoseStack pose, float degrees, int light, int tint, int overlay,
             ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
         pose.pushPose();
-        pose.mulPose(Axis.ZP.rotationDegrees(degrees));
+        pose.rotate(Axis.ZP.rotationDegrees(degrees));
         part(collector, part, pose, STABILIZER, light, overlay, tint, crumbling);
         pose.popPose();
     }
@@ -241,7 +242,7 @@ public final class ReactorModels {
         for (int i = 0; i < 4; i++) {
             pose.pushPose();
             pose.translate(EMITTER_PIVOTS[i][0] / 16F, EMITTER_PIVOTS[i][1] / 16F, EMITTER_PIVOTS[i][2] / 16F);
-            pose.mulPose(EMITTER_AXES[i].rotationDegrees(emitterRotation));
+            pose.rotate(EMITTER_AXES[i].rotationDegrees(emitterRotation));
             pose.scale(0.5F, 0.5F, 0.5F);
             part(collector, EMITTERS[i], pose, RING, glow, overlay, tint, null);
             pose.popPose();
@@ -252,7 +253,7 @@ public final class ReactorModels {
     public static void injector(PoseStack pose, SubmitNodeCollector collector, float brightness, int light, int overlay,
             ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
         pose.pushPose();
-        pose.mulPose(Axis.XP.rotationDegrees(90));
+        pose.rotate(Axis.XP.rotationDegrees(90));
         part(collector, INJECTOR_FRAME, pose, INJECTOR, light, overlay, -1, crumbling);
         part(collector, INJECTOR_ELEMENTS, pose, INJECTOR, glowLight(light, brightness), overlay, glowTint(brightness, 0.4F), crumbling);
         pose.popPose();
@@ -274,7 +275,7 @@ public final class ReactorModels {
             }
             case "focus_ring" -> {
                 pose.pushPose();
-                pose.mulPose(Axis.ZP.rotationDegrees(90));
+                pose.rotate(Axis.ZP.rotationDegrees(90));
                 ring(pose, collector, -40, 1, light, overlay);
                 pose.popPose();
             }

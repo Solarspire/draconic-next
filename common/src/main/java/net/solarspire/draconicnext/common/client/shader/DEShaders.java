@@ -4,26 +4,32 @@ import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.ClientRegistrar;
 import net.solarspire.draconicnext.common.client.render.DERenderTypes;
 import net.solarspire.draconicnext.common.mixin.client.RenderTypeInvoker;
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BindGroupLayout;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Supplier;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Blaze3D pipelines for the Draconic Next effect shaders ({@code docs/next/visuals.md}). The fragment shaders live under
@@ -49,6 +55,10 @@ import java.util.List;
  * World pipelines carry the vanilla {@code Fog} bind group and define {@code DE_FOG}, so every effect fades into
  * distance, environmental and darkness fog like vanilla geometry ({@code shaders/include/de_fog.glsl}); GUI pipelines
  * leave fog out.
+ * <p>
+ * Every translucent world pipeline also has an improved transparency (order-independent transparency) set
+ * ({@link #translucent}, {@link #oit}): with the option on, vanilla draws all translucent geometry through those, and the
+ * fragment shaders write through {@code shaders/include/de_output.glsl}, which handles the three OIT phases.
  * <p>
  * Pipelines compile lazily on first use on every loader; NeoForge also registers {@link #pipelines()} through
  * {@link ClientRegistrar#renderPipeline} so they are validated with the vanilla shaders at resource load.
@@ -95,11 +105,10 @@ public final class DEShaders {
     public static final VertexFormat ENERGY_CORE_FORMAT = FX3N;
 
     private static final List<RenderPipeline> PIPELINES = new ArrayList<>();
+    private static final Map<RenderPipeline, OitPipelineSet> OIT = new IdentityHashMap<>();
     private static final DepthStencilState TEST_NO_WRITE = new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false);
     private static final ColorTargetState TRANSLUCENT = new ColorTargetState(BlendFunction.TRANSLUCENT);
     private static final ColorTargetState ADDITIVE = new ColorTargetState(BlendFunction.LIGHTNING);
-    /** Emission in rgb plus coverage in alpha: glowing smoke that both lights and dims what lies behind it. */
-    private static final ColorTargetState PREMULTIPLIED = new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA);
     /** How far the guardian shield shell stands off the model surface, in blocks. */
     public static final float SHIELD_INFLATE = 0.03F;
     private static final Identifier GUARDIAN_SKIN = DraconicNext.id("textures/entity/chaos_guardian.png");
@@ -123,8 +132,8 @@ public final class DEShaders {
     public static final RenderPipeline REACTOR_CORE = register(world("reactor_core", FXN, "reactor")
             .withDepthStencilState(DepthStencilState.DEFAULT).withCull(false).build());
     /** {@code reactor_shield}: additive containment corona (and the Ender Energy Manipulator shimmer); front faces only. */
-    public static final RenderPipeline REACTOR_SHIELD = register(world("reactor_shield", FXN, "reactor_shield")
-            .withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).build());
+    public static final RenderPipeline REACTOR_SHIELD = translucent(() -> world("reactor_shield", FXN, "reactor_shield"), BlendFunction.LIGHTNING,
+            TEST_NO_WRITE);
     /** {@code reactor_beam_e/i/o}: injector, stabilizer field and extraction beams; one-sided tubes seen from both sides. */
     public static final RenderPipeline REACTOR_BEAM_E = register(reactorBeam("reactor_beam_e"));
     public static final RenderPipeline REACTOR_BEAM_I = register(reactorBeam("reactor_beam_i"));
@@ -137,10 +146,10 @@ public final class DEShaders {
      * {@code reactor_corona} / {@code reactor_accretion}: the collapsing core's corona (camera-facing) and accretion ring
      * (flat, in the stabilizer plane); additive, depth tested, two-sided.
      */
-    public static final RenderPipeline REACTOR_CORONA = register(world("reactor_corona", FX3, "reactor_corona")
-            .withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).withCull(false).build());
-    public static final RenderPipeline REACTOR_ACCRETION = register(world("reactor_accretion", FX3, "reactor_accretion")
-            .withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).withCull(false).build());
+    public static final RenderPipeline REACTOR_CORONA = translucent(() -> world("reactor_corona", FX3, "reactor_corona").withCull(false),
+            BlendFunction.LIGHTNING, TEST_NO_WRITE);
+    public static final RenderPipeline REACTOR_ACCRETION = translucent(() -> world("reactor_accretion", FX3, "reactor_accretion").withCull(false),
+            BlendFunction.LIGHTNING, TEST_NO_WRITE);
     /**
      * {@code post/reactor_collapse}: the reactor collapse screen pass ({@code ReactorCollapsePass}), a full-screen triangle
      * over a copy of the level image ({@code SceneSampler}) and the level depth ({@code DepthSampler}) with the per-frame
@@ -150,51 +159,51 @@ public final class DEShaders {
             .withLocation(DraconicNext.id("pipeline/reactor_collapse"))
             .withVertexShader("core/screenquad")
             .withFragmentShader(DraconicNext.id("post/reactor_collapse"))
-            .withBindGroupLayout(BindGroupLayout.builder().withSampler("SceneSampler").withSampler("DepthSampler")
+            .withBindGroupLayout(BindGroupLayout.builder().withUniform("SceneSampler", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("DepthSampler", UniformType.COMBINED_IMAGE_SAMPLER)
                     .withUniform("CollapseInfo", UniformType.UNIFORM_BUFFER).build())
             .build());
 
     /** Draconic Next {@code chaos_tether}: guardian crystal to guardian link, additive camera-facing ribbon. */
-    public static final RenderPipeline CHAOS_TETHER = register(world("chaos_tether", FX3, "chaos_tether")
-            .withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).withCull(false).build());
+    public static final RenderPipeline CHAOS_TETHER = translucent(() -> world("chaos_tether", FX3, "chaos_tether").withCull(false),
+            BlendFunction.LIGHTNING, TEST_NO_WRITE);
 
     /** Draconic Next {@code chaos_siphon}: Chaos Crystal to charging guardian, translucent camera-facing ribbon. */
-    public static final RenderPipeline CHAOS_SIPHON = register(world("chaos_siphon", FX3, "chaos_siphon")
-            .withColorTargetState(TRANSLUCENT).withDepthStencilState(TEST_NO_WRITE).withCull(false).build());
+    public static final RenderPipeline CHAOS_SIPHON = translucent(() -> world("chaos_siphon", FX3, "chaos_siphon").withCull(false),
+            BlendFunction.TRANSLUCENT, TEST_NO_WRITE);
 
     /**
      * {@code de_glow}: additive textured glow sprites, beams and shells ({@link DERenderTypes#glow}); vanilla block vertex
      * format, texture x vertex colour added in proportion to alpha, faded by fog.
      */
-    public static final RenderPipeline GLOW = register(withFog(RenderPipeline.builder()
+    public static final RenderPipeline GLOW = translucent(() -> withFog(RenderPipeline.builder()
             .withLocation(DraconicNext.id("pipeline/glow"))
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withVertexShader(DraconicNext.id("core/de_glow"))
             .withFragmentShader(DraconicNext.id("core/de_glow"))
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withVertexBinding(0, DefaultVertexFormat.BLOCK)
             .withPrimitiveTopology(PrimitiveTopology.QUADS))
-            .withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).withCull(false).build());
+            .withCull(false), BlendFunction.LIGHTNING, TEST_NO_WRITE);
     /**
      * {@code de_particle}: the shader particles ({@code ShaderParticle}): procedural plasma embers, sparks and smoke on the
      * vanilla particle vertex format (data packed into UV0, colour and the light slot; the lightmap shades the smoke).
      * Premultiplied emission + coverage, depth tested, no depth write.
      */
-    public static final RenderPipeline SHADER_PARTICLE = register(withFog(RenderPipeline.builder()
+    public static final RenderPipeline SHADER_PARTICLE = translucent(() -> withFog(RenderPipeline.builder()
             .withLocation(DraconicNext.id("pipeline/shader_particle"))
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withVertexShader(DraconicNext.id("core/de_particle"))
             .withFragmentShader(DraconicNext.id("core/de_particle"))
             .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
             .withVertexBinding(0, DefaultVertexFormat.PARTICLE)
             .withPrimitiveTopology(PrimitiveTopology.QUADS))
-            .withColorTargetState(PREMULTIPLIED).withDepthStencilState(TEST_NO_WRITE).withCull(false).build());
+            .withCull(false), BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA, TEST_NO_WRITE);
 
     /** {@code energy_core}: opaque geodesic energy core sphere. */
     public static final RenderPipeline ENERGY_CORE = register(energyCore("energy_core").withDepthStencilState(DepthStencilState.DEFAULT).build());
     /** {@code energy_core} with {@code DE_CORE_SHELL}: additive rim and lattice shell around the core. */
-    public static final RenderPipeline ENERGY_CORE_SHELL = register(energyCore("energy_core_shell").withShaderDefine("DE_CORE_SHELL")
-            .withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).build());
+    public static final RenderPipeline ENERGY_CORE_SHELL = translucent(() -> energyCore("energy_core_shell").withShaderDefine("DE_CORE_SHELL"),
+            BlendFunction.LIGHTNING, TEST_NO_WRITE);
 
     // endregion
     // region GUI pipelines (no depth, alpha blend, no culling)
@@ -209,7 +218,7 @@ public final class DEShaders {
     public static final RenderPipeline GUI_COLOR = register(RenderPipeline.builder()
             .withLocation(DraconicNext.id("pipeline/gui_color"))
             .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withVertexShader("core/gui")
             .withFragmentShader("core/gui")
             .withColorTargetState(TRANSLUCENT)
@@ -220,7 +229,7 @@ public final class DEShaders {
     public static final RenderPipeline GUI_TEXTURED = register(RenderPipeline.builder()
             .withLocation(DraconicNext.id("pipeline/gui_textured"))
             .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withVertexShader("core/position_tex_color")
             .withFragmentShader("core/position_tex_color")
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
@@ -299,7 +308,7 @@ public final class DEShaders {
     private static RenderPipeline.Builder effect(String name, VertexFormat format, String fragment) {
         RenderPipeline.Builder builder = RenderPipeline.builder()
                 .withLocation(DraconicNext.id("pipeline/" + name))
-                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                 .withVertexShader(DraconicNext.id("core/de_fx"))
                 .withFragmentShader(DraconicNext.id("core/" + fragment))
                 .withVertexBinding(0, format)
@@ -325,7 +334,7 @@ public final class DEShaders {
     private static RenderPipeline.Builder energyCore(String name) {
         return withFog(RenderPipeline.builder()
                 .withLocation(DraconicNext.id("pipeline/" + name))
-                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                 .withVertexShader(DraconicNext.id("core/energy_core"))
                 .withFragmentShader(DraconicNext.id("core/energy_core"))
                 .withVertexBinding(0, ENERGY_CORE_FORMAT)
@@ -335,12 +344,12 @@ public final class DEShaders {
 
     /** Reactor detonation parts: two-sided flattened spheres, alpha blended. */
     private static RenderPipeline beam(String name) {
-        return world(name, FX3, name).withColorTargetState(TRANSLUCENT).withDepthStencilState(TEST_NO_WRITE).build();
+        return translucent(() -> world(name, FX3, name), BlendFunction.TRANSLUCENT, TEST_NO_WRITE);
     }
 
     /** Reactor beams: one-sided tubes seen from both sides, premultiplied emission and coverage. */
     private static RenderPipeline reactorBeam(String name) {
-        return world(name, FX3N, name).withColorTargetState(PREMULTIPLIED).withDepthStencilState(TEST_NO_WRITE).withCull(false).build();
+        return translucent(() -> world(name, FX3N, name).withCull(false), BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA, TEST_NO_WRITE);
     }
 
     private static RenderPipeline.Builder gui(String name, VertexFormat format, String fragment) {
@@ -349,23 +358,64 @@ public final class DEShaders {
 
     /** The guardian shield shell: {@link #FXN}, inflated, front faces only, depth tested without writing, masked by the skin. */
     private static RenderPipeline guardianShield(String name, String mode) {
-        return world(name, FXN, "guardian_shield").withShaderDefine(mode).withShaderDefine("DE_INFLATE", SHIELD_INFLATE)
-                .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1).withColorTargetState(TRANSLUCENT).withDepthStencilState(TEST_NO_WRITE)
-                .withCull(true).build();
+        return translucent(() -> world(name, FXN, "guardian_shield").withShaderDefine(mode).withShaderDefine("DE_INFLATE", SHIELD_INFLATE)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1).withCull(true), BlendFunction.TRANSLUCENT, TEST_NO_WRITE);
     }
 
     private static RenderSetup.RenderSetupBuilder guardianShieldSetup(RenderPipeline pipeline) {
-        return RenderSetup.builder(pipeline).withTexture("Sampler0", GUARDIAN_SKIN).withTexture("Sampler1", GUARDIAN_EYES);
+        return setup(pipeline).withTexture("Sampler0", GUARDIAN_SKIN).withTexture("Sampler1", GUARDIAN_EYES);
     }
 
     private static RenderPipeline register(RenderPipeline pipeline) {
-        PIPELINES.add(pipeline);
+        if (!PIPELINES.contains(pipeline)) PIPELINES.add(pipeline);
         return pipeline;
+    }
+
+    /**
+     * A translucent world pipeline and its improved transparency set ({@link #oit}). {@code base} builds everything but
+     * the colour target and depth state; it is called once per pipeline, since a snippet shares its builder's arrays and
+     * one builder cannot serve two pipelines. The OIT phases test depth like vanilla's ({@code GREATER_THAN_OR_EQUAL}, no
+     * write) unless {@code depth} always passes, and pick the shader blend mode from {@code blend}
+     * ({@code shaders/include/de_output.glsl}): {@link BlendFunction#LIGHTNING} is additive ({@code OIT_ADDITIVE}),
+     * {@link BlendFunction#TRANSLUCENT_PREMULTIPLIED_ALPHA} premultiplied ({@code DE_PREMULTIPLIED}), anything else alpha
+     * blended. All four pipelines are registered for validation ({@link #pipelines()}).
+     */
+    public static RenderPipeline translucent(Supplier<RenderPipeline.Builder> base, BlendFunction blend, DepthStencilState depth) {
+        RenderPipeline pipeline = register(base.get().withColorTargetState(new ColorTargetState(blend)).withDepthStencilState(depth).build());
+        String path = pipeline.getLocation().getPath();
+        String name = path.substring(path.lastIndexOf('/') + 1);
+        boolean depthTest = depth.depthTest() != CompareOp.ALWAYS_PASS;
+        RenderPipeline depthBounds = oitPhase(base, blend, RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET, "oit_depth_bounds_" + name, depthTest);
+        RenderPipeline transmittance = oitPhase(base, blend, RenderPipelines.OIT_TRANSMITTANCE_SNIPPET, "oit_transmittance_" + name, depthTest);
+        RenderPipeline accumulate = oitPhase(base, blend, RenderPipelines.OIT_ACCUMULATE_SNIPPET, "oit_accumulate_" + name, depthTest);
+        OIT.put(pipeline, new OitPipelineSet(depthBounds, transmittance, accumulate));
+        return pipeline;
+    }
+
+    /** The improved transparency set of a {@link #translucent} pipeline, or null for opaque and GUI pipelines. */
+    public static @Nullable OitPipelineSet oit(RenderPipeline pipeline) { return OIT.get(pipeline); }
+
+    private static RenderPipeline oitPhase(Supplier<RenderPipeline.Builder> base, BlendFunction blend, RenderPipeline.Snippet phase, String name,
+            boolean depthTest) {
+        RenderPipeline.Builder shared = base.get();
+        if (blend.equals(BlendFunction.LIGHTNING)) shared.withShaderDefine("OIT_ADDITIVE");
+        else if (blend.equals(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)) shared.withShaderDefine("DE_PREMULTIPLIED");
+        RenderPipeline.Builder builder = RenderPipeline.builder(shared.buildSnippet(), phase).withLocation(DraconicNext.id("pipeline/" + name));
+        if (!depthTest) builder.withDepthStencilState(Optional.empty());
+        return register(builder.build());
     }
 
     /** Translucent types draw after translucent terrain ({@link DERenderTypes#afterTerrain}). */
     private static RenderType type(String name, RenderPipeline pipeline, boolean translucent) {
-        return type(name, RenderSetup.builder(pipeline), translucent);
+        return type(name, setup(pipeline), translucent);
+    }
+
+    /** A render setup for {@code pipeline} with its improved transparency set, if it has one. */
+    public static RenderSetup.RenderSetupBuilder setup(RenderPipeline pipeline) {
+        RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline);
+        OitPipelineSet oit = OIT.get(pipeline);
+        if (oit != null) setup.setOitPipelines(oit);
+        return setup;
     }
 
     private static RenderType type(String name, RenderSetup.RenderSetupBuilder setup, boolean translucent) {

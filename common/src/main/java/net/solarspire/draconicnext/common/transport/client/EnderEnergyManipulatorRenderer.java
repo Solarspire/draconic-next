@@ -43,7 +43,7 @@ public final class EnderEnergyManipulatorRenderer extends EntityRenderer<EnderEn
     @Override public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
         pose.translate(0, Math.sin(state.ageInTicks / 14D) * .12, 0);
-        pose.mulPose(Axis.YP.rotationDegrees(state.ageInTicks * 1.6f));
+        pose.rotate(Axis.YP.rotationDegrees(state.ageInTicks * 1.6f));
         if (state.feeding) {
             float throb = 1 + .08f * (float) Math.sin(state.ageInTicks / 4D);
             pose.scale(throb, throb, throb);

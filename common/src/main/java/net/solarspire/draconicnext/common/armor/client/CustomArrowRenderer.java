@@ -54,10 +54,10 @@ public final class CustomArrowRenderer extends EntityRenderer<CustomArrow, Custo
 
     @Override public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(state.yRot - 90F));
-        pose.mulPose(Axis.ZP.rotationDegrees(state.xRot));
-        if (state.shake > 0) pose.mulPose(Axis.ZP.rotationDegrees(-Mth.sin(state.shake * 3F) * state.shake));
-        pose.mulPose(Axis.YP.rotationDegrees(-90F));
+        pose.rotate(Axis.YP.rotationDegrees(state.yRot - 90F));
+        pose.rotate(Axis.ZP.rotationDegrees(state.xRot));
+        if (state.shake > 0) pose.rotate(Axis.ZP.rotationDegrees(-Mth.sin(state.shake * 3F) * state.shake));
+        pose.rotate(Axis.YP.rotationDegrees(-90F));
         float scale = 0.3F * state.size;
         pose.scale(scale, scale, scale);
         int light = state.lightCoords;

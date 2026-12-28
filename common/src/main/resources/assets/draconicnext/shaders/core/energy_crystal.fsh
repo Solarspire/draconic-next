@@ -1,16 +1,17 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <draconicnext:de_noise.glsl>
-#moj_import <draconicnext:de_fog.glsl>
+#include <draconicnext:de_noise.glsl>
+#include <draconicnext:de_fog.glsl>
 
 // Draconic Next energy crystal (docs/next/visuals.md): luminous veins flowing through a faceted body.
 // params.x = time in units of 50 ticks, seamless on a 300 unit wrap. params.y = distance fade (0 near, 1 far: settle to
 // the palette's mid colour). params.z = tier: 0 basic, 1 wyvern, 2 draconic, 3 chaotic. viewPosition adds parallax.
-in vec2 texCoord0;
-in vec3 params;
-in vec3 viewPosition;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) in vec3 params;
+layout(location = 3) in vec3 viewPosition;
 
-out vec4 fragColor;
+#include <draconicnext:de_output.glsl>
 
 // Per tier: deep body, glowing mid tone, hot vein colour.
 const vec3 DEEP[4] = vec3[](vec3(0.01, 0.07, 0.12), vec3(0.08, 0.01, 0.16), vec3(0.18, 0.03, 0.0), vec3(0.03, 0.0, 0.01));
@@ -36,5 +37,5 @@ void main() {
     float energy = 0.24 + 0.8 * veins + 0.1 * facets + 0.08 * breath + 0.12 * warp;
     vec3 colour = deRamp3(energy, DEEP[tier], MID[tier], HOT[tier]);
     colour = mix(colour, MID[tier] * 1.1, fade);
-    fragColor = deFogBlend(vec4(colour, 1.0));
+    deOutput(deFogBlend(vec4(colour, 1.0)));
 }

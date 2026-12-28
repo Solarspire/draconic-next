@@ -170,7 +170,7 @@ public final class DEEffects {
         if (radius <= 0 || (colour >>> 24) == 0) return;
         pose.pushPose();
         pose.translate(x, y, z);
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(spinDegrees));
+        pose.rotate(com.mojang.math.Axis.YP.rotationDegrees(spinDegrees));
         pose.scale(radius, radius, radius);
         collector.submitCustomGeometry(pose, DERenderTypes.emissive(texture), (matrix, buffer) -> {
             for (int i = 0; i < ICOSAHEDRON.length; i += 3) {
