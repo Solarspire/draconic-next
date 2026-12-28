@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -156,11 +157,12 @@ public final class ArmorRenderer {
         part.of(model).translateAndRotate(pose);
         submit(baked.mesh, part.limb, bent, pose, collector, RenderTypes.armorCutoutNoCull(baked.texture), light);
         // 26.3 folds glint into the base render type; trimmedArmorGlint is the remaining standalone armor glint pass.
-        if (foil) submit(baked.glint, part.limb, bent, pose, collector, RenderTypes.trimmedArmorGlint(), light);
+        // Order 1: after every armor base, whose depth it has to match.
+        if (foil) submit(baked.glint, part.limb, bent, pose, collector.order(1), RenderTypes.trimmedArmorGlint(), light);
         pose.popPose();
     }
     /** The bent pose is only read once the mesh is drawn, like the body it has to match; without one the mesh stays on the vanilla part. */
-    private static void submit(BendingMesh mesh, Limb limb, @Nullable ArmorPose bent, PoseStack pose, SubmitNodeCollector collector, RenderType type, int light) {
+    private static void submit(BendingMesh mesh, Limb limb, @Nullable ArmorPose bent, PoseStack pose, OrderedSubmitNodeCollector collector, RenderType type, int light) {
         if (mesh.quads().isEmpty()) return;
         collector.submitCustomGeometry(pose, type, (matrix, buffer) -> {
             PartPose part = bent == null ? null : bent.part(limb);

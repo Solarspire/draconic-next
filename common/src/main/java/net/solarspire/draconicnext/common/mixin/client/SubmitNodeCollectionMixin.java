@@ -19,14 +19,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Draws the Draconic Next effect render types ({@link DERenderTypes#isAfterTerrain}) in vanilla's after-terrain phase,
  * with translucent particles, instead of before translucent terrain, so water no longer blends over glows in front of it.
  * With improved transparency on, every translucent phase is the one OIT phase, so this changes nothing there.
+ * Custom geometry with a forced solid type (enchantment glint) goes to the solid phase, as vanilla does for models:
+ * glint has no OIT pipelines, so the game would crash drawing it in the OIT phase.
  */
 @Mixin(SubmitNodeCollection.class)
 public abstract class SubmitNodeCollectionMixin {
     @Inject(method = "submitCustomGeometry", at = @At("HEAD"), cancellable = true)
     private void draconicnext$effectsAfterTerrain(PoseStack poseStack, RenderType renderType, SubmitNodeCollector.CustomGeometryRenderer renderer,
             CallbackInfo callback) {
-        if (!DERenderTypes.isAfterTerrain(renderType)) return;
-        ((SubmitNodeCollection) (Object) this).afterTerrain.submit(new CustomFeatureRenderer.Submit(poseStack.last().copy(), renderType, renderer));
+        SubmitNodeCollection self = (SubmitNodeCollection) (Object) this;
+        FeatureRenderPhase<? super CustomFeatureRenderer.Submit> phase;
+        if (renderType.forceSolidModelPhase()) phase = self.solid;
+        else if (DERenderTypes.isAfterTerrain(renderType)) phase = self.afterTerrain;
+        else return;
+        phase.submit(new CustomFeatureRenderer.Submit(poseStack.last().copy(), renderType, renderer));
         callback.cancel();
     }
 
