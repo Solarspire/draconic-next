@@ -343,7 +343,7 @@ public abstract class PortWorldChecks {
         player.containerMenu = menu;
         require(menu.configureFlow(player, 9_000_000_000L, Long.MAX_VALUE) && menu.energy() == 9_000_000_000L && menu.capacity() == Long.MAX_VALUE, "Flow menu must preserve full signed-long rate values");
         require(!menu.configureFlow(player, -1, 2), "Flow menu must reject negative rates");
-        var loot = net.minecraft.world.level.block.Block.getDrops(gate.getBlockState(), level, pos, gate);
+        var loot = net.minecraft.world.level.block.Block.getDrops(gate.getBlockState(), level, pos, gate, null, ItemStack.EMPTY);
         var settings = loot.getFirst().get(content.flowSettings.get());
         require(settings != null && settings.low() == 9_000_000_000L && settings.high() == Long.MAX_VALUE
                 && settings.response() == net.solarspire.draconicnext.api.machine.FlowGateController.Response.SMOOTH, "Gate drops must preserve user-configured rates and response");
@@ -1165,7 +1165,7 @@ public abstract class PortWorldChecks {
             require(setting.getSignal(level, potPos, direction) == 13 && setting.getDirectSignal(level, potPos, direction) == 13,
                     "Potentiometer must publish selected weak and strong power on every side");
         }
-        var drops = net.minecraft.world.level.block.Block.getDrops(setting, level, potPos, null);
+        var drops = net.minecraft.world.level.block.Block.getDrops(setting, level, potPos, null, null, ItemStack.EMPTY);
         require(drops.size() == 1 && drops.getFirst().get(net.minecraft.core.component.DataComponents.BLOCK_STATE)
                 .properties().get("power").equals("13"), "Potentiometer loot must preserve its configured power");
         level.setBlock(potPos.below(), Blocks.AIR.defaultBlockState(), 3);
@@ -1606,7 +1606,7 @@ public abstract class PortWorldChecks {
         CrystalBlockEntity.tick(level, pos, crystal.getBlockState(), crystal);
         require(crystal.energy().amount() == rate && target.energy().amount() == 0, "Input crystal must pull from the attached native handler");
         level.setBlock(pos, level.getBlockState(pos).setValue(CrystalRelayBlock.OUTPUT, true), 3);
-        var drops = net.minecraft.world.level.block.Block.getDrops(crystal.getBlockState(), level, pos, crystal);
+        var drops = net.minecraft.world.level.block.Block.getDrops(crystal.getBlockState(), level, pos, crystal, null, ItemStack.EMPTY);
         require(drops.size() == 1 && drops.getFirst().get(net.minecraft.core.component.DataComponents.BLOCK_STATE)
                 .properties().get("output").equals("true"), "Direct crystal loot must preserve output mode");
         var restored = (CrystalBlockEntity) BlockEntity.loadStatic(pos, crystal.getBlockState(), crystal.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
@@ -1732,7 +1732,7 @@ public abstract class PortWorldChecks {
                 part.setRemoved();
                 part = (EnergyCorePartBlockEntity) BlockEntity.loadStatic(first, level.getBlockState(first), partTag, level.registryAccess());
                 level.setBlockEntity(part);
-                var drops = net.minecraft.world.level.block.Block.getDrops(part.getBlockState(), level, first, part);
+                var drops = net.minecraft.world.level.block.Block.getDrops(part.getBlockState(), level, first, part, null, ItemStack.EMPTY);
                 require(drops.size() == 1 && drops.getFirst().is(materials.get(first).getBlock().asItem()), "Breaking a phased part must drop the original material");
                 level.setBlock(first, Blocks.AIR.defaultBlockState(), 3);
                 require(!core.controller().active() && level.getBlockState(first).isAir(), "Broken part must deactivate core without resurrecting the removed block");
@@ -1939,7 +1939,7 @@ public abstract class PortWorldChecks {
                         && stabilizer.controllerPos().equals(centre) && level.getBlockState(member).getValue(EnergyStructureBlock.FORMED)
                         && level.getBlockState(member).getRenderShape() == net.minecraft.world.level.block.RenderShape.INVISIBLE,
                         "Ring members must hide and point at their centre across " + ringAxis);
-                var drops = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(member), level, member, level.getBlockEntity(member));
+                var drops = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(member), level, member, level.getBlockEntity(member), null, ItemStack.EMPTY);
                 require(drops.size() == 1 && drops.getFirst().is(stabilizerBlock.getBlock().asItem()), "A hidden ring member must drop its stabilizer");
             }
             require(EnergyStructureBlock.stabilizerCore(level, (EnergyStabilizerBlockEntity) level.getBlockEntity(ring.getFirst())) == null,
@@ -2472,7 +2472,7 @@ public abstract class PortWorldChecks {
         var tag = machine.saveWithFullMetadata(level.registryAccess()); machine.setRemoved();
         machine = (ParticleGeneratorBlockEntity) BlockEntity.loadStatic(pos, level.getBlockState(pos), tag, level.registryAccess()); level.setBlockEntity(machine);
         require(machine.settings().equals(configured), "Particle generator must retain configuration across NBT reload");
-        var drops = net.minecraft.world.level.block.Block.getDrops(machine.getBlockState(), level, pos, machine);
+        var drops = net.minecraft.world.level.block.Block.getDrops(machine.getBlockState(), level, pos, machine, null, ItemStack.EMPTY);
         require(drops.size() == 1 && configured.equals(drops.getFirst().get(DraconicNext.content().particleSettings.get())), "Particle generator loot must preserve configuration");
         machine.applyComponentsFromItemStack(drops.getFirst());
         require(machine.settings().equals(configured), "Placed particle-generator item must restore settings");

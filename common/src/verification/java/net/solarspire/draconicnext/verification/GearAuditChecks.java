@@ -83,7 +83,7 @@ public final class GearAuditChecks {
         // Nothing reaches a client: packets are dropped before the loader checks the connection for them.
         new ServerGamePacketListenerImpl(server, new Connection(PacketFlow.SERVERBOUND), player, CommonListenerCookie.createInitial(profile, false)) {
             @Override public void send(Packet<?> packet) {}
-        }.markClientLoaded();
+        }.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
         player.setGameMode(GameType.SURVIVAL);
         player.setPos(x, y, z);
         return player;

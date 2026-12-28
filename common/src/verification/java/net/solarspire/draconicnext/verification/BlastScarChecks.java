@@ -68,7 +68,7 @@ final class BlastScarChecks {
                 int sectionY = chunk.getSectionYFromSectionIndex(index);
                 for (int cell = 0; cell < ScarSection.CELLS; cell++) {
                     int qx = (chunk.getPos().getMinBlockX() >> 2) + (cell & 3), qz = (chunk.getPos().getMinBlockZ() >> 2) + (cell >> 2 & 3), qy = sectionY * 4 + (cell >> 4);
-                    Holder<Biome> current = chunk.getNoiseBiome(qx, qy, qz), original = before.get(BlockPos.asLong(qx, qy, qz));
+                    Holder<Biome> current = cellBiome(chunk, qx, qy, qz), original = before.get(BlockPos.asLong(qx, qy, qz));
                     if (scar.containsCell(qx, qy, qz)) {
                         inside++;
                         String recorded = scar.original(key, sectionY, cell);
@@ -139,7 +139,7 @@ final class BlastScarChecks {
         paint(level, List.of(centre), (qx, qy, qz) -> qx == 750 && qy == -15 && qz == 750, scarBiome);
         BlastScars.onChunkLoaded(level, centre);
         BlastScars.tick(level, expired + 40, Long.MAX_VALUE, false, false);
-        require.check(centre.getNoiseBiome(750, -15, 750).is(Biomes.PLAINS), "An untracked scar cell must revert to the generated biome");
+        require.check(cellBiome(centre, 750, -15, 750).is(Biomes.PLAINS), "An untracked scar cell must revert to the generated biome");
 
         // Overlap: the newer scar takes shared cells over with their earliest original and keeps them past the older expiry.
         before = snapshot(chunks);
@@ -154,8 +154,8 @@ final class BlastScarChecks {
                 && "minecraft:plains".equals(newer.original(shared, -4, sharedCell)), "Overlapping scars must hand shared cells to the newer scar with their original");
         older.expire();
         BlastScars.tick(level, start + 60, Long.MAX_VALUE, true, false);
-        require.check(centre.getNoiseBiome(751, -15, 750).is(BlastScars.PLASMA_SCAR) && older.containsCell(747, -15, 750) && !newer.containsCell(747, -15, 750)
-                && level.getNoiseBiome(747, -15, 750).is(Biomes.PLAINS),
+        require.check(cellBiome(centre, 751, -15, 750).is(BlastScars.PLASMA_SCAR) && older.containsCell(747, -15, 750) && !newer.containsCell(747, -15, 750)
+                && level.getBiome(new BlockPos(747 * 4, -15 * 4, 750 * 4)).is(Biomes.PLAINS),
                 "Shared cells must outlive the older scar; its own cells revert");
         newer.expire();
         BlastScars.tick(level, start + 80, Long.MAX_VALUE, true, false);
@@ -220,29 +220,36 @@ final class BlastScarChecks {
     }
     private static void paint(ServerLevel level, List<LevelChunk> chunks, CellFilter filter, Holder<Biome> biome) {
         for (LevelChunk chunk : chunks) {
-            int baseX = chunk.getPos().getMinBlockX() >> 2, baseZ = chunk.getPos().getMinBlockZ() >> 2;
             for (int index = 0; index < chunk.getSectionsCount(); index++) {
                 LevelChunkSection section = chunk.getSection(index);
-                section.fillBiomesFromNoise((qx, qy, qz) -> filter.test(qx, qy, qz) ? biome : section.getNoiseBiome(qx & 3, qy & 3, qz & 3),
-                        baseX, chunk.getSectionYFromSectionIndex(index) * 4, baseZ);
+                section.fillBiome((x, y, z) -> filter.test(x >> 2, y >> 2, z >> 2) ? biome : section.getBiome(x & 15, y & 15, z & 15),
+                        chunk.getPos().getMinBlockX(), chunk.getSectionYFromSectionIndex(index) * 16, chunk.getPos().getMinBlockZ());
             }
             chunk.markUnsaved();
         }
         level.getChunkSource().chunkMap.resendBiomesForChunks(List.copyOf(chunks));
     }
+    /** The biome of a 4 x 4 x 4 cell, which must be the same in all of its blocks. */
+    private static Holder<Biome> cellBiome(LevelChunk chunk, int qx, int qy, int qz) {
+        Holder<Biome> first = chunk.getBiome(qx * 4, qy * 4, qz * 4);
+        for (int i = 1; i < 64; i++) {
+            if (chunk.getBiome(qx * 4 + (i & 3), qy * 4 + (i >> 4), qz * 4 + (i >> 2 & 3)) != first) throw new AssertionError("Mixed biomes in cell " + qx + "," + qy + "," + qz);
+        }
+        return first;
+    }
     private static Map<Long, Holder<Biome>> snapshot(List<LevelChunk> chunks) {
         Map<Long, Holder<Biome>> biomes = new HashMap<>();
-        forEachCell(chunks, (chunk, qx, qy, qz) -> biomes.put(BlockPos.asLong(qx, qy, qz), chunk.getNoiseBiome(qx, qy, qz)));
+        forEachCell(chunks, (chunk, qx, qy, qz) -> biomes.put(BlockPos.asLong(qx, qy, qz), cellBiome(chunk, qx, qy, qz)));
         return biomes;
     }
     private static boolean matches(List<LevelChunk> chunks, Map<Long, Holder<Biome>> expected) {
         boolean[] same = {true};
-        forEachCell(chunks, (chunk, qx, qy, qz) -> same[0] &= chunk.getNoiseBiome(qx, qy, qz) == expected.get(BlockPos.asLong(qx, qy, qz)));
+        forEachCell(chunks, (chunk, qx, qy, qz) -> same[0] &= cellBiome(chunk, qx, qy, qz) == expected.get(BlockPos.asLong(qx, qy, qz)));
         return same[0];
     }
     private static boolean hasScar(LevelChunk chunk) {
         boolean[] found = {false};
-        forEachCell(List.of(chunk), (c, qx, qy, qz) -> found[0] |= c.getNoiseBiome(qx, qy, qz).is(BlastScars.PLASMA_SCAR));
+        forEachCell(List.of(chunk), (c, qx, qy, qz) -> found[0] |= cellBiome(c, qx, qy, qz).is(BlastScars.PLASMA_SCAR));
         return found[0];
     }
     @FunctionalInterface private interface CellVisitor { void visit(LevelChunk chunk, int qx, int qy, int qz); }
