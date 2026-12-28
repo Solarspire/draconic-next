@@ -103,16 +103,15 @@ public final class CrystalScreen extends UiMenuScreen<CrystalMenu> {
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (overlays.isOpen()) return super.mouseClicked(event, doubleClick);
-        if (super.mouseClicked(event, doubleClick)) return true;
-        if (!overList(event.x(), event.y())) return false;
-        List<Link> links = links();
+        // The rows come first: a container screen reports every click inside its panel as used.
+        List<Link> links = overList(event.x(), event.y()) ? links() : List.of();
         for (int i = 0; i < links.size(); i++) {
             if (!Paint.inside(event.x(), event.y(), leftPos + 1, rowTop(i), ROW_W, ROW_H)) continue;
             clickSound();
             overlays.openOnly(new LinkMenu(links.get(i), (int) event.x(), (int) event.y()));
             return true;
         }
-        return false;
+        return super.mouseClicked(event, doubleClick);
     }
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!overlays.isOpen() && overList(mouseX, mouseY) && scroller.wheel(scrollY, minecraft.hasShiftDown())) return true;

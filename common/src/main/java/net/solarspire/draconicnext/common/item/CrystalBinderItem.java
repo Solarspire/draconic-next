@@ -1,5 +1,6 @@
 package net.solarspire.draconicnext.common.item;
 
+import net.solarspire.draconicnext.api.crystal.CrystalController;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.wireless.CrystalNode;
 import net.solarspire.draconicnext.common.wireless.WirelessLinking;
@@ -34,9 +35,13 @@ public final class CrystalBinderItem extends Item {
             if (context.getPlayer() instanceof ServerPlayer player) player.sendSystemMessage(Component.translatable("message.draconicnext.binder_selected"), true);
             return InteractionResult.SUCCESS;
         }
-        if (!selected.dimension().equals(level.dimension()) || !level.hasChunkAt(selected.pos())
-                || !level.mayInteract(context.getPlayer(), selected.pos())) return InteractionResult.FAIL;
-        CrystalNode origin = CrystalNode.of(level.getBlockEntity(selected.pos()));
+        if (!level.mayInteract(context.getPlayer(), selected.pos())) return InteractionResult.FAIL;
+        double reach = CrystalController.MAX_LINK_RANGE + 1;
+        if (!selected.dimension().equals(level.dimension()) || selected.pos().distSqr(context.getClickedPos()) > reach * reach) {
+            if (context.getPlayer() instanceof ServerPlayer player) player.sendSystemMessage(Component.translatable("message.draconicnext.binder_failed"), true);
+            return InteractionResult.FAIL;
+        }
+        CrystalNode origin = CrystalNode.of(CrystalNode.selected(level, selected.pos(), context.getClickedPos()));
         if (origin == null) {
             stack.remove(component);
             return InteractionResult.FAIL;
