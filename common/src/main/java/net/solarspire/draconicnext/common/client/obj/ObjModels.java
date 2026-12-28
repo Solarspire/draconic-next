@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -36,11 +36,11 @@ public final class ObjModels {
     public static ObjModel load(Identifier location) { return load(Minecraft.getInstance().getResourceManager(), location); }
     public static ObjModel load(Identifier location, boolean flipV) { return load(Minecraft.getInstance().getResourceManager(), location, flipV); }
 
-    public static void submit(PoseStack pose, SubmitNodeCollector collector, List<ObjModel.Quad> quads, RenderType type, int light, int overlay, int colour) {
+    public static void submit(PoseStack pose, OrderedSubmitNodeCollector collector, List<ObjModel.Quad> quads, RenderType type, int light, int overlay, int colour) {
         if (quads.isEmpty()) return;
         collector.submitCustomGeometry(pose, type, (matrix, buffer) -> emit(matrix, buffer, quads, light, overlay, colour));
     }
-    public static void submit(PoseStack pose, SubmitNodeCollector collector, ObjModel model, RenderType type, int light, int overlay, int colour) {
+    public static void submit(PoseStack pose, OrderedSubmitNodeCollector collector, ObjModel model, RenderType type, int light, int overlay, int colour) {
         submit(pose, collector, model.quads(), type, light, overlay, colour);
     }
     public static void emit(PoseStack.Pose pose, VertexConsumer buffer, List<ObjModel.Quad> quads, int light, int overlay, int colour) {

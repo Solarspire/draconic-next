@@ -47,8 +47,8 @@ public final class ObjItemRenderer implements NoDataSpecialModelRenderer {
         pose.pushPose();
         transform(pose);
         ObjModels.submit(pose, collector, model, renderType, light, overlay, settings.colour);
-        // The standalone entity glint pass (26.2 entityGlint); it draws in the solid phase, after the base.
-        if (foil) ObjModels.submit(pose, collector, model, RenderTypes.patternedShieldGlint(), light, overlay, -1);
+        // The standalone entity glint pass (26.2 entityGlint); it draws in the solid phase, after every base (order 1).
+        if (foil) ObjModels.submit(pose, collector.order(1), model, RenderTypes.patternedShieldGlint(), light, overlay, -1);
         pose.popPose();
     }
     @Override public void getExtents(Consumer<Vector3fc> output) {
