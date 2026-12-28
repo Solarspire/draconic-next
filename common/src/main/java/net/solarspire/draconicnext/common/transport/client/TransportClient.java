@@ -39,7 +39,8 @@ public final class TransportClient {
     private static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         while (PLACE_ITEM.consumeClick()) {
-            if (minecraft.player != null && minecraft.gui.screen() == null && minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+            // Minecraft's Other Players screen is on the same default key and may have opened first; the item is still placed.
+            if (minecraft.player != null && minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
                 DraconicNext.platform().sendToServer(PlaceItemPayload.INSTANCE);
             }
         }
