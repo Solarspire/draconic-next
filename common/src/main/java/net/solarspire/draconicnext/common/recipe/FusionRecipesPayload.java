@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * Every {@code draconicnext:fusion} recipe, sent to a player when the server syncs datapack contents (join and
- * {@code /reload}). 26.2 clients no longer receive full recipes, so recipe viewers read fusion recipes from
+ * {@code /reload}). Since 26.2 clients no longer receive full recipes, so recipe viewers read fusion recipes from
  * {@link SyncedFusionRecipes} instead of the client recipe manager. The client never uses these to craft.
  */
 public record FusionRecipesPayload(List<RecipeHolder<FusionRecipe>> recipes) implements CustomPacketPayload {
