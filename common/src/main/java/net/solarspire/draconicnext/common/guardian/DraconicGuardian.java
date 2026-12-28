@@ -650,7 +650,7 @@ public class DraconicGuardian extends Mob implements Enemy {
                     beginDeathSequence(resolveKiller(source));
                     return true;
                 }
-                setInvulnerableTime(0);
+                damageCooldownTime = 0;
                 super.hurtServer(level, source, hit.healthDamage());
                 return true;
             }
