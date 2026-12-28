@@ -188,12 +188,8 @@ public final class PortClientChecks {
                     work = client.getSingleplayerServer().submit(() -> {
                         var player = client.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
                         net.solarspire.draconicnext.verification.PortWorldChecks.preparePlayerGrinder(player);
-                        var machine = (GrinderBlockEntity) player.level().getBlockEntity(new BlockPos(0, 250, 0));
-                        // The world check left one cow strike and one full-rate discharge of the capacitor in the grinder.
-                        long receive = machine.inputEnergy().limits().receive();
-                        grinderEnergy = machine.energy().amount(); grinderCapacity = machine.energy().limits().capacity();
-                        if (grinderEnergy != 2 * receive - machine.controller().strikeCost(10))
-                            throw new AssertionError("Grinder must keep the world check's charge, has " + grinderEnergy);
+                        long[] charge = net.solarspire.draconicnext.verification.PortWorldChecks.playerGrinderCharge(player);
+                        grinderEnergy = charge[0]; grinderCapacity = charge[1];
                     });
                 }
                 case 19 -> {

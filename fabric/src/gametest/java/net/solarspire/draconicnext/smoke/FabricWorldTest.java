@@ -177,10 +177,14 @@ public final class FabricWorldTest extends PortWorldChecks implements FabricClie
             if (!singleplayer.getServer().computeOnServer(server -> playerDisenchanterPassed(server.getPlayerList().getPlayers().getFirst())))
                 throw new AssertionError("Native disenchanter button must update authoritative enchantments, books and XP");
             context.runOnClient(client -> client.player.closeContainer()); context.waitTicks(5);
-            singleplayer.getServer().runOnServer(server -> preparePlayerGrinder(server.getPlayerList().getPlayers().getFirst()));
+            long[] grinder = singleplayer.getServer().computeOnServer(server -> {
+                var player = server.getPlayerList().getPlayers().getFirst();
+                preparePlayerGrinder(player);
+                return net.solarspire.draconicnext.verification.PortWorldChecks.playerGrinderCharge(player);
+            });
             context.waitFor(client -> client.gui.screen() instanceof net.solarspire.draconicnext.common.client.MachineScreen screen
                     && screen.getMenu().kind() == net.solarspire.draconicnext.common.menu.MachineMenu.Kind.GRINDER
-                    && screen.getMenu().capacity() == 500_000 && screen.getMenu().energy() == 63_200 && screen.getMenu().active());
+                    && screen.getMenu().capacity() == grinder[1] && screen.getMenu().energy() == grinder[0] && screen.getMenu().active());
             context.waitTicks(5); context.takeScreenshot("draconic-evolution-grinder");
             for (boolean fluid : new boolean[]{false, true}) {
                 context.runOnClient(client -> client.player.closeContainer()); context.waitTicks(5);

@@ -375,6 +375,16 @@ public abstract class PortWorldChecks {
         net.solarspire.draconicnext.common.menu.MachineMenu.open(player, (GrinderBlockEntity) player.level().getBlockEntity(new BlockPos(0, 250, 0)),
                 net.solarspire.draconicnext.common.menu.MachineMenu.Kind.GRINDER);
     }
+    /**
+     * The grinder's charge and capacity for the client screen check. The world check left one cow strike and one
+     * full-rate discharge of the capacitor in it, which the grinder must still hold.
+     */
+    public static long[] playerGrinderCharge(net.minecraft.server.level.ServerPlayer player) {
+        var machine = (GrinderBlockEntity) player.level().getBlockEntity(new BlockPos(0, 250, 0));
+        long receive = machine.inputEnergy().limits().receive(), energy = machine.energy().amount();
+        if (energy != 2 * receive - machine.controller().strikeCost(10)) throw new AssertionError("Grinder must keep the world check's charge, has " + energy);
+        return new long[]{energy, machine.energy().limits().capacity()};
+    }
     private void checkGrinder(ServerLevel level) {
         var content = DraconicNext.content();
         var pos = new BlockPos(0, 250, 0);
