@@ -107,6 +107,8 @@ public final class DEShaders {
     private static final List<RenderPipeline> PIPELINES = new ArrayList<>();
     private static final Map<RenderPipeline, OitPipelineSet> OIT = new IdentityHashMap<>();
     private static final DepthStencilState TEST_NO_WRITE = new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false);
+    /** Opaque pipelines still name their colour target: 26.3 pipelines without one have no colour output at all. */
+    private static final ColorTargetState OPAQUE = ColorTargetState.DEFAULT;
     private static final ColorTargetState TRANSLUCENT = new ColorTargetState(BlendFunction.TRANSLUCENT);
     private static final ColorTargetState ADDITIVE = new ColorTargetState(BlendFunction.LIGHTNING);
     /** How far the guardian shield shell stands off the model surface, in blocks. */
@@ -127,10 +129,10 @@ public final class DEShaders {
     public static final RenderPipeline GUARDIAN_SHIELD_FLAT = register(guardianShield("guardian_shield_flat", "DE_SHIELD_FLAT"));
     /** {@code energy_crystal}: opaque crystal body (relay, direct and wireless crystals, blocks and items). */
     public static final RenderPipeline ENERGY_CRYSTAL = register(world("energy_crystal", FX3, "energy_crystal")
-            .withDepthStencilState(DepthStencilState.DEFAULT).withCull(false).build());
+            .withColorTargetState(OPAQUE).withDepthStencilState(DepthStencilState.DEFAULT).withCull(false).build());
     /** {@code reactor}: opaque reactor core plasma. */
     public static final RenderPipeline REACTOR_CORE = register(world("reactor_core", FXN, "reactor")
-            .withDepthStencilState(DepthStencilState.DEFAULT).withCull(false).build());
+            .withColorTargetState(OPAQUE).withDepthStencilState(DepthStencilState.DEFAULT).withCull(false).build());
     /** {@code reactor_shield}: additive containment corona (and the Ender Energy Manipulator shimmer); front faces only. */
     public static final RenderPipeline REACTOR_SHIELD = translucent(() -> world("reactor_shield", FXN, "reactor_shield"), BlendFunction.LIGHTNING,
             TEST_NO_WRITE);
@@ -159,6 +161,7 @@ public final class DEShaders {
             .withLocation(DraconicNext.id("pipeline/reactor_collapse"))
             .withVertexShader("core/screenquad")
             .withFragmentShader(DraconicNext.id("post/reactor_collapse"))
+            .withColorTargetState(OPAQUE)
             .withBindGroupLayout(BindGroupLayout.builder().withUniform("SceneSampler", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("DepthSampler", UniformType.COMBINED_IMAGE_SAMPLER)
                     .withUniform("CollapseInfo", UniformType.UNIFORM_BUFFER).build())
             .build());
@@ -200,7 +203,7 @@ public final class DEShaders {
             .withCull(false), BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA, TEST_NO_WRITE);
 
     /** {@code energy_core}: opaque geodesic energy core sphere. */
-    public static final RenderPipeline ENERGY_CORE = register(energyCore("energy_core").withDepthStencilState(DepthStencilState.DEFAULT).build());
+    public static final RenderPipeline ENERGY_CORE = register(energyCore("energy_core").withColorTargetState(OPAQUE).withDepthStencilState(DepthStencilState.DEFAULT).build());
     /** {@code energy_core} with {@code DE_CORE_SHELL}: additive rim and lattice shell around the core. */
     public static final RenderPipeline ENERGY_CORE_SHELL = translucent(() -> energyCore("energy_core_shell").withShaderDefine("DE_CORE_SHELL"),
             BlendFunction.LIGHTNING, TEST_NO_WRITE);
@@ -367,6 +370,8 @@ public final class DEShaders {
     }
 
     private static RenderPipeline register(RenderPipeline pipeline) {
+        // A pipeline without a colour target fails every draw into a colour pass; catch it when the class loads.
+        if (pipeline.getColorTargetStates().isEmpty()) throw new IllegalStateException("No colour target in " + pipeline.getLocation());
         if (!PIPELINES.contains(pipeline)) PIPELINES.add(pipeline);
         return pipeline;
     }
