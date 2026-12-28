@@ -28,6 +28,8 @@ public interface ClientRegistrar {
     <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(BlockEntityType<T> type, BlockEntityRendererProvider<T, S> provider);
     <T extends Entity> void entityRenderer(EntityType<T> type, EntityRendererProvider<T> provider);
     void keyMapping(KeyMapping mapping);
+    /** Runs at the start of each client tick, before Minecraft acts on its own keys. */
+    void clientTickStart(Runnable task);
     /** Runs at the end of each client tick. */
     void clientTick(Runnable task);
     /** Adds a Controls section; create mappings with this category. */
