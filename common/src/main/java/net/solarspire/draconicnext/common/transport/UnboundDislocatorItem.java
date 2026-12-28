@@ -35,7 +35,7 @@ public final class UnboundDislocatorItem extends Item {
             first.set(content.boundLink.get(), new BoundLink(key, 0, ""));
             second.set(content.boundLink.get(), new BoundLink(key, 1, ""));
             user.setItemInHand(hand, first);
-            if (!user.getInventory().add(second)) user.drop(second, false);
+            if (!user.getInventory().add(second)) user.drop(second, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
         return InteractionResult.SUCCESS;
     }

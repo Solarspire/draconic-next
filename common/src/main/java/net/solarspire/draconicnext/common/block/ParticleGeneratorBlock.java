@@ -1,7 +1,6 @@
 package net.solarspire.draconicnext.common.block;
 
 import net.solarspire.draconicnext.common.DraconicNext;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -15,9 +14,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public final class ParticleGeneratorBlock extends BaseEntityBlock {
     public static final BooleanProperty INVERTED = BooleanProperty.create("inverted");
-    public static final MapCodec<ParticleGeneratorBlock> CODEC = simpleCodec(ParticleGeneratorBlock::new);
     public ParticleGeneratorBlock(Properties properties) { super(properties); registerDefaultState(stateDefinition.any().setValue(INVERTED, false)); }
-    @Override protected MapCodec<ParticleGeneratorBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(INVERTED); }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new ParticleGeneratorBlockEntity(pos, state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {

@@ -284,7 +284,7 @@ public final class MaceStrikes {
             Vec3 dir = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
             entity.push(dir.x * power, 0.5 + 0.3 * power, dir.z * power);
             if (entity instanceof ServerPlayer other) other.connection.send(new ClientboundSetEntityMotionPacket(other));
-            else entity.hurtMarked = true;
+            else entity.syncVelocity = true;
         }
     }
 

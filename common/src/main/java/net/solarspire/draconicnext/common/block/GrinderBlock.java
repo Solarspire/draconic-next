@@ -2,7 +2,6 @@ package net.solarspire.draconicnext.common.block;
 
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.menu.MachineMenu;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.*;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
@@ -16,11 +15,9 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.BlockHitResult;
 
 public final class GrinderBlock extends BaseEntityBlock {
-    public static final MapCodec<GrinderBlock> CODEC = simpleCodec(GrinderBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     public GrinderBlock(Properties properties) { super(properties); registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false)); }
-    @Override protected MapCodec<GrinderBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, ACTIVE); }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return defaultBlockState().setValue(FACING, context.getHorizontalDirection()); }
     @Override protected BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(FACING, rotation.rotate(state.getValue(FACING))); }

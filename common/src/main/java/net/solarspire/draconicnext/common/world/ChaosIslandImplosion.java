@@ -163,7 +163,7 @@ public final class ChaosIslandImplosion {
                 if (distance < front) {
                     if (distance > 1) {
                         entity.addDeltaMovement(new Vec3(dx / distance * strength, 0, dz / distance * strength));
-                        entity.hurtMarked = true;
+                        entity.syncVelocity = true;
                     }
                 } else if (distance <= front + SHEAR_WIDTH && source != null) {
                     entity.hurtServer(level, source, SHEAR_DAMAGE);
@@ -190,7 +190,7 @@ public final class ChaosIslandImplosion {
                 double horizontal = Math.max(1, Math.sqrt(dx * dx + dz * dz));
                 double shove = BLAST_SHOVE * closeness;
                 entity.addDeltaMovement(new Vec3(dx / horizontal * shove, 0.4 + 0.6 * closeness, dz / horizontal * shove));
-                entity.hurtMarked = true;
+                entity.syncVelocity = true;
             }
         }
 

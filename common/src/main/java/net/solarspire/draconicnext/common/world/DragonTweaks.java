@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
+import net.minecraft.world.level.dimension.end.EnderDragonFight;
 import net.minecraft.world.phys.Vec3;
 import java.util.function.Supplier;
 
@@ -58,7 +58,7 @@ public final class DragonTweaks {
     /** Places the dragon egg on the exit portal when the fight had already been won before. */
     public static void respawnEgg(ServerLevel level, BlockPos fightOrigin) {
         if (!DraconicNext.config().world().dragonEggSpawnOverride()) return;
-        level.setBlockAndUpdate(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, EndPodiumFeature.getLocation(fightOrigin)),
+        level.setBlockAndUpdate(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, EnderDragonFight.getPodiumLocation(fightOrigin)),
                 Blocks.DRAGON_EGG.defaultBlockState());
     }
 }

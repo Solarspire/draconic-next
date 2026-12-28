@@ -60,7 +60,7 @@ public final class GuardianCommands {
         GuardianFightManager manager = guardian.fight();
         if (manager != null) {
             for (GuardianCrystal crystal : manager.crystals()) {
-                crystal.setInvulnerable(false);
+                crystal.setPermanentlyInvulnerable(false);
                 crystal.killCrystal();
             }
         }

@@ -22,7 +22,7 @@ final class MachineInteractions {
         if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof MachineInventory machine)) return InteractionResult.SUCCESS;
         if (held.isEmpty()) {
             ItemStack removed = machine.removeItem(slot, machine.getItem(slot).getCount());
-            if (!player.getInventory().add(removed)) player.drop(removed, false);
+            if (!player.getInventory().add(removed)) player.drop(removed, false, net.minecraft.util.Prediction.SERVER_ONLY);
         } else if (machine.canPlaceItem(slot, held)) {
             if (machine.getItem(slot).isEmpty()) machine.setItem(slot, held.split(1));
             else if (ItemStack.isSameItemSameComponents(held, machine.getItem(slot)) && machine.getItem(slot).getCount() < machine.getMaxStackSize(held)) {

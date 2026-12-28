@@ -1,6 +1,5 @@
 package net.solarspire.draconicnext.common.machines;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -18,9 +17,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** Mob-safe spawner cage; a soul selects the mob, cores select the tier and redstone disables it. */
 public final class StabilizedSpawnerBlock extends BaseEntityBlock {
-    public static final MapCodec<StabilizedSpawnerBlock> CODEC = simpleCodec(StabilizedSpawnerBlock::new);
     public StabilizedSpawnerBlock(Properties properties) { super(properties); }
-    @Override protected MapCodec<StabilizedSpawnerBlock> codec() { return CODEC; }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new StabilizedSpawnerBlockEntity(pos, state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide()) return createTickerHelper(type, MachinesContent.get().spawnerEntity.get(), StabilizedSpawnerBlockEntity::clientTick);

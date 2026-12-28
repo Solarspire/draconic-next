@@ -1,7 +1,6 @@
 package net.solarspire.draconicnext.common.block;
 
 import net.solarspire.draconicnext.common.DraconicNext;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -22,14 +21,12 @@ import net.minecraft.world.phys.shapes.*;
 
 /** Power lives in vanilla block state, replacing the managed-field tile entity. */
 public final class PotentiometerBlock extends Block {
-    public static final MapCodec<PotentiometerBlock> CODEC = simpleCodec(PotentiometerBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     public PotentiometerBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(POWER, 0));
     }
-    @Override protected MapCodec<PotentiometerBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, POWER); }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = defaultBlockState().setValue(FACING, context.getClickedFace());

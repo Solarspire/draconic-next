@@ -187,7 +187,7 @@ public final class FusionInjectorBlockEntity extends MachineInventory implements
         if (!stored.isEmpty()) {
             ItemStack taken = removeItem(0, stored.getCount());
             if (held.isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, taken);
-            else if (!player.getInventory().add(taken)) player.drop(taken, false);
+            else if (!player.getInventory().add(taken)) player.drop(taken, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
         return InteractionResult.SUCCESS;
     }

@@ -558,7 +558,7 @@ public class DraconicGuardian extends Mob implements Enemy {
                 if (ignores(entity)) continue;
                 double power = 0.8D + 1.6D * speed;
                 entity.push(shove.x * power, 0.4D, shove.z * power);
-                entity.hurtMarked = true;
+                entity.syncVelocity = true;
                 entity.hurtServer(level, GuardianDamage.guardian(this), RAM_BASE + RAM_SPEED * (float) speed);
             }
         }
@@ -650,7 +650,7 @@ public class DraconicGuardian extends Mob implements Enemy {
                     beginDeathSequence(resolveKiller(source));
                     return true;
                 }
-                invulnerableTime = 0;
+                setInvulnerableTime(0);
                 super.hurtServer(level, source, hit.healthDamage());
                 return true;
             }

@@ -1,9 +1,6 @@
 package net.solarspire.draconicnext.common.block;
 
 import net.solarspire.draconicnext.common.DraconicNext;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -27,10 +24,6 @@ public final class CrystalRelayBlock extends BaseEntityBlock {
             net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
     public static final net.minecraft.world.level.block.state.properties.BooleanProperty OUTPUT =
             net.minecraft.world.level.block.state.properties.BooleanProperty.create("output");
-    public static final MapCodec<CrystalRelayBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            propertiesCodec(), Codec.intRange(0, 3).fieldOf("tier").forGetter(block -> block.tier),
-            Codec.BOOL.optionalFieldOf("direct", false).forGetter(block -> block.direct)
-    ).apply(instance, CrystalRelayBlock::new));
     /** A standing crystal, or the half crystal on its attached face. */
     private static final VoxelShape CRYSTAL = Block.box(6, 2, 6, 10, 14, 10);
     private static final Map<Direction, VoxelShape> DIRECT = new EnumMap<>(Direction.class);
@@ -61,7 +54,6 @@ public final class CrystalRelayBlock extends BaseEntityBlock {
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return direct ? DIRECT.get(state.getValue(FACING)) : CRYSTAL;
     }
-    @Override protected MapCodec<CrystalRelayBlock> codec() { return CODEC; }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new CrystalBlockEntity(pos, state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return createTickerHelper(type, DraconicNext.content().relayEntity.get(),

@@ -94,7 +94,7 @@ public class DivePhase extends GuardianPhaseInstance {
         player.hurtServer(level, GuardianDamage.guardian(guardian), DIVE_DAMAGE);
         Vec3 along = guardian.getDeltaMovement().lengthSqr() < 1.0E-4 ? guardian.forward() : guardian.getDeltaMovement().normalize();
         player.push(along.x * 1.2D, 1.6D, along.z * 1.2D);
-        player.hurtMarked = true;
+        player.syncVelocity = true;
         DraconicGuardian.impactEffect(level, player.position(), 12);
         GuardianSounds.play(level, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDER_DRAGON_HURT, SoundSource.HOSTILE, 6F, 0.6F, 96);
         GuardianSounds.play(level, player.getX(), player.getY(), player.getZ(), "guardian_boom", 4F, 1.4F, 96);

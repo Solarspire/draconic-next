@@ -112,7 +112,7 @@ public class ChaosCrystalShatter extends Entity {
             if (distance < inner || distance > outer || distance < 0.01D) continue;
             double power = 1.6D * (1D - Math.abs(distance - radius) / FRONT_THICKNESS) * (1D - radius / SHOCKWAVE_MAX_RADIUS);
             player.push(dx / distance * power, power * 0.6D, dz / distance * power);
-            player.hurtMarked = true;
+            player.syncVelocity = true;
             player.resetFallDistance();
         }
     }

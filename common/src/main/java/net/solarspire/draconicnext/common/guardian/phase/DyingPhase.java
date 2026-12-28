@@ -186,7 +186,7 @@ public class DyingPhase extends GuardianPhaseInstance {
             double strength = (1D - distance / SHOCKWAVE_RADIUS) * 3.5D;
             Vec3 push = offset.scale(1D / distance);
             entity.push(push.x * strength, 0.25D + strength * 0.22D, push.z * strength);
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
         }
     }
 

@@ -1,9 +1,6 @@
 package net.solarspire.draconicnext.common.block;
 
 import net.solarspire.draconicnext.common.DraconicNext;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -33,9 +30,6 @@ import java.util.Map;
 /** Fusion crafting core (tier -1) and the four injector tiers (docs/next/fusion.md): shapes, interaction and redstone. */
 public final class FusionBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
-    public static final MapCodec<FusionBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            propertiesCodec(), Codec.intRange(-1, 3).fieldOf("tier").forGetter(block -> block.tier)
-    ).apply(instance, FusionBlock::new));
     private static final VoxelShape CORE_SHAPE = Block.box(1, 1, 1, 15, 15, 15);
     private static final Map<Direction, VoxelShape> INJECTOR_SHAPES = new EnumMap<>(Direction.class);
     static {
@@ -54,7 +48,6 @@ public final class FusionBlock extends BaseEntityBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, tier < 0 ? Direction.NORTH : Direction.UP));
     }
     public int tier() { return tier; }
-    @Override protected MapCodec<FusionBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getNearestLookingDirection().getOpposite());

@@ -125,7 +125,7 @@ final class ReactorBlast {
         Vec3 away = centre.subtract(Vec3.atCenterOf(origin));
         away = away.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : away.normalize();
         entity.addDeltaMovement(away.scale(impact.push()).add(0, impact.push() * 0.35, 0));
-        entity.hurtMarked = true;
+        entity.syncVelocity = true;
     }
 
     private void write(int x, int y, int z, ExplosionPlan.Effect effect) {

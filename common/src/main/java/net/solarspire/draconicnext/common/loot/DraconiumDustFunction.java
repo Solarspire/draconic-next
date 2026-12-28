@@ -18,7 +18,7 @@ public final class DraconiumDustFunction implements LootItemFunction {
     @Override public MapCodec<DraconiumDustFunction> codec() { return CODEC; }
     @Override public Set<ContextKey<?>> getReferencedContextParams() { return Set.of(LootContextParams.TOOL); }
     @Override public ItemStack apply(ItemStack stack, LootContext context) {
-        var tool = context.getOptionalParameter(LootContextParams.TOOL);
+        var tool = context.getOptional(LootContextParams.TOOL);
         int fortune = tool == null ? 0 : EnchantmentHelper.getItemEnchantmentLevel(
                 context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), tool);
         stack.setCount(DraconicNext.core().oreRules().draconiumDust(fortune, context.getRandom()::nextInt));

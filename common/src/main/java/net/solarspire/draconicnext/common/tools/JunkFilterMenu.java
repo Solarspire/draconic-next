@@ -63,7 +63,7 @@ public final class JunkFilterMenu extends AbstractContainerMenu {
             if (stack.isEmpty()) continue;
             for (int j = 0; j < i; j++) {
                 if (ItemStack.isSameItemSameComponents(stack, filter.getItem(j))) {
-                    player.getInventory().placeItemBackInInventory(filter.removeItemNoUpdate(i));
+                    player.getInventory().placeItemBackInInventory(filter.removeItemNoUpdate(i), net.minecraft.util.Prediction.SERVER_ONLY);
                     break;
                 }
             }

@@ -265,7 +265,7 @@ public final class GuardianFightManager {
         if (crystal == null) return;
         crystal.snapTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
         crystal.setManagerId(id);
-        crystal.setInvulnerable(true);
+        crystal.setPermanentlyInvulnerable(true);
         level.addFreshEntity(crystal);
         crystal.setBeamTarget(summonPos());
         crystal.setBeamPower(1F);
@@ -497,7 +497,7 @@ public final class GuardianFightManager {
 
     private void releaseCrystals() {
         for (GuardianCrystal crystal : crystals()) {
-            crystal.setInvulnerable(false);
+            crystal.setPermanentlyInvulnerable(false);
             crystal.setBeamTarget(null);
         }
     }

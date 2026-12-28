@@ -1,9 +1,6 @@
 package net.solarspire.draconicnext.common.reactor;
 
 import net.solarspire.draconicnext.common.DraconicNext;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -30,8 +27,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Reactor stabilizer or energy injector. FACING points at the core; sneak-placing reverses it. */
 public final class ReactorComponentBlock extends BaseEntityBlock {
-    public static final MapCodec<ReactorComponentBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            propertiesCodec(), Codec.BOOL.fieldOf("injector").forGetter(ReactorComponentBlock::injector)).apply(instance, ReactorComponentBlock::new));
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     private final boolean injector;
     public ReactorComponentBlock(Properties properties, boolean injector) {
@@ -39,7 +34,6 @@ public final class ReactorComponentBlock extends BaseEntityBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP));
     }
     public boolean injector() { return injector; }
-    @Override protected MapCodec<ReactorComponentBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         var direction = context.getNearestLookingDirection().getOpposite();

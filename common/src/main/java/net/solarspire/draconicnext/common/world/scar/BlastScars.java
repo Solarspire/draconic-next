@@ -213,7 +213,7 @@ public final class BlastScars {
             int sectionY = chunk.getSectionYFromSectionIndex(index);
             if (sectionY * 16 + 14 < scar.bottomY) continue;
             LevelChunkSection section = chunk.getSection(index);
-            section.fillBiomesFromNoise((qx, qy, qz, sampler) -> {
+            section.fillBiomesFromNoise((qx, qy, qz) -> {
                 Holder<Biome> current = section.getNoiseBiome(qx & 3, qy & 3, qz & 3);
                 if ((mask >> ((qx & 3) | (qz & 3) << 2) & 1) == 0 || !scar.containsCell(qx, qy, qz)) return current;
                 int cell = ScarSection.cell(qx, qy, qz);
@@ -236,7 +236,7 @@ public final class BlastScars {
                 room[0]--;
                 changed[0] = true;
                 return scarBiome;
-            }, level.getChunkSource().randomState().sampler(), baseX, QuartPos.fromSection(sectionY), baseZ);
+            }, baseX, QuartPos.fromSection(sectionY), baseZ);
         }
         if (changed[0]) chunk.markUnsaved();
         data.setDirty();
@@ -287,10 +287,10 @@ public final class BlastScars {
                 any = true;
             }
             if (!any) continue;
-            section.fillBiomesFromNoise((qx, qy, qz, sampler) -> {
+            section.fillBiomesFromNoise((qx, qy, qz) -> {
                 Holder<Biome> target = targets[ScarSection.cell(qx, qy, qz)];
                 return target != null ? target : section.getNoiseBiome(qx & 3, qy & 3, qz & 3);
-            }, level.getChunkSource().randomState().sampler(), baseX, QuartPos.fromSection(sectionY), baseZ);
+            }, baseX, QuartPos.fromSection(sectionY), baseZ);
             changed[0] = true;
         }
         for (BlastScar scar : trackers) {

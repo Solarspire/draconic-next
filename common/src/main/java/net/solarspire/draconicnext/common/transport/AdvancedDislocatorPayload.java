@@ -77,13 +77,13 @@ public record AdvancedDislocatorPayload(Action action, int index, int value, Str
             case ADD_FUEL -> {
                 int perPearl = DraconicNext.config().tweaks().transport().dislocatorChargePerPearl();
                 var inventory = player.getInventory();
-                int available = inventory.clearOrCountMatchingItems(item -> item.is(Items.ENDER_PEARL), 0, player.inventoryMenu.getCraftSlots());
+                int available = inventory.clearOrCountMatchingItems(item -> item.is(Items.ENDER_PEARL), true, 0, player.inventoryMenu.getCraftSlots());
                 int pearls = rules.pearlsToConsume(data.fuel(), rules.refuelRequest(payload.value != 0), available, perPearl);
                 if (pearls <= 0) {
                     player.sendSystemMessage(Component.translatable(available <= 0 ? "msg.teleporterOutOfPearls.txt" : "message.draconicnext.dislocator_tank_full"), true);
                     return;
                 }
-                int taken = inventory.clearOrCountMatchingItems(item -> item.is(Items.ENDER_PEARL), pearls, player.inventoryMenu.getCraftSlots());
+                int taken = inventory.clearOrCountMatchingItems(item -> item.is(Items.ENDER_PEARL), false, pearls, player.inventoryMenu.getCraftSlots());
                 data = data.withFuel(rules.fuelAfterRefuel(data.fuel(), taken, perPearl));
                 player.inventoryMenu.broadcastChanges();
             }

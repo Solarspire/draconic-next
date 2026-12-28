@@ -324,7 +324,7 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
             if (target == null || current.is(target.getBlock()) || !shellMaterial(current)) continue;
             if (!mayChange(builder, pos)) { stopAssembly(protectedAt(pos)); return; }
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            if (!builder.getAbilities().instabuild) builder.getInventory().placeItemBackInInventory(new ItemStack(current.getBlock().asItem()), false);
+            if (!builder.getAbilities().instabuild) builder.getInventory().placeItemBackInInventory(new ItemStack(current.getBlock().asItem()), false, net.minecraft.util.Prediction.SERVER_ONLY);
             var sound = current.getSoundType();
             level.playSound(null, pos, sound.getBreakSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.9F);
             actions++;

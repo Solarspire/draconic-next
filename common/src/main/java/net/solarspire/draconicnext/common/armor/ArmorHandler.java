@@ -63,7 +63,7 @@ public final class ArmorHandler {
         if (summary == null) return;
         float entropy = state.de$entropy();
         if (summary.maxPoints - summary.points >= 0.01F) recharge(summary, entropy);
-        if (entropy > 0 && player.invulnerableTime <= 0) state.de$setEntropy(entropy - rules().entropyRecovery(summary.meanRecovery));
+        if (entropy > 0 && player.getInvulnerableTime() <= 0) state.de$setEntropy(entropy - rules().entropyRecovery(summary.meanRecovery));
         if (player instanceof ServerPlayer server && server.connection != null && player.tickCount % 10 == 0) {
             DraconicNext.platform().sendToPlayer(server, new ShieldStatePayload(state.de$entropy()));
         }
@@ -111,7 +111,7 @@ public final class ArmorHandler {
         if (state.de$shieldsDisabled() || summary.points <= 0) return false;
         // The shield shrugs off follow-up hits for a few ticks, except damage that ignores hit cooldowns (the guardian's
         // bolts and laser), which would otherwise be silently dropped.
-        if (player.invulnerableTime > HIT_INVULNERABILITY - rules().shieldHitCooldown() && !source.is(DamageTypeTags.BYPASSES_COOLDOWN)) return true;
+        if (player.getInvulnerableTime() > HIT_INVULNERABILITY - rules().shieldHitCooldown() && !source.is(DamageTypeTags.BYPASSES_COOLDOWN)) return true;
         boolean piercing = source.getEntity() instanceof Player && source.is(DamageTypeTags.BYPASSES_ARMOR);
         float[] points = new float[summary.stacks.size()];
         for (int i = 0; i < points.length; i++) points[i] = Math.min(DraconicArmorItem.shield(summary.stacks.get(i)).points(), summary.items.get(i).shieldCapacity(summary.stacks.get(i)));
@@ -125,7 +125,7 @@ public final class ArmorHandler {
         ShieldHitPayload.send(player, level, summary.maxPoints <= 0 ? 0 : remaining / summary.maxPoints);
         if (player instanceof ServerPlayer server && server.connection != null) DraconicNext.platform().sendToPlayer(server, new ShieldStatePayload(hit.entropy()));
         if (remaining > 0) {
-            player.invulnerableTime = HIT_INVULNERABILITY;
+            player.setInvulnerableTime(HIT_INVULNERABILITY);
             return true;
         }
         return hit.passed() <= 1.0E-4F || reapply(player, level, source, hit.passed(), amount);

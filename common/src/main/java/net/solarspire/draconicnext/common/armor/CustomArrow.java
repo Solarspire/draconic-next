@@ -144,8 +144,8 @@ public class CustomArrow extends AbstractArrow {
         DamageSource source = energy ? damage(level, ENERGY_DAMAGE) : damageSources().arrow(this, owner != null ? owner : this);
         if (owner instanceof LivingEntity living) living.setLastHurtMob(target);
         if (energy) {
-            target.invulnerableTime = 0;
-            if (target instanceof EnderDragonPart part) part.parentMob.invulnerableTime = 0;
+            target.setInvulnerableTime(0);
+            if (target instanceof EnderDragonPart part) part.parentMob.setInvulnerableTime(0);
         }
         if (target.hurtServer(level, source, damage)) {
             if (!energy && target instanceof LivingEntity living) living.setArrowCount(living.getArrowCount() + 1);

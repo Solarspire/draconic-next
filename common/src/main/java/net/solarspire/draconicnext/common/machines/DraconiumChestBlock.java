@@ -1,6 +1,5 @@
 package net.solarspire.draconicnext.common.machines;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,14 +27,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** 260-slot chest with a five-lane energy smelter; keeps its contents when broken, like a shulker box. */
 public final class DraconiumChestBlock extends BaseEntityBlock {
-    public static final MapCodec<DraconiumChestBlock> CODEC = simpleCodec(DraconiumChestBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 14, 15);
     public DraconiumChestBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
-    @Override protected MapCodec<DraconiumChestBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());

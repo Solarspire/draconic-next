@@ -64,10 +64,10 @@ public final class TransportContent {
         content.blocks.put("dislocator_receptacle", receptacle);
         content.items.put("dislocator_receptacle", item(platform, "dislocator_receptacle", () -> new BlockItem(receptacle.get(), item("dislocator_receptacle").useBlockDescriptionPrefix())));
         portal = platform.register(Registries.BLOCK, DraconicNext.id("portal"), () -> new DislocatorPortalBlock(block("portal")
-                .strength(-1, 3_600_000).noCollision().noOcclusion().noLootTable().sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK)));
+                .strength(-1, 3_600_000).noCollision().noOcclusion().noLootTable().sound(SoundType.GLASS).pushReaction(PushReaction.IMMOVEABLE)));
         content.blocks.put("portal", portal);
         placedItem = platform.register(Registries.BLOCK, DraconicNext.id("placed_item"), () ->
-                new PlacedItemBlock(block("placed_item").strength(1.5f, 10).noOcclusion().noLootTable().sound(SoundType.STONE).pushReaction(PushReaction.DESTROY)));
+                new PlacedItemBlock(block("placed_item").strength(1.5f, 10).noOcclusion().noLootTable().sound(SoundType.STONE).pushReaction(PushReaction.POPPED)));
         content.blocks.put("placed_item", placedItem);
 
         receptacleEntity = platform.register(Registries.BLOCK_ENTITY_TYPE, DraconicNext.id("dislocator_receptacle"), () ->

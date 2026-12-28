@@ -1,6 +1,5 @@
 package net.solarspire.draconicnext.common.machines;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -20,10 +19,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Replacement for the weather controller and sun dial; a redstone signal triggers the configured action. */
 public final class CelestialManipulatorBlock extends BaseEntityBlock {
-    public static final MapCodec<CelestialManipulatorBlock> CODEC = simpleCodec(CelestialManipulatorBlock::new);
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 13, 15);
     public CelestialManipulatorBlock(Properties properties) { super(properties); }
-    @Override protected MapCodec<CelestialManipulatorBlock> codec() { return CODEC; }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPE; }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new CelestialManipulatorBlockEntity(pos, state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {

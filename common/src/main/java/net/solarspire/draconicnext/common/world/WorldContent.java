@@ -9,9 +9,9 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.level.block.AirBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import java.util.function.Supplier;
@@ -23,13 +23,13 @@ import java.util.function.Supplier;
 public final class WorldContent {
     public static final StructureType<EnderCometStructure> ENDER_COMET_TYPE = () -> EnderCometStructure.CODEC;
     public static final StructurePieceType ENDER_COMET_PIECE = EnderCometPiece::new;
-    public static final PlacementModifierType<WorldToggleFilter> WORLD_TOGGLE = () -> WorldToggleFilter.CODEC;
+    public static final MapCodec<WorldToggleFilter> WORLD_TOGGLE = WorldToggleFilter.CODEC;
     /** Chaos island implosion damage; data-driven type in {@code data/draconicnext/damage_type}. */
     public static final ResourceKey<DamageType> ISLAND_IMPLOSION = ResourceKey.create(Registries.DAMAGE_TYPE, DraconicNext.id("chaos_island_implosion"));
     public static final ResourceKey<PlacedFeature> CHAOS_ISLAND_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, DraconicNext.id("chaos_island"));
 
     public final Supplier<Block> chaosShardAtmos;
-    public final Supplier<ChaosIslandFeature> chaosIsland;
+    public final Supplier<MapCodec<? extends Feature>> chaosIsland;
     /** The floating dragon heart (the item delivery entity); drawn by {@code DragonHeartRenderer}. */
     public final Supplier<net.minecraft.world.entity.EntityType<DragonHeartEntity>> heartEntity;
 
@@ -38,7 +38,7 @@ public final class WorldContent {
                 BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, DraconicNext.id("chaos_shard_atmos")))
                         .air().noCollision().replaceable().noLootTable()));
         content.blocks.put("chaos_shard_atmos", chaosShardAtmos);
-        chaosIsland = platform.register(Registries.FEATURE, DraconicNext.id("chaos_island"), () -> new ChaosIslandFeature(NoneFeatureConfiguration.CODEC));
+        chaosIsland = platform.register(Registries.FEATURE_TYPE, DraconicNext.id("chaos_island"), () -> ChaosIslandFeature.CODEC);
         heartEntity = platform.register(Registries.ENTITY_TYPE, DraconicNext.id("dragon_heart"), () ->
                 net.minecraft.world.entity.EntityType.Builder.<DragonHeartEntity>of(DragonHeartEntity::new, net.minecraft.world.entity.MobCategory.MISC)
                         .sized(1f, 1f).clientTrackingRange(16).updateInterval(2).fireImmune().noSummon()

@@ -66,7 +66,7 @@ public final class GuardianContent {
 
         chaosCrystal = platform.register(Registries.BLOCK, DraconicNext.id("chaos_crystal"), () -> new ChaosCrystalBlock(
                 BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, DraconicNext.id("chaos_crystal")))
-                        .strength(100F, 6000000F).noOcclusion().pushReaction(PushReaction.BLOCK)));
+                        .strength(100F, 6000000F).noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
         content.blocks.put("chaos_crystal", chaosCrystal);
         chaosCrystalEntity = platform.register(Registries.BLOCK_ENTITY_TYPE, DraconicNext.id("chaos_crystal"),
                 () -> new BlockEntityType<>(ChaosCrystalBlockEntity::new, Set.of(chaosCrystal.get())));

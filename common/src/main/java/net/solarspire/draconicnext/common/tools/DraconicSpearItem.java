@@ -45,7 +45,8 @@ public class DraconicSpearItem extends ToolItem {
                 .component(DataComponents.PIERCING_WEAPON, new PiercingWeapon(true, false, Optional.of(SoundEvents.SPEAR_ATTACK), Optional.of(SoundEvents.SPEAR_HIT)))
                 .component(DataComponents.ATTACK_RANGE, new AttackRange(2.0F, draconic ? 5.5F : 5.0F, 2.0F, draconic ? 7.5F : 7.0F, 0.125F, 0.5F))
                 .component(DataComponents.MINIMUM_ATTACK_CHARGE, 1.0F)
-                .component(DataComponents.SWING_ANIMATION, new SwingAnimation(SwingAnimationType.STAB, draconic ? 19 : 21))
+                .component(DataComponents.ATTACK_ANIMATION, new SwingAnimation(SwingAnimationType.STAB, draconic ? 19 : 21))
+                .component(DataComponents.INTERACT_ANIMATION, new SwingAnimation(SwingAnimationType.STAB, draconic ? 19 : 21))
                 .component(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1.0F));
     }
 
@@ -82,7 +83,7 @@ public class DraconicSpearItem extends ToolItem {
         if (flat.lengthSqr() < 1.0E-4) return;
         Vec3 push = flat.normalize().scale(rules().lungeImpulse(level)).add(0, rules().lungeLift(level), 0);
         player.addDeltaMovement(push);
-        player.hurtMarked = true;
+        player.syncVelocity = true;
         player.needsSync = true;
         player.applyPostImpulseGraceTime(level >= 4 ? 30 : 10);
         if (level >= 4) player.setIgnoreFallDamageFromCurrentImpulse(true, player.position());

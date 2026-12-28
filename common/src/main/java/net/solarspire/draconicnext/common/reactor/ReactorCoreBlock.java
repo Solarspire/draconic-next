@@ -1,7 +1,6 @@
 package net.solarspire.draconicnext.common.reactor;
 
 import net.solarspire.draconicnext.common.DraconicNext;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -24,11 +23,9 @@ import java.util.function.BiConsumer;
 
 /** While its shield is active the core cannot be mined, collided with or destroyed by explosions. */
 public final class ReactorCoreBlock extends BaseEntityBlock {
-    public static final MapCodec<ReactorCoreBlock> CODEC = simpleCodec(ReactorCoreBlock::new);
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     private static final VoxelShape CORE = Block.box(4, 4, 4, 12, 12, 12);
     public ReactorCoreBlock(Properties properties) { super(properties); registerDefaultState(stateDefinition.any().setValue(ACTIVE, false)); }
-    @Override protected MapCodec<ReactorCoreBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(ACTIVE); }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new ReactorCoreBlockEntity(pos, state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {

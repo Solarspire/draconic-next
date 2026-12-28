@@ -1,7 +1,6 @@
 package net.solarspire.draconicnext.common.block;
 
 import net.solarspire.draconicnext.common.DraconicNext;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -14,9 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 public final class EnergyInfuserBlock extends BaseEntityBlock {
-    public static final MapCodec<EnergyInfuserBlock> CODEC = simpleCodec(EnergyInfuserBlock::new);
     public EnergyInfuserBlock(Properties properties) { super(properties); }
-    @Override protected MapCodec<EnergyInfuserBlock> codec() { return CODEC; }
     private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.level.block.Block.box(0, 0, 0, 16, 6, 16);
     @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
             net.minecraft.world.phys.shapes.CollisionContext context) { return SHAPE; }

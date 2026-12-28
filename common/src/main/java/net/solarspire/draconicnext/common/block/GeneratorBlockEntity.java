@@ -12,6 +12,15 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import java.util.Optional;
 import java.util.ArrayList;
 
 /** Fuel generator adapter (docs/next/machines.md section 1): fuel slot, redstone pause and neighbour push. */
@@ -31,7 +40,14 @@ public final class GeneratorBlockEntity extends MachineInventory implements Ener
     /** Energy generated on the last tick. */
     public long lastOutput() { return lastOutput; }
     @Override public boolean canPlaceItem(int slot, ItemStack stack) {
-        return level instanceof ServerLevel server && server.fuelValues().isFuel(stack);
+        return level instanceof ServerLevel server && burnDuration(server, stack) > 0;
+    }
+    /** Furnace burn time of a stack, resolved like a plain furnace would (not a smoker or blast furnace). */
+    public int burnDuration(ServerLevel server, ItemStack stack) {
+        var context = new LootContext.Builder(new LootParams.Builder(server).withParameter(LootContextParams.BLOCK_STATE, getBlockState())
+                .withParameter(LootContextParams.BLOCK_ENTITY, this).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(worldPosition))
+                .withParameter(LootContextParams.CONTAINER, this).create(LootContextParamSets.CONTAINER_PROCESS)).create(Optional.empty());
+        return ResolvableInt.getFromItem(stack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0);
     }
     public static void tick(Level level, BlockPos pos, BlockState state, GeneratorBlockEntity owner) {
         if (!(level instanceof ServerLevel server)) return;
@@ -44,7 +60,7 @@ public final class GeneratorBlockEntity extends MachineInventory implements Ener
             level.setBlock(pos, state, Block.UPDATE_CLIENTS);
         }
         if (owner.controller.needsFuel(powered)) {
-            int duration = server.fuelValues().burnDuration(owner.getItem(0));
+            int duration = owner.burnDuration(server, owner.getItem(0));
             if (duration > 0) {
                 var remainders = new ArrayList<ItemStack>();
                 owner.consume(0, 1, remainders);

@@ -1,9 +1,6 @@
 package net.solarspire.draconicnext.common.block;
 
 import net.solarspire.draconicnext.common.DraconicNext;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -41,9 +38,6 @@ public final class EnergyStructureBlock extends BaseEntityBlock {
      * or online, so the block hides behind the core sphere drawn by the core renderer.
      */
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
-    public static final MapCodec<EnergyStructureBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            propertiesCodec(), Codec.STRING.xmap(Kind::valueOf, Kind::name).fieldOf("kind").forGetter(block -> block.kind)
-    ).apply(instance, EnergyStructureBlock::new));
     private final Kind kind;
     public EnergyStructureBlock(Properties properties, Kind kind) {
         super(lit(properties, kind)); this.kind = kind;
@@ -55,7 +49,6 @@ public final class EnergyStructureBlock extends BaseEntityBlock {
     }
     public Kind kind() { return kind; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(OUTPUT, FORMED, LENS); }
-    @Override protected MapCodec<EnergyStructureBlock> codec() { return CODEC; }
     @Override public RenderShape getRenderShape(BlockState state) {
         return kind == Kind.PART || (kind == Kind.STABILIZER || kind == Kind.CORE) && state.getValue(FORMED) ? RenderShape.INVISIBLE : RenderShape.MODEL;
     }

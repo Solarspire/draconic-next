@@ -94,7 +94,7 @@ public final class EnergyStabilizerBlockEntity extends BlockEntity {
      */
     public static BlockPos tryForm(Level level, BlockPos origin) {
         if (level.isClientSide() || !free(level, origin)) return null;
-        for (BlockPos candidate : BlockPos.withinManhattan(origin, 1, 1, 1)) {
+        for (BlockPos candidate : BlockPos.withinBoxByManhattanDistance(origin, 1, 1, 1)) {
             BlockPos pos = candidate.immutable();
             var axes = EnergyCoreController.completeRings(CrystalBlockEntity.grid(pos), offset -> free(level, CrystalBlockEntity.blockPos(offset)));
             if (axes.isEmpty()) continue;

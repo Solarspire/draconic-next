@@ -9,14 +9,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 import java.util.function.Predicate;
 
 /**
  * Placement filter {@code draconicnext:world_toggle} that applies the world generation config switches at
  * generation time, so static placed-feature JSON follows the loaded configuration.
  */
-public final class WorldToggleFilter extends PlacementFilter {
+public final class WorldToggleFilter implements PlacementFilter {
     public enum Toggle implements StringRepresentable {
         OVERWORLD_ORE("overworld_ore", world -> !world.disableOreSpawnOverworld()),
         NETHER_ORE("nether_ore", world -> !world.disableOreSpawnNether()),
@@ -49,7 +48,7 @@ public final class WorldToggleFilter extends PlacementFilter {
 
     public WorldToggleFilter(Toggle toggle) { this.toggle = toggle; }
 
-    @Override protected boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) { return toggle.enabled(); }
+    @Override public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) { return toggle.enabled(); }
 
-    @Override public PlacementModifierType<?> type() { return WorldContent.WORLD_TOGGLE; }
+    @Override public MapCodec<WorldToggleFilter> codec() { return CODEC; }
 }

@@ -43,7 +43,7 @@ public final class DragonHeartEntity extends Entity {
         super(type, level);
         noPhysics = true;
         setNoGravity(true);
-        setInvulnerable(true);
+        setPermanentlyInvulnerable(true);
     }
     /** Spawns a heart at {@code at}; does nothing when the dragon heart item is not registered. */
     public static void spawn(ServerLevel level, Vec3 at) {

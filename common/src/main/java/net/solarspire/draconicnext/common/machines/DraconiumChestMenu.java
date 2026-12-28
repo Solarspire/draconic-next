@@ -152,7 +152,7 @@ public final class DraconiumChestMenu extends AbstractContainerMenu {
         if (original.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
         if (original.getCount() == copy.getCount()) return ItemStack.EMPTY;
         slot.onTake(player, original);
-        if (index == RESULT) player.drop(original, false);
+        if (index == RESULT) player.drop(original, false, net.minecraft.util.Prediction.PREDICTED);
         return copy;
     }
 

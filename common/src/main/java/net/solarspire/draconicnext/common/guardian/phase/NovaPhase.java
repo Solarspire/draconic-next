@@ -80,7 +80,7 @@ public class NovaPhase extends ChargeUpPhase {
             entity.hurtServer(level, GuardianDamage.guardian(guardian), DraconicGuardian.rules().novaDamage());
             double nx = distance < 0.01 ? 1 : dx / distance, nz = distance < 0.01 ? 0 : dz / distance;
             entity.push(nx * 1.8D, 0.6D, nz * 1.8D);
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
         }
     }
 

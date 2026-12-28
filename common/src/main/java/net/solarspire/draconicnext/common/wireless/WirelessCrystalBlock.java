@@ -1,8 +1,5 @@
 package net.solarspire.draconicnext.common.wireless;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,9 +18,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class WirelessCrystalBlock extends BaseEntityBlock {
-    public static final MapCodec<WirelessCrystalBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            propertiesCodec(), Codec.intRange(0, 3).fieldOf("tier").forGetter(WirelessCrystalBlock::tier)
-    ).apply(instance, WirelessCrystalBlock::new));
     /** Standing crystal shape. */
     private static final VoxelShape SHAPE = Block.box(6, 2, 6, 10, 14, 10);
     private final int tier;
@@ -34,7 +28,6 @@ public final class WirelessCrystalBlock extends BaseEntityBlock {
         this.tier = tier;
     }
     public int tier() { return tier; }
-    @Override protected MapCodec<WirelessCrystalBlock> codec() { return CODEC; }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPE; }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new WirelessCrystalBlockEntity(pos, state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {

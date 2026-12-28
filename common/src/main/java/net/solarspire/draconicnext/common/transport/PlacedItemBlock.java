@@ -1,6 +1,5 @@
 package net.solarspire.draconicnext.common.transport;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -33,7 +32,6 @@ import java.util.Map;
  * clicked item (or everything when the base is clicked), sneak-use turns it by 45 degrees.
  */
 public final class PlacedItemBlock extends BaseEntityBlock {
-    public static final MapCodec<PlacedItemBlock> CODEC = simpleCodec(PlacedItemBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
     static {
@@ -49,7 +47,6 @@ public final class PlacedItemBlock extends BaseEntityBlock {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN));
     }
-    @Override protected MapCodec<PlacedItemBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new PlacedItemBlockEntity(pos, state); }
     @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
@@ -80,6 +77,6 @@ public final class PlacedItemBlock extends BaseEntityBlock {
         return InteractionResult.SUCCESS;
     }
     private static void give(Player player, ItemStack stack) {
-        if (!stack.isEmpty() && !player.getInventory().add(stack)) player.drop(stack, false);
+        if (!stack.isEmpty() && !player.getInventory().add(stack)) player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
     }
 }

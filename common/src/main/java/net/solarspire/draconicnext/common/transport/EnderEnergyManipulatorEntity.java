@@ -25,7 +25,7 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -57,7 +57,7 @@ public final class EnderEnergyManipulatorEntity extends Entity {
         super(type, level);
         noPhysics = true;
         setNoGravity(true);
-        setInvulnerable(true);
+        setPermanentlyInvulnerable(true);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(STAGE, 0); }
     /** Ritual stage for the renderer. */
@@ -103,9 +103,9 @@ public final class EnderEnergyManipulatorEntity extends Entity {
                 for (EndCrystal crystal : crystals) if (!crystal.isInvulnerable()) unshielded++;
             }
         }
-        List<EnderMan> gathered = stage == Stage.HARVEST ? level.getEntitiesOfClass(EnderMan.class, new AABB(home, home).inflate(GATHER_RADIUS), LivingEntity::isAlive) : List.of();
+        List<Enderman> gathered = stage == Stage.HARVEST ? level.getEntitiesOfClass(Enderman.class, new AABB(home, home).inflate(GATHER_RADIUS), LivingEntity::isAlive) : List.of();
         int inReach = 0;
-        for (EnderMan enderman : gathered) if (enderman.distanceToSqr(home) <= REACH * REACH) inReach++;
+        for (Enderman enderman : gathered) if (enderman.distanceToSqr(home) <= REACH * REACH) inReach++;
         boolean close = dragon != null && dragon.distanceToSqr(home) <= DRAGON_CLOSE * DRAGON_CLOSE;
         Orders orders = ritual.tick(new Sight(dragon != null, unshielded, missing, gathered.size(), inReach, close, harvested));
         harvested = 0;
@@ -118,7 +118,7 @@ public final class EnderEnergyManipulatorEntity extends Entity {
         if (orders.shieldCrystal()) shieldNextCrystal(level);
         if (orders.spawnEndermen() > 0) spawnEndermen(level, orders.spawnEndermen());
         if (stage == Stage.HARVEST && tickCount % 20 == 0) {
-            for (EnderMan enderman : gathered) if (!(enderman.getTarget() instanceof Player)) enderman.getNavigation().moveTo(home.x, home.y - HOVER, home.z, 1.1);
+            for (Enderman enderman : gathered) if (!(enderman.getTarget() instanceof Player)) enderman.getNavigation().moveTo(home.x, home.y - HOVER, home.z, 1.1);
         }
         if (orders.harvest() > 0) harvest(level, gathered, home, orders.harvest());
         if (orders.callDragon() && dragon != null) {
@@ -151,7 +151,7 @@ public final class EnderEnergyManipulatorEntity extends Entity {
         for (var spike : EndSpikeFeature.getSpikesForLevel(level)) {
             for (EndCrystal crystal : level.getEntitiesOfClass(EndCrystal.class, spike.getTopBoundingBox())) {
                 if (crystal.isInvulnerable()) continue;
-                crystal.setInvulnerable(true);
+                crystal.setPermanentlyInvulnerable(true);
                 crystal.setBeamTarget(blockPosition());
                 level.playSound(null, crystal.getX(), crystal.getY(), crystal.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 2, 1.4f);
                 return;
@@ -162,7 +162,7 @@ public final class EnderEnergyManipulatorEntity extends Entity {
         for (var spike : EndSpikeFeature.getSpikesForLevel(level)) {
             for (EndCrystal crystal : level.getEntitiesOfClass(EndCrystal.class, spike.getTopBoundingBox())) {
                 crystal.setBeamTarget(null);
-                crystal.setInvulnerable(false);
+                crystal.setPermanentlyInvulnerable(false);
             }
         }
     }
@@ -172,7 +172,7 @@ public final class EnderEnergyManipulatorEntity extends Entity {
             double angle = random.nextDouble() * Math.PI * 2, radius = SPAWN_MIN + random.nextDouble() * (SPAWN_MAX - SPAWN_MIN);
             BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
             if (top.getY() <= level.getMinY() || level.getBlockState(top.below()).isAir()) continue;
-            EnderMan enderman = EntityTypes.ENDERMAN.create(level, EntitySpawnReason.MOB_SUMMONED);
+            Enderman enderman = EntityTypes.ENDERMAN.create(level, EntitySpawnReason.MOB_SUMMONED);
             if (enderman == null) continue;
             enderman.setPos(top.getX() + .5, top.getY(), top.getZ() + .5);
             level.addFreshEntity(enderman);
@@ -180,11 +180,11 @@ public final class EnderEnergyManipulatorEntity extends Entity {
         }
     }
     /** The nearest endermen within reach dissolve into souls; they leave no drops. */
-    private void harvest(ServerLevel level, List<EnderMan> gathered, Vec3 home, int limit) {
-        List<EnderMan> near = new ArrayList<>();
-        for (EnderMan enderman : gathered) if (enderman.isAlive() && enderman.distanceToSqr(home) <= REACH * REACH) near.add(enderman);
+    private void harvest(ServerLevel level, List<Enderman> gathered, Vec3 home, int limit) {
+        List<Enderman> near = new ArrayList<>();
+        for (Enderman enderman : gathered) if (enderman.isAlive() && enderman.distanceToSqr(home) <= REACH * REACH) near.add(enderman);
         near.sort(Comparator.comparingDouble(enderman -> enderman.distanceToSqr(home)));
-        for (EnderMan enderman : near.subList(0, Math.min(limit, near.size()))) {
+        for (Enderman enderman : near.subList(0, Math.min(limit, near.size()))) {
             soul(level, enderman.position().add(0, 1.4, 0), 0);
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, enderman.getX(), enderman.getY() + 1.4, enderman.getZ(), 24, .25, .9, .25, .05);
             level.playSound(null, enderman.getX(), enderman.getY(), enderman.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1, .6f);
@@ -222,7 +222,7 @@ public final class EnderEnergyManipulatorEntity extends Entity {
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, true, true, getX(), getY(), getZ(), 120, .6, .6, .6, .3);
     }
     private static void releaseEndermen(ServerLevel level, Vec3 home) {
-        for (EnderMan enderman : level.getEntitiesOfClass(EnderMan.class, new AABB(home, home).inflate(GATHER_RADIUS), LivingEntity::isAlive)) {
+        for (Enderman enderman : level.getEntitiesOfClass(Enderman.class, new AABB(home, home).inflate(GATHER_RADIUS), LivingEntity::isAlive)) {
             enderman.getNavigation().stop();
         }
     }

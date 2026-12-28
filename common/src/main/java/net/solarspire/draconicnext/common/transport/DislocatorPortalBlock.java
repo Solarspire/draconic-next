@@ -1,7 +1,6 @@
 package net.solarspire.draconicnext.common.transport;
 
 import net.solarspire.draconicnext.common.DraconicNext;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -34,7 +33,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * on sides that do not continue into more portal.
  */
 public final class DislocatorPortalBlock extends BaseEntityBlock {
-    public static final MapCodec<DislocatorPortalBlock> CODEC = simpleCodec(DislocatorPortalBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
     public static final BooleanProperty DRAW_UP = BooleanProperty.create("drawup"), DRAW_DOWN = BooleanProperty.create("drawdown"),
             DRAW_EAST = BooleanProperty.create("draweast"), DRAW_WEST = BooleanProperty.create("drawwest");
@@ -66,7 +64,6 @@ public final class DislocatorPortalBlock extends BaseEntityBlock {
             BlockPos neighborPos, BlockState neighbor, RandomSource random) {
         return withEdges(super.updateShape(state, level, ticks, pos, direction, neighborPos, neighbor, random), level, pos);
     }
-    @Override protected MapCodec<DislocatorPortalBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(AXIS, DRAW_UP, DRAW_DOWN, DRAW_EAST, DRAW_WEST); }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new DislocatorPortalBlockEntity(pos, state); }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return Shapes.empty(); }

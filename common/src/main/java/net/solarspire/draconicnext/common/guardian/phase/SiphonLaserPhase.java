@@ -124,7 +124,7 @@ public class SiphonLaserPhase extends ChargeUpPhase {
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, span)) {
             if (entity == guardian || entity instanceof Player player && (player.isCreative() || player.isSpectator())) continue;
             if (entity.getBoundingBox().inflate(0.6D).clip(head, end).isEmpty()) continue;
-            entity.invulnerableTime = 0;
+            entity.setInvulnerableTime(0);
             entity.hurtServer(level, source, rules().laserDamage(heat));
         }
         for (GuardianCrystal crystal : level.getEntitiesOfClass(GuardianCrystal.class, span)) {
@@ -139,7 +139,7 @@ public class SiphonLaserPhase extends ChargeUpPhase {
         if (lock < rules().laserLanceTicks()) return;
         lock = -rules().laserLanceTicks();
         flash = LANCE_FLASH;
-        target.invulnerableTime = 0;
+        target.setInvulnerableTime(0);
         target.hurtServer(level, GuardianDamage.laser(guardian), target.getMaxHealth() * rules().laserLanceFraction());
         GuardianSounds.play(level, target.getX(), target.getY(), target.getZ(), "guardian_discharge", 6F, 1.3F, 128);
         DraconicGuardian.impactEffect(level, target.position().add(0, 1, 0), 6);

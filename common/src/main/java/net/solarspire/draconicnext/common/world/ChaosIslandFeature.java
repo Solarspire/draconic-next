@@ -3,7 +3,7 @@ package net.solarspire.draconicnext.common.world;
 import net.solarspire.draconicnext.api.world.WorldgenRules;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.config.DEConfig;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -18,8 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -29,19 +28,19 @@ import java.util.Optional;
  * inside its own chunk, evaluating the core island model for that chunk's columns. The shape depends only on the
  * world seed and island site, so chunks may generate in any order.
  */
-public final class ChaosIslandFeature extends Feature<NoneFeatureConfiguration> {
+public record ChaosIslandFeature() implements Feature {
+    public static final MapCodec<ChaosIslandFeature> CODEC = MapCodec.unit(ChaosIslandFeature::new);
+
     /** Registered by the guardian family; placed only when present. */
     public static final Identifier CHAOS_CRYSTAL = DraconicNext.id("chaos_crystal");
     private static final int FLAGS = Block.UPDATE_CLIENTS;
 
-    public ChaosIslandFeature(Codec<NoneFeatureConfiguration> codec) { super(codec); }
+    @Override public MapCodec<ChaosIslandFeature> codec() { return CODEC; }
 
-    @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+    @Override public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
         DEConfig.World config = DraconicNext.config().world();
         if (!config.worldGenEnabled() || !config.generateChaosIslands()) return false;
-        WorldGenLevel level = context.level();
         if (!Level.END.equals(level.getLevel().dimension())) return false;
-        BlockPos origin = context.origin();
         int chunkX = origin.getX() >> 4, chunkZ = origin.getZ() >> 4;
         Optional<WorldgenRules.IslandSite> site = DraconicNext.core().worldgenRules().nearestChaosIsland(level.getSeed(),
                 chunkX * 16 + 8, chunkZ * 16 + 8, config.chaosIslandSeparation(), config.chaosIslandSize());

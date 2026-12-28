@@ -50,7 +50,7 @@ final class ToolActions {
         BlockPos above = pos.above();
         BlockState cover = level.getBlockState(above);
         if (!cover.canBeReplaced() || !cover.isAir() && (!player.mayUseItemAt(above, face, stack) || !level.mayInteract(player, above))) return false;
-        playSound(level, player, pos, SoundEvents.SHOVEL_FLATTEN);
+        playSound(level, player, pos, SoundEvents.SHOVEL_FLATTEN.value());
         if (!level.isClientSide()) {
             // Plants above the new path are cleared.
             if (!level.isEmptyBlock(pos.above())) level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
@@ -120,7 +120,7 @@ final class ToolActions {
         if (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.DIRT)) result = Blocks.FARMLAND.defaultBlockState();
         else if (state.is(Blocks.COARSE_DIRT) || state.is(Blocks.ROOTED_DIRT)) result = Blocks.DIRT.defaultBlockState();
         else return false;
-        playSound(level, player, pos, SoundEvents.HOE_TILL);
+        playSound(level, player, pos, SoundEvents.HOE_TILL.value());
         if (!level.isClientSide()) {
             level.setBlock(pos, result, Block.UPDATE_ALL_IMMEDIATE);
             tool.spend(stack, tool.operationCost());

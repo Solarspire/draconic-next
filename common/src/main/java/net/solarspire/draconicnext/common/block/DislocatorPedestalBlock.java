@@ -3,7 +3,6 @@ package net.solarspire.draconicnext.common.block;
 import net.solarspire.draconicnext.api.transport.TransportRules.Use;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.item.DislocatorItem;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -34,7 +33,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * {@link #ROTATION} turns the block model in sixteen steps to face the placer.
  */
 public final class DislocatorPedestalBlock extends BaseEntityBlock {
-    public static final MapCodec<DislocatorPedestalBlock> CODEC = simpleCodec(DislocatorPedestalBlock::new);
     public static final IntegerProperty ROTATION = IntegerProperty.create("rotation", 0, 15);
     private static final VoxelShape SHAPE = Block.box(4, 0, 4, 12, 13, 12);
     public DislocatorPedestalBlock(Properties properties) { super(properties); registerDefaultState(stateDefinition.any().setValue(ROTATION, 0)); }
@@ -44,7 +42,6 @@ public final class DislocatorPedestalBlock extends BaseEntityBlock {
     }
     @Override protected BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(ROTATION, rotation.rotate(state.getValue(ROTATION), 16)); }
     @Override protected BlockState mirror(BlockState state, Mirror mirror) { return state.setValue(ROTATION, mirror.mirror(state.getValue(ROTATION), 16)); }
-    @Override protected MapCodec<DislocatorPedestalBlock> codec() { return CODEC; }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPE; }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new DislocatorPedestalBlockEntity(pos, state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {

@@ -1,6 +1,5 @@
 package net.solarspire.draconicnext.common.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -23,9 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * output; breaking it drops the glass; without a pylon beside it, it turns back into glass.
  */
 public final class PylonLensBlock extends Block {
-    public static final MapCodec<PylonLensBlock> CODEC = simpleCodec(PylonLensBlock::new);
     public PylonLensBlock(Properties properties) { super(properties); }
-    @Override protected MapCodec<PylonLensBlock> codec() { return CODEC; }
     @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
     @Override protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) { return new ItemStack(Items.GLASS); }
 

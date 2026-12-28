@@ -1,9 +1,6 @@
 package net.solarspire.draconicnext.common.block;
 
 import net.solarspire.draconicnext.common.menu.MachineMenu;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.*;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
@@ -17,13 +14,10 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.BlockHitResult;
 
 public final class FlowGateBlock extends BaseEntityBlock {
-    public static final MapCodec<FlowGateBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            propertiesCodec(), Codec.BOOL.fieldOf("fluid").forGetter(FlowGateBlock::fluid)).apply(instance, FlowGateBlock::new));
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     private final boolean fluid;
     public FlowGateBlock(Properties properties, boolean fluid) { super(properties); this.fluid = fluid; registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)); }
     public boolean fluid() { return fluid; }
-    @Override protected MapCodec<FlowGateBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         var direction = context.getNearestLookingDirection().getOpposite();

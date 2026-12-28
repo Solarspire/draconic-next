@@ -1,7 +1,6 @@
 package net.solarspire.draconicnext.common.transport;
 
 import net.solarspire.draconicnext.common.DraconicNext;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -24,14 +23,12 @@ import net.minecraft.world.phys.BlockHitResult;
  * not powered by redstone. Using it with infused obsidian toggles the camouflage texture.
  */
 public final class DislocatorReceptacleBlock extends BaseEntityBlock {
-    public static final MapCodec<DislocatorReceptacleBlock> CODEC = simpleCodec(DislocatorReceptacleBlock::new);
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     public static final BooleanProperty CAMO = BooleanProperty.create("camo");
     public DislocatorReceptacleBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(ACTIVE, false).setValue(CAMO, false));
     }
-    @Override protected MapCodec<DislocatorReceptacleBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(ACTIVE, CAMO); }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new DislocatorReceptacleBlockEntity(pos, state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
@@ -57,7 +54,7 @@ public final class DislocatorReceptacleBlock extends BaseEntityBlock {
         if (held.isEmpty()) {
             if (stored.isEmpty()) return InteractionResult.PASS;
             ItemStack removed = receptacle.removeItem(0, stored.getCount());
-            if (!player.getInventory().add(removed)) player.drop(removed, false);
+            if (!player.getInventory().add(removed)) player.drop(removed, false, net.minecraft.util.Prediction.SERVER_ONLY);
         } else if (stored.isEmpty() && receptacle.canPlaceItem(0, held)) {
             receptacle.setItem(0, held.split(1));
         } else return InteractionResult.PASS;

@@ -299,7 +299,7 @@ public final class ReactorCoreBlockEntity extends BlockEntity {
             double strength = 1D - distance / Math.max(0.1, radius);
             entity.addDeltaMovement(new net.minecraft.world.phys.Vec3(entity.getX() - worldPosition.getX() + 0.5,
                     entity.getY() - worldPosition.getY() + 0.5, entity.getZ() - worldPosition.getZ() + 0.5).scale(strength));
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
         }
     }
     private void checkBlockIntrusions(ServerLevel level) {

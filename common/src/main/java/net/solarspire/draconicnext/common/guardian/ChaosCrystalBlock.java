@@ -1,6 +1,5 @@
 package net.solarspire.draconicnext.common.guardian;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,11 +19,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * shards (loot table) and breaking it starts the island implosion. Placing one outside creative is punished.
  */
 public final class ChaosCrystalBlock extends BaseEntityBlock {
-    public static final MapCodec<ChaosCrystalBlock> CODEC = simpleCodec(ChaosCrystalBlock::new);
 
     public ChaosCrystalBlock(Properties properties) { super(properties); }
 
-    @Override protected MapCodec<ChaosCrystalBlock> codec() { return CODEC; }
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new ChaosCrystalBlockEntity(pos, state); }
 
