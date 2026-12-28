@@ -43,7 +43,7 @@ public final class CustomParticle extends SingleQuadParticle {
     /** Size factor: 50 % to 100 % over the first quarter of the visible life (at most 4 ticks), then 100 %. */
     private float bloom(int age) {
         float ticks = Math.max(1, Math.min(4, life / 4F));
-        return 0.5F + 0.5F * Mth.clamp(age / ticks, 0, 1);
+        return 0.5F + 0.5F * Math.clamp(age / ticks, 0, 1);
     }
 
     @Override public void tick() {
@@ -58,7 +58,7 @@ public final class CustomParticle extends SingleQuadParticle {
         yd -= g;
         xd *= DRAG; yd *= DRAG; zd *= DRAG;
 
-        float fading = fade <= 0 || age <= life ? 0 : Mth.clamp((age - life) / (float) fade, 0, 1);
+        float fading = fade <= 0 || age <= life ? 0 : Math.clamp((age - life) / (float) fade, 0, 1);
         float falloff = 1 - fading * fading * (3 - 2 * fading);
         size = baseSize * bloom(age) * (1 - 0.4F * fading);
         float sparkle = texture == 4 ? 0.85F + 0.15F * Mth.sin(age * 0.9F + twinkle) : 1;

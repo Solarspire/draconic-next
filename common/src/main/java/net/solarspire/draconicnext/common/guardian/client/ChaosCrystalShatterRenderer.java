@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import java.util.List;
 import java.util.Random;
 
@@ -72,7 +71,7 @@ public final class ChaosCrystalShatterRenderer extends EntityRenderer<ChaosCryst
     /** Every shard's direction, size, spin and colour come off one seeded random, so the burst needs no networking. */
     private static void submitShards(float burstAge, PoseStack pose, SubmitNodeCollector collector) {
         if (burstAge > SHARD_LIFE) return;
-        float fade = Mth.clamp((SHARD_LIFE - burstAge) / 25F, 0F, 1F);
+        float fade = Math.clamp((SHARD_LIFE - burstAge) / 25F, 0F, 1F);
         int alpha = (int) (255F * fade);
         if (alpha <= 0) return;
         Random random = new Random(SHARD_SEED);

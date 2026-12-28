@@ -39,7 +39,7 @@ public abstract class Overlay {
 
     final void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         paint(g, mouseX, mouseY, partialTick);
-        for (Button button : buttons) if (button.visible) button.extractRenderState(g, mouseX, mouseY, partialTick);
+        for (Button button : buttons) if (button.isVisible()) button.extractRenderState(g);
         hints.paint(g, mouseX, mouseY, true);
     }
     final void tickAll() {

@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 import java.util.Locale;
 
@@ -82,14 +81,14 @@ public final class GuardianTitle {
     /** Vanilla's title opacity curve: ramp in, hold solid, ramp out. */
     private static float alphaFor(float remaining) {
         float elapsed = (fadeIn + hold + fadeOut) - remaining;
-        if (elapsed < fadeIn) return fadeIn <= 0 ? 1F : Mth.clamp(elapsed / fadeIn, 0F, 1F);
-        if (remaining < fadeOut) return fadeOut <= 0 ? 1F : Mth.clamp(remaining / fadeOut, 0F, 1F);
+        if (elapsed < fadeIn) return fadeIn <= 0 ? 1F : Math.clamp(elapsed / fadeIn, 0F, 1F);
+        if (remaining < fadeOut) return fadeOut <= 0 ? 1F : Math.clamp(remaining / fadeOut, 0F, 1F);
         return 1F;
     }
 
     private static float fadeInProgress(float remaining) {
         float elapsed = (fadeIn + hold + fadeOut) - remaining;
-        return fadeIn <= 0 ? 1F : Mth.clamp(elapsed / fadeIn, 0F, 1F);
+        return fadeIn <= 0 ? 1F : Math.clamp(elapsed / fadeIn, 0F, 1F);
     }
 
     private static void drawTracked(GuiGraphicsExtractor graphics, Font font, String text, int centreX, int centreY, float scale, float tracking, float alpha,
@@ -100,7 +99,7 @@ public final class GuardianTitle {
         if (width > 0F) width -= tracking;
         // Long taunts are shrunk until they fit rather than running off the screen.
         if (width * scale > maxWidth) scale = maxWidth / width;
-        int packedAlpha = Mth.clamp((int) (alpha * 255F), 0, 255);
+        int packedAlpha = Math.clamp((int) (alpha * 255F), 0, 255);
         if (packedAlpha < 8) return;
         graphics.pose().pushMatrix();
         graphics.pose().translate(centreX, centreY);

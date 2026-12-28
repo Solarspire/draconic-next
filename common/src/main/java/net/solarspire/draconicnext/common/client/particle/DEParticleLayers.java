@@ -5,7 +5,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.particle.SingleQuadParticle;
@@ -36,7 +36,7 @@ public final class DEParticleLayers {
 
     /** A translucent particle layer with the improved transparency set of its pipeline. */
     public static SingleQuadParticle.Layer layer(Identifier atlas, RenderPipeline pipeline) {
-        return new SingleQuadParticle.Layer(true, atlas, pipeline, DEShaders.oit(pipeline));
+        return new SingleQuadParticle.Layer(true, atlas, DEShaders.oit(pipeline));
     }
     /** Translucent particle-atlas sprites for energy effects; depth tested, never written. */
     public static final SingleQuadParticle.Layer OVERLAY = layer(TextureAtlas.LOCATION_PARTICLES, pipeline("de_overlay_particle", true));

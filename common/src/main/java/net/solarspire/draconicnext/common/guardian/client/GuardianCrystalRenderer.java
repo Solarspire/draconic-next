@@ -169,7 +169,7 @@ public final class GuardianCrystalRenderer extends EntityRenderer<GuardianCrysta
         Vec3 eye = camera.pos.subtract(state.x, state.y, state.z);
         boolean inflow = !state.fractured && state.beamOffset.y < 0;
         Vec3 from = inflow ? target : core, to = inflow ? core : target;
-        float power = Mth.clamp(state.beamPower, 0F, 1F), time = state.linkTime;
+        float power = Math.clamp(state.beamPower, 0F, 1F), time = state.linkTime;
         collector.submitCustomGeometry(pose, CrystalLinkShaders.TYPE,
                 (linkPose, buffer) -> CrystalLinkShaders.ribbon(buffer, linkPose, from, to, eye, LINK_COLOUR, time, power));
     }

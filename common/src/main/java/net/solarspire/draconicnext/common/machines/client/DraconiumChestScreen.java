@@ -146,7 +146,7 @@ public final class DraconiumChestScreen extends UiMenuScreen<DraconiumChestMenu>
         @Override protected void paint(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
             Paint.box(g, x, y, width, height, 0xFFFFFFFF, 0xFF000000);
             Paint.box(g, (double) x + 4, y + height - 22, width - 8, 6, 0.5, 0xFF000000 | colour, 0xFF000000);
-            hex.extractRenderState(g, mouseX, mouseY, partialTick);
+            hex.extractRenderState(g);
             for (int i = 0; i < 3; i++) {
                 int sy = sliderY(i);
                 Paint.fill(g, (double) trackX(), sy + 3.5, trackWidth(), 1, 0xFF000000);

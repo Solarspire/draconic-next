@@ -22,7 +22,7 @@ void deOutput(vec4 colour) {
 #ifdef RENDERPEARL_EXPLICIT_DEPTH_INVARIANCE
     gl_FragDepth = gl_FragCoord.z;
 #endif
-    fragColor = colour * sampleTransmittance(ivec2(gl_FragCoord.xy), normalizeDepth(gl_FragCoord.z), 1.0 - colour.a);
+    fragColor = colour * sampleTransmittance(normalizeDepth(gl_FragCoord.z), 1.0 - colour.a);
 #elif defined(OIT_ACCUMULATE)
     fragColor = sampleColorForAccumulation(colour);
 #else

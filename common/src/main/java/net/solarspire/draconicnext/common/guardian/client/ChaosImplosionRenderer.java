@@ -18,7 +18,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -77,7 +76,7 @@ public final class ChaosImplosionRenderer extends EntityRenderer<ChaosImplosionE
         bursts(pose, collector, time, ChaosImplosionEffect.CONTRACT_FROM, ChaosImplosionEffect.CONTRACT_UNTIL, true);
         float boom = time - ChaosImplosionEffect.BOOM_TICK;
         if (boom >= 0 && boom <= ChaosImplosionEffect.BOOM_LIFE) {
-            float alpha = BOOM_ALPHA * Mth.clamp((BOOM_GONE - boom) / (BOOM_GONE - BOOM_FADE_FROM), 0F, 1F);
+            float alpha = BOOM_ALPHA * Math.clamp((BOOM_GONE - boom) / (BOOM_GONE - BOOM_FADE_FROM), 0F, 1F);
             if (alpha > 0F) {
                 // Nested spheres all growing from the crystal at different rates: a bright core inside a huge faint shell.
                 for (int i = BOOM_SHELLS; i > 0; i--) shell(pose, collector, boom / i * 4F, alpha);

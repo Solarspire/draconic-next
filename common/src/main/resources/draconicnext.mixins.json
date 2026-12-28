@@ -12,8 +12,6 @@
   },
   "client": [
     "transport.DislocatorScrollMixin",
-    "client.SpecialModelRenderersAccessor",
-    "client.RangeSelectItemModelPropertiesAccessor",
     "client.ToolMiningResetMixin",
     "client.GuardianBossBarMixin",
     "client.GuardianCameraShakeMixin",

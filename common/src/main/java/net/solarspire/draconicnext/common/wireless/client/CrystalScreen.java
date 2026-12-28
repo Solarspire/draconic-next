@@ -66,7 +66,7 @@ public final class CrystalScreen extends UiMenuScreen<CrystalMenu> {
         return links;
     }
     @Override protected void refresh() {
-        clearReceivers.visible = menu.view().wireless();
+        clearReceivers.setVisible(menu.view().wireless());
         scroller.content(links().size() * ROW_H, ROW_H);
     }
     private int rowTop(int index) { return topPos + LIST_Y + 1 + index * ROW_H - scroller.offset(); }
@@ -118,7 +118,7 @@ public final class CrystalScreen extends UiMenuScreen<CrystalMenu> {
         if (!overlays.isOpen() && overList(mouseX, mouseY) && scroller.wheel(scrollY, minecraft.hasShiftDown())) return true;
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
-    private void clickSound() { minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F)); }
+    private void clickSound() { minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F, 0.25F)); }
 
     /** Identify / UnLink for one link, opened at the pointer and kept inside the panel. */
     private final class LinkMenu extends Overlay {

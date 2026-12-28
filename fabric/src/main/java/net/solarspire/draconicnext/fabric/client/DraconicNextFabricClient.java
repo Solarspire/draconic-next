@@ -6,12 +6,15 @@ import net.solarspire.draconicnext.common.client.DEClientSetup;
 import net.solarspire.draconicnext.common.network.DEPayloads;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -32,23 +35,24 @@ public final class DraconicNextFabricClient implements ClientModInitializer, Cli
                 (value, context) -> context.client().execute(() -> payload.handler().accept(value)));
     }
     @Override public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void screen(MenuType<M> type, ScreenFactory<M, S> factory) {
-        MenuScreens.register(type, factory::create);
+        MenuScreens.ScreenConstructor<M, S> constructor = factory::create;
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), constructor);
     }
     @Override public <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(BlockEntityType<T> type, BlockEntityRendererProvider<T, S> provider) {
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(type, provider);
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
     }
     @Override public <T extends Entity> void entityRenderer(EntityType<T> type, EntityRendererProvider<T> provider) {
-        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(type, provider);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
     }
     @Override public void keyMapping(KeyMapping mapping) { net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(mapping); }
     @Override public void keyCategory(KeyMapping.Category category) { KeyMapping.Category.register(category.id()); }
     @Override public void specialItemModel(net.minecraft.resources.Identifier id,
             com.mojang.serialization.MapCodec<? extends net.minecraft.client.renderer.special.SpecialModelRenderer.Unbaked<?>> codec) {
-        net.solarspire.draconicnext.common.mixin.client.SpecialModelRenderersAccessor.draconicnext$idMapper().put(id, codec);
+        Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, id, codec);
     }
     @Override public void rangeSelectProperty(net.minecraft.resources.Identifier id,
             com.mojang.serialization.MapCodec<? extends net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty> codec) {
-        net.solarspire.draconicnext.common.mixin.client.RangeSelectItemModelPropertiesAccessor.draconicnext$idMapper().put(id, codec);
+        Registry.register(BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, id, codec);
     }
     @Override public void reloadListener(net.minecraft.resources.Identifier id, net.minecraft.server.packs.resources.ResourceManagerReloadListener listener) {
         net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES).registerReloadListener(id, listener);

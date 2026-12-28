@@ -72,7 +72,7 @@ public final class ReactorFlash {
         float current = (float) Mth.lerp(partialTick, previous, strength);
         int width = graphics.guiWidth(), height = graphics.guiHeight();
         if (!ShaderSettings.useShaders() || decaying()) {
-            int a = (int) (Mth.clamp(current, 0, 1) * 255F);
+            int a = (int) (Math.clamp(current, 0, 1) * 255F);
             if (a > 0) graphics.fill(0, 0, width, height, a << 24 | 0xFFFFFF);
             return;
         }

@@ -17,7 +17,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -66,8 +65,8 @@ public final class DragonHeartRenderer extends EntityRenderer<DragonHeartEntity,
         state.item.submit(pose, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
         float swell = 1F + 0.12F * state.beat;
         pose.scale(swell, swell, swell);
-        int alpha = Mth.clamp((int) ((0.25F + 0.6F * state.beat) * 255), 0, 255);
-        int green = Mth.clamp((int) ((0.35F + 0.4F * state.beat) * 255), 0, 255);
+        int alpha = Math.clamp((int) ((0.25F + 0.6F * state.beat) * 255), 0, 255);
+        int green = Math.clamp((int) ((0.35F + 0.4F * state.beat) * 255), 0, 255);
         int colour = alpha << 24 | 255 << 16 | green << 8 | green;
         collector.submitCustomGeometry(pose, DERenderTypes.emissive(GLOW), (matrix, buffer) -> {
             for (float z : new float[]{0.07F, -0.07F}) quad(matrix, buffer, z, colour);

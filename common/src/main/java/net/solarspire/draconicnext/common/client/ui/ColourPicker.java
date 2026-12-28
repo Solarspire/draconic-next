@@ -188,7 +188,7 @@ public final class ColourPicker extends Overlay {
             boolean picked = colour == PRESETS[i];
             Paint.box(g, presetX(i), presetY(), 12, 12, 0xFF000000 | PRESETS[i], picked ? 0xFFFFFFFF : 0xFF000000);
         }
-        hex.extractRenderState(g, mouseX, mouseY, partialTick);
+        hex.extractRenderState(g);
     }
 
     // endregion

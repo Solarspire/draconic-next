@@ -162,7 +162,7 @@ public final class FusionCraftingEffects {
         phase = core.clientPhase();
         FusionPlan plan = core.plan();
         if (plan != null) {
-            tier = Mth.clamp(plan.recipeTier(), 0, 3);
+            tier = Math.clamp(plan.recipeTier(), 0, 3);
             tint = mix(CYAN, TIER_RGB[tier], .16F);
         }
         if (phase == Phase.IDLE || plan == null) {
@@ -185,13 +185,13 @@ public final class FusionCraftingEffects {
         }
         if (phase == Phase.FUSING) {
             int total = Math.max(1, DraconicNext.core().fusionRules().fusingTicks(plan.recipeTier(), plan.injectorTier()));
-            progress = Mth.clamp(progress + 1F / total, target - .05F, target + .05F);
+            progress = Math.clamp(progress + 1F / total, target - .05F, target + .05F);
         } else if (phase == Phase.READY) {
             progress = 1;
         } else {
             progress += (target - progress) * .3F;
         }
-        progress = Mth.clamp(progress, 0, 1);
+        progress = Math.clamp(progress, 0, 1);
 
         if (phase == Phase.CHARGING) charging(level, centre, density);
         else fusing(core, level, centre, density);
@@ -237,9 +237,9 @@ public final class FusionCraftingEffects {
             float c = ball.charge;
             // The ball fades in around the charging ingredient (full size from the start, enclosing it), so it is a full energy ball by the time the
             // craft starts; the ingredient vanishes into it as it fills.
-            float grow = (float) ease(Mth.clamp(c * 1.1F, 0, 1));
+            float grow = (float) ease(Math.clamp(c * 1.1F, 0, 1));
             ball.radius = c <= .005F ? 0 : BALL_HOME;
-            ball.alpha = Mth.clamp(.12F + .88F * grow, 0, 1);
+            ball.alpha = Math.clamp(.12F + .88F * grow, 0, 1);
             ball.spin += (float) Math.toRadians(1 + 3 * c);
             ball.dark = ball.red = 0;
             if (c > .85F) LIFTED.put(ball.injector, level.getGameTime() + 3);
@@ -284,29 +284,29 @@ public final class FusionCraftingEffects {
                 for (int i = 0; i < 10; i++) sparks.add(spark(ball.home, unit().scale(.05), .7F, 8 + random.nextInt(8), CYAN));
             }
         }
-        double s = Mth.clamp((f - FORM_END) / (1 - FORM_END), 0, 1);
+        double s = Math.clamp((f - FORM_END) / (1 - FORM_END), 0, 1);
         omega = f < FORM_END ? 0 : .012 + (MAX_SPIN - .012) * Math.pow(s, 2.3);
         orbit += omega;
-        float close = Mth.clamp((f - CLOSE_START) / (1 - CLOSE_START), 0, 1);
+        float close = Math.clamp((f - CLOSE_START) / (1 - CLOSE_START), 0, 1);
         // Wide enough that the balls do not overlap.
         double ring = Math.max(RING, count * .62 / (Math.PI * 2)) * (1 - close);
-        float dark = (float) ease(Mth.clamp(close * 1.6F, 0, 1));
-        float red = (float) ease(Mth.clamp((close - .5F) / .4F, 0, 1));
-        collapse = Mth.clamp((f - COLLAPSE_START) / (1 - COLLAPSE_START), 0, 1);
+        float dark = (float) ease(Math.clamp(close * 1.6F, 0, 1));
+        float red = (float) ease(Math.clamp((close - .5F) / .4F, 0, 1));
+        collapse = Math.clamp((f - COLLAPSE_START) / (1 - COLLAPSE_START), 0, 1);
         // The ring plane wobbles: tilted up to 0.2 rad, the tilt axis turning slowly against the spin.
         double precession = -orbit * .2, tilt = .2 * (1 - close);
         boolean allArrived = count > 0;
         for (Ball ball : balls) {
             double angle = orbit + Math.PI * 2 * ball.slot / Math.max(1, count);
             Vec3 slot = centre.add(Math.cos(angle) * ring, Math.sin(tilt) * ring * Math.sin(angle - precession), Math.sin(angle) * ring);
-            double drift = Mth.clamp((f - FORM_END) / ((DRIFT_END - FORM_END) * ball.pace), 0, 1);
+            double drift = Math.clamp((f - FORM_END) / ((DRIFT_END - FORM_END) * ball.pace), 0, 1);
             double eased = ease(drift);
             ball.arrived = drift >= 1;
             allArrived &= ball.arrived;
             ball.pos = ball.arrived ? slot : ball.home.add(slot.subtract(ball.home).scale(eased)).add(0, .35 * Math.sin(Math.PI * eased), 0);
             float size = (float) Mth.lerp(eased, BALL_HOME, BALL_RING);
             size = Mth.lerp(close, size, BALL_CLOSE);
-            size *= 1 - (float) ease(Mth.clamp((collapse - .55F) / .45F, 0, 1));
+            size *= 1 - (float) ease(Math.clamp((collapse - .55F) / .45F, 0, 1));
             // Already full energy balls from the charge; the start only flashes them.
             ball.radius = size;
             ball.alpha = 1;
@@ -411,7 +411,7 @@ public final class FusionCraftingEffects {
     }
 
     static int mix(int from, int to, float t) {
-        t = Mth.clamp(t, 0, 1);
+        t = Math.clamp(t, 0, 1);
         int r = (int) Mth.lerp(t, from >> 16 & 0xFF, to >> 16 & 0xFF), g = (int) Mth.lerp(t, from >> 8 & 0xFF, to >> 8 & 0xFF), b = (int) Mth.lerp(t, from & 0xFF, to & 0xFF);
         return r << 16 | g << 8 | b;
     }
@@ -438,7 +438,7 @@ public final class FusionCraftingEffects {
         return spark;
     }
 
-    static double ease(double t) { t = Mth.clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+    static double ease(double t) { t = Math.clamp(t, 0, 1); return t * t * (3 - 2 * t); }
     /** Ease-out with a little overshoot, for the balls popping into shape. */
     static float popIn(float t) {
         if (t >= 1) return 1;
@@ -462,7 +462,7 @@ public final class FusionCraftingEffects {
         @Override public void tick() {
             if (core.isRemoved() || core.clientEffects() != effects || !effects.locked || (effects.phase != Phase.FUSING && effects.phase != Phase.READY)) { stop(); return; }
             float spin = (float) (effects.omega / MAX_SPIN);
-            pitch = .5F + 1.5F * Mth.clamp(spin, 0, 1);
+            pitch = .5F + 1.5F * Math.clamp(spin, 0, 1);
             volume = 1.5F + .5F * spin;
         }
     }

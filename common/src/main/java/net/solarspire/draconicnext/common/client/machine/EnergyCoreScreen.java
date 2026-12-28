@@ -102,10 +102,10 @@ public final class EnergyCoreScreen extends MachineScreen {
             tierUp.disabled = tier() >= 8;
             tierDown.disabled = tier() <= 1;
         }
-        tierUp.visible = tierDown.visible = guide.visible = idle;
-        assemble.visible = !structureValid() && !forming();
-        activate.visible = structureValid() || forming();
-        layerUp.visible = layerDown.visible = guideOn();
+        tierUp.setVisible(idle); tierDown.setVisible(idle); guide.setVisible(idle);
+        assemble.setVisible(!structureValid() && !forming());
+        activate.setVisible(structureValid() || forming());
+        layerUp.setVisible(guideOn()); layerDown.setVisible(guideOn());
         long rate = menu.transferRate();
         long room = rate > 0 ? menu.capacity() - menu.energy() : menu.energy();
         etaTicks = rate == 0 ? 0 : Math.abs(room / rate);

@@ -8,13 +8,12 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.Vec3;
@@ -49,13 +48,7 @@ public final class FusionShaders {
 
     static void register(ClientRegistrar registrar) {
         for (RenderPipeline pipeline : List.of(CRYSTAL, ARC, FLARE)) {
-            registrar.renderPipeline(pipeline);
-            OitPipelineSet oit = DEShaders.oit(pipeline);
-            if (oit != null) {
-                registrar.renderPipeline(oit.depthBoundsPipeline());
-                registrar.renderPipeline(oit.transmittancePipeline());
-                registrar.renderPipeline(oit.accumulatePipeline());
-            }
+            DEShaders.register(registrar, pipeline);
         }
     }
 

@@ -117,7 +117,7 @@ public final class DisenchanterScreen extends MachineScreen {
                 Paint.right(g, cost, x + 1 + labelWidth - 5, top + 2, 0xFFFFFF, true);
             }
             g.disableScissor();
-            track.extractRenderState(g, mouseX, mouseY, partialTick);
+            track.extractRenderState(g);
         }
         @Override protected boolean click(MouseButtonEvent event, boolean doubleClick) {
             if (track.mouseClicked(event, doubleClick)) return true;

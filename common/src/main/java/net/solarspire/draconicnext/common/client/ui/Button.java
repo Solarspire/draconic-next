@@ -85,7 +85,9 @@ public class Button extends AbstractWidget {
     /** Counts how long the pointer has rested; call once per client tick. */
     public void tick() { restTicks = visible && isHovered ? restTicks + 1 : 0; }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         boolean hovered = isHovered;
         skin.frame(g, this, hovered);
         String text = label.get();
@@ -103,7 +105,7 @@ public class Button extends AbstractWidget {
         lastMouseButton = event.button();
         action.accept(this);
     }
-    @Override public void playDownSound(SoundManager sounds) { sounds.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F)); }
+    @Override public void playDownSound(SoundManager sounds) { sounds.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F, 0.25F)); }
     @Override protected void updateWidgetNarration(NarrationElementOutput output) { defaultButtonNarrationText(output); }
     @Override public Component getMessage() { return Component.literal(label.get()); }
 }

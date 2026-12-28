@@ -3,7 +3,9 @@ package net.solarspire.draconicnext.common.client.render;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
 import net.solarspire.draconicnext.common.mixin.client.RenderTypeInvoker;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
@@ -30,7 +32,7 @@ public final class DERenderTypes {
             ADDITIVE = new ConcurrentHashMap<>(), EMISSIVE = new ConcurrentHashMap<>(), TRANSLUCENT_ENTITY = new ConcurrentHashMap<>();
     /** Untextured additive position/colour quads (vanilla {@code lightning}). */
     private static final RenderType ADDITIVE_COLOR = afterTerrain(create("additive_color",
-            RenderSetup.builder(RenderPipelines.LIGHTNING).setOitPipelines(RenderPipelines.OIT_LIGHTNING).sortOnUpload()));
+            RenderSetup.builder(stage -> RenderPipelines.additiveVisualEffect(new RenderPipelines.AdditiveVisualEffectParameters(PrimitiveTopology.QUADS, stage))).sortOnUpload()));
 
     private DERenderTypes() {}
 
@@ -63,13 +65,12 @@ public final class DERenderTypes {
     /** Alpha-blended textured beam (vanilla translucent {@code beacon_beam}). */
     public static RenderType translucentBeam(Identifier texture) {
         return TRANSLUCENT_BEAM.computeIfAbsent(texture, id -> afterTerrain(create("translucent_beam",
-                RenderSetup.builder(RenderPipelines.BEACON_BEAM_TRANSLUCENT).setOitPipelines(RenderPipelines.OIT_BEACON_BEAM).withTexture("Sampler0", id).sortOnUpload())));
+                RenderSetup.builder(stage -> RenderPipelines.beaconBeam(new RenderPipelines.BeaconBeamParameters(true, stage))).withTexture("Sampler0", id).sortOnUpload())));
     }
 
     /** Textured additive ({@code ONE, ONE}) fullbright quads (vanilla {@code energy_swirl} without scrolling). */
     public static RenderType additive(Identifier texture) {
-        return ADDITIVE.computeIfAbsent(texture, id -> afterTerrain(create("additive", RenderSetup.builder(RenderPipelines.ENERGY_SWIRL)
-                .setOitPipelines(RenderPipelines.OIT_ENERGY_SWIRL)
+        return ADDITIVE.computeIfAbsent(texture, id -> afterTerrain(create("additive", entity(EntityRenderPipelineVariant.ENERGY_SWIRL)
                 .withTexture("Sampler0", id).setTextureTransform(new TextureTransform.OffsetTextureTransform(0, 0)).useLightmap().useOverlay().sortOnUpload())));
     }
 
@@ -79,15 +80,18 @@ public final class DERenderTypes {
     /** Alpha-blended emissive entity quads (vanilla {@code entity_translucent_emissive}). */
     public static RenderType emissive(Identifier texture) {
         return EMISSIVE.computeIfAbsent(texture, id -> afterTerrain(create("emissive",
-                RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT_EMISSIVE).setOitPipelines(RenderPipelines.OIT_ENTITY_EMISSIVE).withTexture("Sampler0", id).useOverlay().sortOnUpload())));
+                entity(EntityRenderPipelineVariant.TRANSLUCENT_EMISSIVE).withTexture("Sampler0", id).useOverlay().sortOnUpload())));
     }
 
     /** Alpha-blended lit entity quads (vanilla {@code entity_translucent}), for effect shells. */
     public static RenderType translucentEntity(Identifier texture) {
         return TRANSLUCENT_ENTITY.computeIfAbsent(texture, id -> afterTerrain(create("translucent_entity",
-                RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT).setOitPipelines(RenderPipelines.OIT_ENTITY).withTexture("Sampler0", id).useLightmap().useOverlay().sortOnUpload())));
+                entity(EntityRenderPipelineVariant.TRANSLUCENT).withTexture("Sampler0", id).useLightmap().useOverlay().sortOnUpload())));
     }
 
+    private static RenderSetup.RenderSetupBuilder entity(EntityRenderPipelineVariant variant) {
+        return RenderSetup.builder(stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(variant, stage)));
+    }
     private static RenderType create(String name, RenderSetup.RenderSetupBuilder setup) {
         return RenderTypeInvoker.draconicnext$create(DraconicNext.MOD_ID + ":" + name, setup.createRenderSetup());
     }

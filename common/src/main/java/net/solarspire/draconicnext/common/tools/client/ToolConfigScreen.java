@@ -8,7 +8,7 @@ import net.solarspire.draconicnext.common.client.ui.UiScreen;
 import net.solarspire.draconicnext.common.tools.ConfigurableItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -64,9 +64,7 @@ public final class ToolConfigScreen extends UiScreen {
         well(g, cx - 20, feet - 64, 40, 72);
         if (minecraft.player != null) {
             int top = feet - 64, bottom = feet + 6;
-            // Eyes follow the pointer as if the look target were 50px above the feet.
-            InventoryScreen.extractEntityInInventoryFollowsMouse(g, cx - 20, top, cx + 20, bottom, 30, 0.0625F,
-                    mouseX, mouseY + (top + bottom) / 2F - (feet - 50), minecraft.player);
+            EntityPortraitWidget.extractEntityInInventoryFollowsMouse(g, cx - 20, top, cx + 20, bottom, 30, 0.0625F, minecraft.player);
         }
     }
     /** A black well with a 1px cyan frame around it. */
@@ -101,7 +99,7 @@ public final class ToolConfigScreen extends UiScreen {
             if (!Paint.inside(event.x(), event.y(), cell.x(), cell.y(), CELL, CELL)) continue;
             ItemStack stack = stack(cell.slot());
             if (configurable(stack)) {
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F, 0.25F));
                 minecraft.gui.setScreen(new ConfigureToolScreen(this, cell.slot()));
             } else if (!stack.isEmpty()) {
                 minecraft.player.sendSystemMessage(Component.translatable("chat.toolConfig.thatItemNotConfigurable.msg").withStyle(ChatFormatting.DARK_RED));

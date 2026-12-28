@@ -8,7 +8,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -31,7 +30,7 @@ final class GuardianBeamParticle extends SingleQuadParticle {
             setColor(0.95F, 0.8F, 1F);
             size = 1.2F;
         } else {
-            float heat = Mth.clamp((power - 0.5F) * 2F, 0F, 1F);
+            float heat = Math.clamp((power - 0.5F) * 2F, 0F, 1F);
             setColor(0.8F + 0.2F * heat, 0.05F + 0.45F * heat, 0.15F + 0.4F * heat);
             size = 0.35F + 0.45F * heat;
         }

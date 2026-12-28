@@ -14,7 +14,6 @@ import net.solarspire.draconicnext.common.recipe.FusionRecipe;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
@@ -54,18 +53,18 @@ public final class FusionCraftingScreen extends MachineScreen {
     private boolean hasRecipe() { return status() != FusionCoreBlockEntity.NO_RECIPE; }
     private FusionController.Phase phase() {
         FusionController.Phase[] phases = FusionController.Phase.values();
-        return phases[Mth.clamp(menu.fusionPhase(), 0, phases.length - 1)];
+        return phases[Math.clamp(menu.fusionPhase(), 0, phases.length - 1)];
     }
     private boolean running() { return phase() != FusionController.Phase.IDLE; }
     /** The middle shows the cyan column and sparks: a craft can start or is under way. */
     private boolean live() { return hasRecipe() && (running() || status() == FusionCoreBlockEntity.CAN_CRAFT); }
-    private float progress() { return Mth.clamp(menu.progress() / 1000F, 0, 1); }
+    private float progress() { return Math.clamp(menu.progress() / 1000F, 0, 1); }
 
     @Override protected void init() {
         super.init();
         start = addRenderableWidget(new Button(leftPos + CX - 40, topPos + 93, 80, 14, Skins.outlined(0xFF000000, 0xFF8800BB, 0xFF009999),
                 Fmt.tr("gui.de.button.start")).onPress(() -> sendButton(0)));
-        start.visible = false;
+        start.setVisible(false);
         hints.add(new Hint(leftPos + GAP_X, topPos + GAP_Y - 1, GAP_W, GAP_H + 2, this::centreLines).delay(0)
                 .when(() -> hasRecipe() || !recipeViewer));
         refresh();
@@ -96,8 +95,8 @@ public final class FusionCraftingScreen extends MachineScreen {
     }
 
     @Override protected void refresh() {
-        start.visible = hasRecipe() && status() == FusionCoreBlockEntity.CAN_CRAFT && !running();
-        start.disabled = !start.visible;
+        start.setVisible(hasRecipe() && status() == FusionCoreBlockEntity.CAN_CRAFT && !running());
+        start.disabled = !start.isVisible();
     }
 
     private int ingredientCount() { return hasRecipe() ? Math.min(menu.fusionIngredients(), MachineMenu.FUSION_DISPLAY - 1) : 0; }

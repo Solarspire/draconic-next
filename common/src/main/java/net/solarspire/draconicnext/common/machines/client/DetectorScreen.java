@@ -118,9 +118,9 @@ public final class DetectorScreen extends UiMenuScreen<DetectorMenu> {
         refresh();
     }
     @Override protected void refresh() {
-        for (Button button : mainPage) button.visible = !filterPage;
-        for (Button button : filterControls) button.visible = filterPage;
-        for (Button button : advancedControls) button.visible = listShown();
+        for (Button button : mainPage) button.setVisible(!filterPage);
+        for (Button button : filterControls) button.setVisible(filterPage);
+        for (Button button : advancedControls) button.setVisible(listShown());
         outputLatch.pressed = menu.pulseMode();
         for (int flag = 0; flag < TYPES.length; flag++) typeLatches[flag].pressed = menu.flag(flag + 1);
         if (names != null) names.sync();
@@ -196,11 +196,11 @@ public final class DetectorScreen extends UiMenuScreen<DetectorMenu> {
             g.enableScissor(x + LIST_X + 1, y + LIST_Y + 1, x + LIST_X + LIST_W - 1, y + LIST_Y + LIST_H - 1);
             for (int i = 0; i < shown.size(); i++) {
                 Paint.text(g, Paint.fit(shown.get(i), textRoom() - 4, "..."), x + LIST_X + 6, rowTop(i) + 2, 0xFFFFFF, true);
-                rowButtons.get(i * 2).extractRenderState(g, mouseX, mouseY, partialTick);
-                rowButtons.get(i * 2 + 1).extractRenderState(g, mouseX, mouseY, partialTick);
+                rowButtons.get(i * 2).extractRenderState(g);
+                rowButtons.get(i * 2 + 1).extractRenderState(g);
             }
             g.disableScissor();
-            track.extractRenderState(g, mouseX, mouseY, partialTick);
+            track.extractRenderState(g);
         }
         /** Name hints only while the pointer is in the list and nothing covers it. */
         void paintHints(GuiGraphicsExtractor g, int mouseX, int mouseY) {
@@ -336,7 +336,7 @@ public final class DetectorScreen extends UiMenuScreen<DetectorMenu> {
 
         @Override protected void paint(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
             Paint.box(g, x, y, width + 1, height, 0xFF909090, 0xFF000000);
-            track.extractRenderState(g, mouseX, mouseY, partialTick);
+            track.extractRenderState(g);
             g.enableScissor(x + 1, y + 1, x + width - 1, y + height - 1);
             String hovered = null;
             for (int i = 0; i < choices.size(); i++) {
@@ -414,7 +414,7 @@ public final class DetectorScreen extends UiMenuScreen<DetectorMenu> {
             if (index >= 0) { list.set(index, text); sendNames(list); }
         }
         @Override protected void paint(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-            field.extractRenderState(g, mouseX, mouseY, partialTick);
+            field.extractRenderState(g);
         }
         @Override protected boolean click(MouseButtonEvent event, boolean doubleClick) {
             boolean inField = field.isMouseOver(event.x(), event.y());

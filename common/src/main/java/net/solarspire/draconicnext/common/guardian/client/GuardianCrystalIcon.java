@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
@@ -72,8 +72,8 @@ final class GuardianCrystalIcon {
                 mesh.vertex(data[v], data[v + 1], data[v + 3], data[v + 4], colour);
             }
         }
-        AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(GuardianCrystalRenderer.TEXTURE);
-        mesh.submit(graphics, DEShaders.GUI_TEXTURED, TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()));
+        TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(GuardianCrystalRenderer.TEXTURE);
+        mesh.submit(graphics, DEShaders.GUI_TEXTURED, TextureSetup.singleTexture(texture.textureView(), texture.sampler()));
     }
 
     /** Base, counter-rotating ring pair, then two tumbling glass shells around the core. */

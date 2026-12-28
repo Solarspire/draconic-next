@@ -84,7 +84,7 @@ public final class InfoTabletScreen extends UiScreen {
         }
         navScroll = new Scroller(height - listTop() - 2).content(listHeight, 44);
         navTrack = new ScrollTrack(NAV_W - 5, listTop() - 1, 6, height - BAR_H - 24, navScroll).colours(0, 0, Paint.lighten(SURFACE, 0x50));
-        navTrack.visible = !navCollapsed;
+        navTrack.setVisible(!navCollapsed);
         pageScroll = new Scroller(height - BAR_H - HEADER_H - 1);
         pageTrack = new ScrollTrack(width - 5, BAR_H + 11, 6, height - BAR_H - 12, pageScroll).colours(0, 0, Paint.lighten(SURFACE, 0x50));
         layoutPage();
@@ -97,7 +97,7 @@ public final class InfoTabletScreen extends UiScreen {
         pageScroll.content(content, font.lineHeight * 3);
     }
     private void show(Topic topic) {
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F, 0.25F));
         open = topic;
         pageScroll.scrollTo(0);
         layoutPage();
@@ -105,7 +105,9 @@ public final class InfoTabletScreen extends UiScreen {
 
     // region paint
 
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    @Override public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         menuBar(g);
         page(g, mouseX, mouseY, partialTick);
         navigation(g, mouseX, mouseY, partialTick);
@@ -141,7 +143,7 @@ public final class InfoTabletScreen extends UiScreen {
             rowY += rowHeights.get(i);
         }
         g.disableScissor();
-        navTrack.extractRenderState(g, mouseX, mouseY, partialTick);
+        navTrack.extractRenderState(g);
     }
     private int homeTabHeight() { return font.width(HOME.title()) + 6; }
     /** The vertical "back to the overview" tab in the left strip. */
@@ -203,7 +205,7 @@ public final class InfoTabletScreen extends UiScreen {
             textY += font.lineHeight;
         }
         g.disableScissor();
-        pageTrack.extractRenderState(g, mouseX, mouseY, partialTick);
+        pageTrack.extractRenderState(g);
     }
 
     // endregion

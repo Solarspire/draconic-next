@@ -10,24 +10,30 @@ import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
@@ -105,7 +111,9 @@ public final class DEShaders {
     public static final VertexFormat ENERGY_CORE_FORMAT = FX3N;
 
     private static final List<RenderPipeline> PIPELINES = new ArrayList<>();
-    private static final Map<RenderPipeline, OitPipelineSet> OIT = new IdentityHashMap<>();
+    private static final Map<RenderPipeline, Map<OitStage, RenderPipeline>> OIT = new IdentityHashMap<>();
+    private static final Set<RenderPipeline> OIT_PHASES = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final Map<RenderPipeline, GuiPipeline> GUI = new IdentityHashMap<>();
     private static final DepthStencilState TEST_NO_WRITE = new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false);
     /** Opaque pipelines still name their colour target: 26.3 pipelines without one have no colour output at all. */
     private static final ColorTargetState OPAQUE = ColorTargetState.DEFAULT;
@@ -157,10 +165,11 @@ public final class DEShaders {
      * over a copy of the level image ({@code SceneSampler}) and the level depth ({@code DepthSampler}) with the per-frame
      * values in the {@code CollapseInfo} uniform block: lens, sky glitch, flash and supernova shell.
      */
-    public static final RenderPipeline REACTOR_COLLAPSE = register(RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
+    public static final RenderPipeline REACTOR_COLLAPSE = register(RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withLocation(DraconicNext.id("pipeline/reactor_collapse"))
-            .withVertexShader("core/screenquad")
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(DraconicNext.id("post/reactor_collapse"))
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .withColorTargetState(OPAQUE)
             .withBindGroupLayout(BindGroupLayout.builder().withUniform("SceneSampler", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("DepthSampler", UniformType.COMBINED_IMAGE_SAMPLER)
                     .withUniform("CollapseInfo", UniformType.UNIFORM_BUFFER).build())
@@ -270,7 +279,7 @@ public final class DEShaders {
 
     /** Client hooks: pipeline registration (where the loader validates them), the effect clock and settings reload. */
     public static void register(ClientRegistrar registrar) {
-        for (RenderPipeline pipeline : PIPELINES) registrar.renderPipeline(pipeline);
+        for (RenderPipeline pipeline : PIPELINES) register(registrar, pipeline);
         registrar.clientTick(() -> {
             if (!Minecraft.getInstance().isPaused()) ticks++;
         });
@@ -390,15 +399,32 @@ public final class DEShaders {
         String path = pipeline.getLocation().getPath();
         String name = path.substring(path.lastIndexOf('/') + 1);
         boolean depthTest = depth.depthTest() != CompareOp.ALWAYS_PASS;
-        RenderPipeline depthBounds = oitPhase(base, blend, RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET, "oit_depth_bounds_" + name, depthTest);
-        RenderPipeline transmittance = oitPhase(base, blend, RenderPipelines.OIT_TRANSMITTANCE_SNIPPET, "oit_transmittance_" + name, depthTest);
-        RenderPipeline accumulate = oitPhase(base, blend, RenderPipelines.OIT_ACCUMULATE_SNIPPET, "oit_accumulate_" + name, depthTest);
-        OIT.put(pipeline, new OitPipelineSet(depthBounds, transmittance, accumulate));
+        Map<OitStage, RenderPipeline> phases = new EnumMap<>(OitStage.class);
+        phases.put(OitStage.DEPTH_BOUNDS, oitPhase(base, blend, RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET, "oit_depth_bounds_" + name, depthTest));
+        phases.put(OitStage.TRANSMITTANCE, oitPhase(base, blend, RenderPipelines.OIT_TRANSMITTANCE_SNIPPET, "oit_transmittance_" + name, depthTest));
+        phases.put(OitStage.ACCUMULATE, oitPhase(base, blend, RenderPipelines.OIT_ACCUMULATE_SNIPPET, "oit_accumulate_" + name, depthTest));
+        OIT.put(pipeline, phases);
+        OIT_PHASES.addAll(phases.values());
         return pipeline;
     }
 
-    /** The improved transparency set of a {@link #translucent} pipeline, or null for opaque and GUI pipelines. */
-    public static @Nullable OitPipelineSet oit(RenderPipeline pipeline) { return OIT.get(pipeline); }
+    /**
+     * What vanilla asks for each improved transparency stage: {@code pipeline} itself without a stage, its
+     * {@link #translucent} phase with one, or null for opaque and GUI pipelines.
+     */
+    public static Function<@Nullable OitStage, @Nullable RenderPipeline> oit(RenderPipeline pipeline) {
+        Map<OitStage, RenderPipeline> phases = OIT.getOrDefault(pipeline, Map.of());
+        return stage -> stage == null ? pipeline : phases.get(stage);
+    }
+    /** The one GUI wrapper of {@code pipeline}: vanilla orders and batches GUI elements by wrapper. */
+    static GuiPipeline gui(RenderPipeline pipeline) { return GUI.computeIfAbsent(pipeline, key -> GuiPipeline.of(() -> key)); }
+    /** Registers {@code pipeline} and its improved transparency phases. */
+    public static void register(ClientRegistrar registrar, RenderPipeline pipeline) {
+        // Pipelines without a depth state are GUI and full-screen ones; the improved transparency phases register with their base.
+        if (OIT_PHASES.contains(pipeline)) return;
+        registrar.renderPipeline(pipeline, (pipeline.getDepthStencilState() == null ? RenderPassLayouts.COLOR_ONLY : RenderPassLayouts.COLOR_DEPTH).subpass(0));
+        OIT.getOrDefault(pipeline, Map.of()).forEach((stage, phase) -> registrar.renderPipeline(phase, stage.subpass()));
+    }
 
     private static RenderPipeline oitPhase(Supplier<RenderPipeline.Builder> base, BlendFunction blend, RenderPipeline.Snippet phase, String name,
             boolean depthTest) {
@@ -417,10 +443,7 @@ public final class DEShaders {
 
     /** A render setup for {@code pipeline} with its improved transparency set, if it has one. */
     public static RenderSetup.RenderSetupBuilder setup(RenderPipeline pipeline) {
-        RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline);
-        OitPipelineSet oit = OIT.get(pipeline);
-        if (oit != null) setup.setOitPipelines(oit);
-        return setup;
+        return RenderSetup.builder(oit(pipeline));
     }
 
     private static RenderType type(String name, RenderSetup.RenderSetupBuilder setup, boolean translucent) {

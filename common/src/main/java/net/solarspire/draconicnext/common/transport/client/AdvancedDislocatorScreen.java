@@ -59,7 +59,7 @@ public final class AdvancedDislocatorScreen extends UiScreen {
         name.setTextColorUneditable(0xFFFFFFFF);
         name.setResponder(text -> refresh());
         name.setVisible(edit != Edit.NONE);
-        cancel.visible = edit != Edit.NONE;
+        cancel.setVisible(edit != Edit.NONE);
         hints.add(new Hint(left + 17, top + 6, 80, ROWS * ROW_H, () -> List.of(Component.translatable("info.de.rightClickToTeleport.txt"))).delay(0)
                 .when(() -> rowAt(lastMouseX, lastMouseY) >= 0));
         refresh();
@@ -104,14 +104,14 @@ public final class AdvancedDislocatorScreen extends UiScreen {
         name.setHighlightPos(0);
         setFocused(name);
         name.setFocused(true);
-        cancel.visible = true;
+        cancel.setVisible(true);
         refresh();
     }
     private void endEdit() {
         edit = Edit.NONE;
         name.setVisible(false);
         name.setFocused(false);
-        cancel.visible = false;
+        cancel.setVisible(false);
         refresh();
     }
 

@@ -65,7 +65,7 @@ public final class ConfigureToolScreen extends UiScreen {
     private void send(ToolActionPayload.Action action, String key, double value) {
         DraconicNext.platform().sendToServer(new ToolActionPayload(action, slot, key, value));
     }
-    private void click(float pitch) { minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch)); }
+    private void click(float pitch) { minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch, 0.25F)); }
 
     @Override protected void init() {
         if (stack().getItem() != item) return;

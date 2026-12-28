@@ -17,12 +17,12 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.MappableRingBuffer;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3fc;
 import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
-import java.util.Optional;
 
 /**
  * The reactor collapse screen pass ({@code shaders/post/reactor_collapse.fsh}, docs/next/explosion.md "Stellar
@@ -128,8 +128,8 @@ public final class ReactorCollapsePass {
             for (int i = 0; i < v.length; i += 4) builder.putVec4(v[i], v[i + 1], v[i + 2], v[i + 3]);
         }
         var samplers = RenderSystem.getSamplerCache();
-        try (RenderPass pass = encoder.createRenderPass(() -> "Draconic Next reactor collapse", main.getColorTextureView(), Optional.empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(DEShaders.REACTOR_COLLAPSE));
+        try (RenderPass pass = encoder.createRenderPass(() -> "Draconic Next reactor collapse", RenderPassLayouts.COLOR_ONLY, main.getColorTextureView())) {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(DEShaders.REACTOR_COLLAPSE, pass.activeSubpass()));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("CollapseInfo", buffer);
             pass.setUniform("SceneSampler", scene.getColorTextureView(), samplers.getClampToEdge(FilterMode.LINEAR));

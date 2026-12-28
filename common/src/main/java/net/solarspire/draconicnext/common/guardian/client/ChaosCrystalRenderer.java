@@ -115,7 +115,7 @@ public final class ChaosCrystalRenderer implements BlockEntityRenderer<ChaosCrys
             shakeY = (tremor.nextDouble() - 0.5D) * amount;
             shakeZ = (tremor.nextDouble() - 0.5D) * amount;
         }
-        float fade = transform <= 0F ? 1F : Mth.clamp((ChaosCrystalRise.RENDER_CUTOFF - transform) / ChaosCrystalRise.FADE_OUT, 0F, 1F);
+        float fade = transform <= 0F ? 1F : Math.clamp((ChaosCrystalRise.RENDER_CUTOFF - transform) / ChaosCrystalRise.FADE_OUT, 0F, 1F);
         Vec3 centre = new Vec3(0.5 + shakeX, 0.5 + rise + shakeY, 0.5 + shakeZ);
         RenderType body = fade < 1F ? RenderTypes.entityTranslucent(TEXTURE) : CRYSTAL;
         int bodyColour = fade < 1F ? GuardianRenderTypes.argb(1F, 1F, 1F, fade) : -1;

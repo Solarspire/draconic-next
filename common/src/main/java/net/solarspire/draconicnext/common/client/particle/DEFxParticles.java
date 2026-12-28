@@ -48,12 +48,12 @@ public final class DEFxParticles {
     }
 
     static float smootherstep(float t) {
-        t = Mth.clamp(t, 0, 1);
+        t = Math.clamp(t, 0, 1);
         return t * t * t * (t * (t * 6 - 15) + 10);
     }
 
     static float easeOut(float t) {
-        float r = 1 - Mth.clamp(t, 0, 1);
+        float r = 1 - Math.clamp(t, 0, 1);
         return 1 - r * r * r;
     }
 
@@ -61,7 +61,7 @@ public final class DEFxParticles {
     static double segmentDistance(Vec3 from, Vec3 step, Vec3 target) {
         double length2 = step.lengthSqr();
         if (length2 < 1.0E-12) return from.distanceTo(target);
-        double t = Mth.clamp(target.subtract(from).dot(step) / length2, 0, 1);
+        double t = Math.clamp(target.subtract(from).dot(step) / length2, 0, 1);
         return from.add(step.scale(t)).distanceTo(target);
     }
 
@@ -99,7 +99,7 @@ public final class DEFxParticles {
         }
         protected Vec3 position() { return new Vec3(x, y, z); }
         protected void moveBy(Vec3 step) { setPos(x + step.x, y + step.y, z + step.z); }
-        protected void fade(float visibility) { alpha = baseAlpha * Mth.clamp(visibility, 0, 1); }
+        protected void fade(float visibility) { alpha = baseAlpha * Math.clamp(visibility, 0, 1); }
         @Override public float getQuadSize(float partialTick) { return 0.1F * Mth.lerp(partialTick, sizeO, size); }
         @Override protected int getLightCoords(float partialTick) { return LightCoordsUtil.FULL_BRIGHT; }
         @Override protected SingleQuadParticle.Layer getLayer() { return DEParticleLayers.OVERLAY; }
@@ -136,7 +136,7 @@ public final class DEFxParticles {
                 return;
             }
             sparkFrames();
-            double steer = 0.35 + 0.65 * Mth.clamp(1 - distance / 3, 0, 1);
+            double steer = 0.35 + 0.65 * Math.clamp(1 - distance / 3, 0, 1);
             Vec3 blended = heading.scale(1 - steer).add(toTarget.scale(steer / distance));
             heading = blended.lengthSqr() < 1.0E-9 ? toTarget.scale(1 / distance) : blended.normalize();
             speed = Math.min(0.7, speed * 1.12);
@@ -354,7 +354,7 @@ public final class DEFxParticles {
             baseSize = o.scale();
             lifetime = Math.max(1, o.life());
             burnout = o.targetX() <= 0 ? 0.5F : (float) o.targetX();
-            drag = Mth.clamp(o.data() / 1000F, 0, 1);
+            drag = Math.clamp(o.data() / 1000F, 0, 1);
             lift = o.gravity();
             size = sizeO = 0;
             cellY = 3;

@@ -28,12 +28,14 @@ public abstract class UiScreen extends Screen {
         overlays.closeAll();
         super.rebuildWidgets();
     }
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
-        paintBack(g, mouseX, mouseY, partialTick);
+    @Override public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        paintBack(g, g.mouseX(), g.mouseY(), g.partialTicks());
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    @Override public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         paintFront(g, mouseX, mouseY, partialTick);
         overlays.paint(g, mouseX, mouseY, partialTick);
         hints.paint(g, mouseX, mouseY, !overlays.isOpen());

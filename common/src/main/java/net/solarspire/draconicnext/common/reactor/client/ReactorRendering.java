@@ -67,22 +67,22 @@ public final class ReactorRendering {
      */
     public static float shellPower(float field, float shellState, boolean failed) {
         if (failed) return 0.05F;
-        return 0.15F + 0.6F * Mth.clamp(field, 0, 1) - (1 - shellState);
+        return 0.15F + 0.6F * Math.clamp(field, 0, 1) - (1 - shellState);
     }
     /** Non-shader core preview tint (brightness, brightness^2 * 0.4i, brightness^3 * 0.15i). */
     public static int coreColour(float intensity) {
-        float cap = Mth.clamp(intensity, 0, 1), b = 0.55F + Math.max(0, intensity);
+        float cap = Math.clamp(intensity, 0, 1), b = 0.55F + Math.max(0, intensity);
         return ARGB.colorFromFloat(1, Math.min(1, b), Math.min(1, b * b * 0.4F * cap), Math.min(1, b * b * b * 0.15F * cap));
     }
     /** White-hot spots layered over the core once its glow passes 0.3. */
     public static int coreGlowColour(float intensity) {
-        return ARGB.colorFromFloat(Mth.clamp((intensity - 0.3F) * 0.6F, 0, 0.7F), 1, 0.85F, 0.55F);
+        return ARGB.colorFromFloat(Math.clamp((intensity - 0.3F) * 0.6F, 0, 0.7F), 1, 0.85F, 0.55F);
     }
     /** Non-shader shell preview tint: red and faint when weak, opaque cyan at full power. */
     public static int shieldColour(float power) {
         float brightness = 2.2F - Math.min(1, power * 3), po = Math.max(brightness, 0.8F);
         float r = po * (0.5F - power * 2), g = po * po * power, b = po * po * po * power * 2;
-        return ARGB.colorFromFloat(Mth.clamp(2.3F - brightness, 0.15F, 0.85F), Mth.clamp(r, 0, 1), Mth.clamp(g, 0, 1), Mth.clamp(b, 0, 1));
+        return ARGB.colorFromFloat(Math.clamp(2.3F - brightness, 0.15F, 0.85F), Math.clamp(r, 0, 1), Math.clamp(g, 0, 1), Math.clamp(b, 0, 1));
     }
 
     /**
@@ -176,7 +176,7 @@ public final class ReactorRendering {
             for (ObjModel.Vertex v : corners) depth += -v.x() * sin + v.z() * cos;
             if (depth <= 0) continue;
             for (ObjModel.Vertex v : corners) {
-                float x = v.x() * cos + v.z() * sin, facing = Mth.clamp((-v.x() * sin + v.z() * cos) * 2, 0, 1);
+                float x = v.x() * cos + v.z() * sin, facing = Math.clamp((-v.x() * sin + v.z() * cos) * 2, 0, 1);
                 mesh.vertex(cx + x * scale, cy + v.y() * scale, v.u(), v.v(), ARGB.colorFromFloat(1, facing, 1, 1));
             }
         }
@@ -194,7 +194,7 @@ public final class ReactorRendering {
     public static void shaderBeam(PoseStack.Pose pose, VertexConsumer buffer, float sx, float sy, float sz, Direction facing, float startRadius,
             float endRadius, float length, float time, float power, float startup, float coreFade) {
         if (length <= 0) return;
-        float fade = Mth.clamp(coreFade, 0, 1);
+        float fade = Math.clamp(coreFade, 0, 1);
         float[] a = perpendicular(facing.getAxis(), true), b = perpendicular(facing.getAxis(), false);
         float fx = facing.getStepX(), fy = facing.getStepY(), fz = facing.getStepZ();
         float slope = (endRadius - startRadius) / length, normalScale = Mth.invSqrt(1 + slope * slope);
@@ -240,7 +240,7 @@ public final class ReactorRendering {
         });
     }
     private static int premultiplied(int rgb, float alpha) {
-        alpha = Mth.clamp(alpha, 0, 1);
+        alpha = Math.clamp(alpha, 0, 1);
         return 0xFF000000 | (int) (ARGB.red(rgb) * alpha) << 16 | (int) (ARGB.green(rgb) * alpha) << 8 | (int) (ARGB.blue(rgb) * alpha);
     }
 

@@ -49,9 +49,11 @@ public class TextInput extends EditBox {
     /** No vanilla sprite: the box below is the frame. */
     @Override public boolean isBordered() { return false; }
     @Override public int getInnerWidth() { return framed ? width - 8 : width; }
-    @Override public void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    @Override public void extractWidgetRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         if (!isVisible()) return;
         if (framed) Paint.box(g, getX(), getY(), width, height, fill, edge);
-        super.extractWidgetRenderState(g, mouseX, mouseY, partialTick);
+        super.extractWidgetRenderState(g);
     }
 }

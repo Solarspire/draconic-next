@@ -132,7 +132,7 @@ final class GuardianDeathRenderer {
                 // Where it breaks off the model: wings out along x, tail back along z.
                 double ox = (random.nextDouble() - 0.5D) * 16D, oy = (random.nextDouble() - 0.5D) * 3D, oz = (random.nextDouble() - 0.5D) * 22D;
                 int green = 60 + random.nextInt(80);
-                float release = Mth.clamp((shed - i / (float) FRAGMENTS * 0.6F) / 0.4F, 0F, 1F);
+                float release = Math.clamp((shed - i / (float) FRAGMENTS * 0.6F) / 0.4F, 0F, 1F);
                 if (release <= 0F) continue;
                 double drift = Math.sin(Math.min(release, 0.5F) * Math.PI) * 3.5D;
                 double reel = Math.max(0D, release - 0.45D) / 0.55D;

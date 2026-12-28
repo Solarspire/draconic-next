@@ -1,7 +1,7 @@
 package net.solarspire.draconicnext.common.client.ui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /** Button looks used across the mod. */
@@ -12,7 +12,7 @@ public final class Skins {
     private static final Identifier SPRITE_LIT = Identifier.withDefaultNamespace("widget/button_highlighted");
     private static final Button.Skin VANILLA = (g, button, hovered) -> {
         Identifier sprite = button.disabled ? SPRITE_OFF : button.lit(hovered) ? SPRITE_LIT : SPRITE;
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, button.getX(), button.getY(), button.getWidth(), button.getHeight());
+        g.blitSprite(GuiPipeline.TEXTURED, sprite, button.getX(), button.getY(), button.getWidth(), button.getHeight());
     };
 
     /** The vanilla stone button sprite (stretched to any size). */

@@ -175,7 +175,7 @@ public final class ShaderParticle extends SingleQuadParticle {
     }
 
     private static float smooth(float from, float to, float value) {
-        float t = Mth.clamp((value - from) / (to - from), 0F, 1F);
+        float t = Math.clamp((value - from) / (to - from), 0F, 1F);
         return t * t * (3 - 2 * t);
     }
 

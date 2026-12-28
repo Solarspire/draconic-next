@@ -15,7 +15,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -170,10 +170,12 @@ public final class ParticleScreen extends UiMenuScreen<ParticleMenu> {
             }
         }
 
-        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, TRACK, getX(), getY(), width, height);
-            if (range) g.blitSprite(RenderPipelines.GUI_TEXTURED, KNOB, knobX(end), getY(), KNOB_W, height);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, KNOB, knobX(base), getY(), KNOB_W, height);
+        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+            g.blitSprite(GuiPipeline.TEXTURED, TRACK, getX(), getY(), width, height);
+            if (range) g.blitSprite(GuiPipeline.TEXTURED, KNOB, knobX(end), getY(), KNOB_W, height);
+            g.blitSprite(GuiPipeline.TEXTURED, KNOB, knobX(base), getY(), KNOB_W, height);
             Paint.centred(g, Paint.fit(text(), width - 6, "..."), getX() + width / 2, getY() + (height - 8) / 2, isHovered ? Button.TEXT_HOVER : Button.TEXT, true);
         }
         @Override protected boolean isValidClickButton(MouseButtonInfo info) { return info.button() == 0 || range && info.button() == 1; }

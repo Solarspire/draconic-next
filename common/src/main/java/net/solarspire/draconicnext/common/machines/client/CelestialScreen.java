@@ -13,7 +13,7 @@ import net.solarspire.draconicnext.common.client.ui.UiMenuScreen;
 import net.solarspire.draconicnext.common.machines.CelestialManipulatorBlockEntity;
 import net.solarspire.draconicnext.common.machines.CelestialMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -121,8 +121,8 @@ public final class CelestialScreen extends UiMenuScreen<CelestialMenu> {
     private int panelHeight(float open) { return 18 + (int) (open * 84); }
 
     @Override protected void refresh() {
-        for (Button button : weather) button.visible = weatherTab;
-        for (Button button : time) button.visible = !weatherTab;
+        for (Button button : weather) button.setVisible(weatherTab);
+        for (Button button : time) button.setVisible(!weatherTab);
         weatherButton.disabled = weatherTab;
         timeButton.disabled = !weatherTab;
         lastPanel = panel;
@@ -130,14 +130,14 @@ public final class CelestialScreen extends UiMenuScreen<CelestialMenu> {
         int right = leftPos + imageWidth + panelWidth(panel), bottom = topPos + AREA_Y + panelHeight(panel);
         for (int mode = 0; mode < MODES; mode++) {
             Button button = modes[mode];
-            button.visible = button.getX() + 19 < right && button.getY() + 19 < bottom;
+            button.setVisible(button.getX() + 19 < right && button.getY() + 19 < bottom);
             button.disabled = menu.rsMode() == mode;
         }
         if (ticks > 0) emitSparks();
     }
     private void emitSparks() {
         for (Button button : sparkling) {
-            boolean lit = button.visible && (button.isMouseOver(pointerX, pointerY) || (button == weatherButton || button == timeButton) && button.disabled);
+            boolean lit = button.isVisible() && (button.isMouseOver(pointerX, pointerY) || (button == weatherButton || button == timeButton) && button.disabled);
             if (lit) sparks.add(Spark.small(random, button.getX() + 4 + random.nextInt(Math.max(1, button.getWidth() - 8)), button.getY() + button.getHeight() / 2F));
         }
         sparks.add(Spark.title(random, leftPos + imageWidth / 2F, topPos + 6));
@@ -152,8 +152,8 @@ public final class CelestialScreen extends UiMenuScreen<CelestialMenu> {
         int x = leftPos, y = topPos, w = imageWidth;
         Chrome.panel(g, x, y + AREA_Y, w, imageHeight - AREA_Y);
         Chrome.inventoryCentred(g, x + w / 2, y + 119);
-        weatherButton.extractRenderState(g, mouseX, mouseY, partialTick);
-        timeButton.extractRenderState(g, mouseX, mouseY, partialTick);
+        weatherButton.extractRenderState(g);
+        timeButton.extractRenderState(g);
         Chrome.gauge(g, x + 9, y + 102, w - 18, true, gauge.follow(Chrome.fraction(menu.energy(), menu.capacity())));
         Paint.box(g, x + 2, y - 1, w - 4, imageHeight - 102, 0x40000000, 0x90000000);
         if (!weatherTab) Paint.centred(g, Fmt.tr("gui.de.celMod.skipTo"), x + w / 2, y + 22, 0xFFFFFF, true);
@@ -205,7 +205,7 @@ public final class CelestialScreen extends UiMenuScreen<CelestialMenu> {
             pose.pushMatrix();
             pose.translate(drawX - size, drawY - size);
             pose.scale(size * 2 / 32F, size * 2 / 32F);
-            g.blit(RenderPipelines.GUI_TEXTURED, SPARKS, 0, 0, frame * 32, 32, 32, 32, 256, 256, colour);
+            g.blit(GuiPipeline.TEXTURED, SPARKS, 0, 0, frame * 32, 32, 32, 32, 256, 256, colour);
             pose.popMatrix();
         }
     }

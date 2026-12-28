@@ -127,12 +127,12 @@ public final class ReactorScreen extends UiMenuScreen<ReactorMenu> {
         preview += previewSpeed();
         lastSlide = signalSlide;
         signalSlide = Math.clamp(signalSlide + (signalsOpen ? 0.1F : -0.1F), 0F, 1F);
-        prime.visible = menu.canCharge();
-        shutdown.visible = !prime.visible && menu.canStop();
-        activate.visible = menu.canActivate();
-        failSafe.visible = driveDown.visible = driveUp.visible = live();
-        signalToggle.visible = signalControls();
-        for (Button button : signalButtons) button.visible = signalSlide == 1 && menu.hasComponent();
+        prime.setVisible(menu.canCharge());
+        shutdown.setVisible(!prime.isVisible() && menu.canStop());
+        activate.setVisible(menu.canActivate());
+        failSafe.setVisible(live()); driveDown.setVisible(live()); driveUp.setVisible(live());
+        signalToggle.setVisible(signalControls());
+        for (Button button : signalButtons) button.setVisible(signalSlide == 1 && menu.hasComponent());
     }
 
     // endregion

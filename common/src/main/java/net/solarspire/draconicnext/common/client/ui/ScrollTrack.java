@@ -34,7 +34,9 @@ public class ScrollTrack extends AbstractWidget {
     }
     private int handleTop() { return getY() + 1 + (int) Math.round(scroller.fraction() * (inner() - handleSize())); }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         if (!shown()) return;
         Paint.box(g, getX(), getY(), width, height, back, edge);
         if (scroller.scrollable()) Paint.fill(g, getX() + 1, handleTop(), width - 2, handleSize(), handle);

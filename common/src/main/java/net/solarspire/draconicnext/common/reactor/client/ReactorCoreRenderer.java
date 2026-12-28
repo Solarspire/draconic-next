@@ -163,7 +163,7 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
     static void core(PoseStack pose, SubmitNodeCollector collector, List<ObjModel.Quad> sphere, float time, float heat, float unrest, float collapse) {
         if (ShaderSettings.useShaders()) {
             ReactorRendering.submitShaderMesh(pose, collector, DEShaders.REACTOR_CORE_TYPE, sphere, DEShaders.wrap(time, ReactorRendering.CORE_PERIOD),
-                    heat, unrest, ARGB.colorFromFloat(1, 1, 1 - Mth.clamp(collapse, 0, 1), 1), false);
+                    heat, unrest, ARGB.colorFromFloat(1, 1, 1 - Math.clamp(collapse, 0, 1), 1), false);
         } else {
             ReactorRendering.submitMesh(pose, collector, ReactorRendering.CORE_FALLBACK, sphere, 1, -1, true);
         }

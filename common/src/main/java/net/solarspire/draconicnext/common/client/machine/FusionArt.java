@@ -3,7 +3,7 @@ package net.solarspire.draconicnext.common.client.machine;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.ui.Paint;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import java.util.Random;
 
@@ -106,7 +106,7 @@ public final class FusionArt {
         pose.pushMatrix();
         pose.translate(sx + dx * travel - half, sy + dy * travel - half);
         pose.scale(half * 2 / 32F, half * 2 / 32F);
-        g.blit(RenderPipelines.GUI_TEXTURED, SPARKS, 0, 0, frame * 32, 32, 32, 32, 256, 256, colour);
+        g.blit(GuiPipeline.TEXTURED, SPARKS, 0, 0, frame * 32, 32, 32, 32, 256, 256, colour);
         pose.popMatrix();
     }
 

@@ -28,7 +28,7 @@ public final class ReactorCollapseSky {
         state.starBrightness *= 1 - sky.starDim();
         Vector4fc sunrise = state.sunriseAndSunsetColor;
         float keep = 1 - Math.max(sky.tint(), sky.flash());
-        state.sunriseAndSunsetColor = new Vector4f(sunrise.x(), sunrise.y(), sunrise.z(), sunrise.w() * Mth.clamp(keep, 0, 1));
+        state.sunriseAndSunsetColor = new Vector4f(sunrise.x(), sunrise.y(), sunrise.z(), sunrise.w() * Math.clamp(keep, 0, 1));
     }
 
     /** {@code FogRenderer.setupFog} return: the fog follows the sky a little more softly. */
@@ -65,6 +65,6 @@ public final class ReactorCollapseSky {
         r = Mth.lerp(flash, r, 1);
         g = Mth.lerp(flash, g, 1);
         b = Mth.lerp(flash, b, 1);
-        return new float[]{Mth.clamp(r, 0, 1), Mth.clamp(g, 0, 1), Mth.clamp(b, 0, 1)};
+        return new float[]{Math.clamp(r, 0, 1), Math.clamp(g, 0, 1), Math.clamp(b, 0, 1)};
     }
 }

@@ -88,9 +88,9 @@ public final class GuardianBossBar {
 
         Animated(GuardianBarPayload info) { this.info = info; }
 
-        float shieldTarget() { return info.immune() ? 1F : Mth.clamp(info.shield(), 0F, 1F); }
+        float shieldTarget() { return info.immune() ? 1F : Math.clamp(info.shield(), 0F, 1F); }
 
-        float healthTarget() { return info.maxHealth() <= 0 ? 0F : Mth.clamp(info.health() / info.maxHealth(), 0F, 1F); }
+        float healthTarget() { return info.maxHealth() <= 0 ? 0F : Math.clamp(info.health() / info.maxHealth(), 0F, 1F); }
 
         void step(long now) {
             float shieldTarget = shieldTarget(), healthTarget = healthTarget();
@@ -175,7 +175,7 @@ public final class GuardianBossBar {
 
         if (!info.immune() && info.wardFloor() > 0.001F) {
             GuiMesh.Builder tick = GuiMesh.builder();
-            float at = WIDTH * Mth.clamp(info.wardFloor(), 0F, 1F);
+            float at = WIDTH * Math.clamp(info.wardFloor(), 0F, 1F);
             band(tick, x, shieldY, SHIELD_HEIGHT, at - 0.5F, at + 0.5F, 0F, 1F, WARD_TICK, WARD_TICK, WARD_TICK, WARD_TICK);
             tick.submit(graphics, DEShaders.GUI_COLOR, TextureSetup.noTexture());
         }
@@ -244,7 +244,7 @@ public final class GuardianBossBar {
     /** A lane filled to {@code fill} of its width, coloured {@code left} to {@code right} across the fill. */
     private static void lane(GuiMesh.Builder mesh, int x, int y, int height, float fill, int left, int right) {
         if (fill <= 0F) return;
-        band(mesh, x, y, height, 0F, WIDTH * Mth.clamp(fill, 0F, 1F), 0F, 1F, left, right, left, right);
+        band(mesh, x, y, height, 0F, WIDTH * Math.clamp(fill, 0F, 1F), 0F, 1F, left, right, left, right);
     }
 
     /**
@@ -320,7 +320,7 @@ public final class GuardianBossBar {
     }
 
     private static int mix(int a, int b, float t) {
-        t = Mth.clamp(t, 0F, 1F);
+        t = Math.clamp(t, 0F, 1F);
         int aa = (int) (((a >>> 24) & 0xFF) + (((b >>> 24) & 0xFF) - ((a >>> 24) & 0xFF)) * t);
         int r = (int) (((a >> 16) & 0xFF) + (((b >> 16) & 0xFF) - ((a >> 16) & 0xFF)) * t);
         int g = (int) (((a >> 8) & 0xFF) + (((b >> 8) & 0xFF) - ((a >> 8) & 0xFF)) * t);

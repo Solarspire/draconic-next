@@ -34,8 +34,8 @@ public final class DEEffects {
     private static SoundEvent sound(String name) { return SoundEvent.createVariableRangeEvent(DraconicNext.id(name)); }
 
     public static int argb(float a, float r, float g, float b) {
-        return (Mth.clamp((int) (a * 255), 0, 255) << 24) | (Mth.clamp((int) (r * 255), 0, 255) << 16)
-                | (Mth.clamp((int) (g * 255), 0, 255) << 8) | Mth.clamp((int) (b * 255), 0, 255);
+        return (Math.clamp((int) (a * 255), 0, 255) << 24) | (Math.clamp((int) (r * 255), 0, 255) << 16)
+                | (Math.clamp((int) (g * 255), 0, 255) << 8) | Math.clamp((int) (b * 255), 0, 255);
     }
 
     // ---- Sheet sparks ----

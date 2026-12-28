@@ -55,7 +55,7 @@ public final class ReactorCollapse {
         /** Collapse progress 0..1 (1 from the detonation on). */
         float progress(float partialTick) {
             if (detonationAge >= 0) return 1;
-            return Mth.clamp(1 - (ticksLeft - partialTick) / COLLAPSE, 0, 1) * Mth.lerp(partialTick, fadeO, fade);
+            return Math.clamp(1 - (ticksLeft - partialTick) / COLLAPSE, 0, 1) * Mth.lerp(partialTick, fadeO, fade);
         }
         /** Ticks since the detonation, or -1 before it. */
         float sinceDetonation(float partialTick) { return detonationAge < 0 ? -1 : detonationAge + partialTick; }
@@ -158,7 +158,7 @@ public final class ReactorCollapse {
         if (core.detonationAge() >= 0 || core.controller().snapshot().phase() != ReactorPhase.BEYOND_HOPE) return 0;
         int countdown = core.explosionCountdown();
         if (countdown < 0 || countdown > COLLAPSE) return 0;
-        return Mth.clamp(1 - (countdown - partialTick) / COLLAPSE, 0, 1);
+        return Math.clamp(1 - (countdown - partialTick) / COLLAPSE, 0, 1);
     }
 
     /**
@@ -225,14 +225,14 @@ public final class ReactorCollapse {
             float size = best.large() ? 1 : 0.3F;
             flash = flash(since, gentle) * flashPeak(w) * size;
             glow = afterglow(since) * w * size;
-            shell = best.large() ? Mth.clamp(since / 150F, 0, 1) : 0;
+            shell = best.large() ? Math.clamp(since / 150F, 0, 1) : 0;
             float fadeGlitch = Math.max(0, 1 - since / 16F);
             glitch = fadeGlitch * w;
             tint = Math.max(0.5F * w * fadeGlitch, glow * 0.7F);
             // Gone with the glitch: the afterglow lights the sky broadly, so no dot lingers over the blast.
             point = w * fadeGlitch * far;
             // The afterglow cools from blue-white to a pale gold.
-            float cool = Mth.clamp(since / AFTERMATH, 0, 1);
+            float cool = Math.clamp(since / AFTERMATH, 0, 1);
             r = Mth.lerp(cool, 0.78F, 1.0F); g = Mth.lerp(cool, 0.86F, 0.78F); b = Mth.lerp(cool, 1.0F, 0.6F);
         }
         float flicker = gentle ? 0 : flicker(glitch, time, best.seed);
@@ -296,7 +296,7 @@ public final class ReactorCollapse {
     }
 
     static float smooth(float from, float to, float value) {
-        float t = Mth.clamp((value - from) / (to - from), 0F, 1F);
+        float t = Math.clamp((value - from) / (to - from), 0F, 1F);
         return t * t * (3 - 2 * t);
     }
 

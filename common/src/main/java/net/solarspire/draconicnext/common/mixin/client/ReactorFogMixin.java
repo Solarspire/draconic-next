@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ReactorFogMixin {
     @Inject(method = "setupFog", at = @At("RETURN"))
     private void draconicnext$reactorCollapse(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount,
-            ClientLevel level, CallbackInfoReturnable<FogData> callback) {
+            ClientLevel level, boolean shouldCreateBossFog, CallbackInfoReturnable<FogData> callback) {
         ReactorCollapseSky.fog(callback.getReturnValue(), deltaTracker.getGameTimeDeltaPartialTick(false));
     }
 }

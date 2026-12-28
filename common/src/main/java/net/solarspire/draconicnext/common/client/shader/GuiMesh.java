@@ -1,11 +1,12 @@
 package net.solarspire.draconicnext.common.client.shader;
 
 import net.solarspire.draconicnext.common.mixin.client.GuiGraphicsExtractorAccessor;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -19,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  * pipelines in GUIs, sheared/gradient shapes and projected 3D models. Vertex order is kept within one element, so a
  * painter-sorted model can be emitted as a single element.
  */
-public record GuiMesh(RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2fc pose, float[] data, int[] colors,
+public record GuiMesh(GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2fc pose, float[] data, int[] colors,
         @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds) implements GuiElementRenderState {
     private static final int STRIDE = 7;
 
@@ -76,7 +77,7 @@ public record GuiMesh(RenderPipeline pipeline, TextureSetup textureSetup, Matrix
             int x1 = Math.max(x0 + 1, (int) Math.ceil(maxX)), y1 = Math.max(y0 + 1, (int) Math.ceil(maxY));
             Matrix3x2f pose = new Matrix3x2f(graphics.pose());
             ScreenRectangle bounds = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformMaxBounds(pose);
-            GuiMesh.submit(graphics, new GuiMesh(pipeline, textures, pose, data.toFloatArray(), colors.toIntArray(), null, bounds));
+            GuiMesh.submit(graphics, new GuiMesh(DEShaders.gui(pipeline), textures, pose, data.toFloatArray(), colors.toIntArray(), null, bounds));
         }
     }
 }
