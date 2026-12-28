@@ -35,9 +35,15 @@ public final class WirelessLinking {
         BlockPos clicked = context.getClickedPos();
         BlockEntity device = level.getBlockEntity(clicked);
         if (player == null || selected == null || CrystalNode.of(device) != null) return InteractionResult.PASS;
-        if (!selected.dimension().equals(level.dimension()) || !level.hasChunkAt(selected.pos())) return InteractionResult.PASS;
-        if (!(level.getBlockEntity(selected.pos()) instanceof WirelessCrystalBlockEntity crystal)) return InteractionResult.PASS;
         boolean machine = device != null || EnergyDevices.structural(level, clicked);
+        if (!selected.dimension().equals(level.dimension()) || !level.hasChunkAt(selected.pos()) && (level.isClientSide() || !machine)) return InteractionResult.PASS;
+        BlockEntity origin = CrystalNode.selected(level, selected.pos(), clicked);
+        if (origin == null && !level.hasChunkAt(selected.pos()) && !(EnergyDevices.ports(level, clicked, context.getClickedFace(), false).isEmpty()
+                && EnergyDevices.ports(level, clicked, context.getClickedFace(), true).isEmpty())) {
+            if (player instanceof ServerPlayer serverPlayer) serverPlayer.sendSystemMessage(Component.translatable("eNet.de.thisRangeLimit.info"), true);
+            return InteractionResult.FAIL;
+        }
+        if (!(origin instanceof WirelessCrystalBlockEntity crystal)) return InteractionResult.PASS;
         // The client cannot see other mods' energy; the server decides whether the block keeps its normal use.
         if (level.isClientSide()) return machine ? InteractionResult.SUCCESS : InteractionResult.PASS;
         WirelessCrystalController controller = crystal.controller();
