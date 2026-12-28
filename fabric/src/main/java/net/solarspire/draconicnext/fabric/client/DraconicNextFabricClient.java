@@ -57,6 +57,9 @@ public final class DraconicNextFabricClient implements ClientModInitializer, Cli
     @Override public void reloadListener(net.minecraft.resources.Identifier id, net.minecraft.server.packs.resources.ResourceManagerReloadListener listener) {
         net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES).registerReloadListener(id, listener);
     }
+    @Override public void clientTickStart(Runnable task) {
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.START_CLIENT_TICK.register(client -> task.run());
+    }
     @Override public void clientTick(Runnable task) {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> task.run());
     }

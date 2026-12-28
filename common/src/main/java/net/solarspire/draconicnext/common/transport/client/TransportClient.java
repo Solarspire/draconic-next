@@ -27,7 +27,7 @@ public final class TransportClient {
         AdvancedDislocatorItem.openScreen = TransportClient::openAdvancedScreen;
         BoundLinkCache.requester = id -> DraconicNext.platform().sendToServer(new BoundLinkQueryPayload(id));
         registrar.keyMapping(PLACE_ITEM);
-        registrar.clientTick(TransportClient::tick);
+        registrar.clientTickStart(TransportClient::placeItem);
         registrar.blockEntityRenderer(content.placedItemEntity.get(), PlacedItemRenderer::new);
         registrar.entityRenderer(content.manipulatorEntity.get(), EnderEnergyManipulatorRenderer::new);
         registrar.specialItemModel(EnderEnergyManipulatorItemRenderer.TYPE, EnderEnergyManipulatorItemRenderer.Unbaked.MAP_CODEC);
@@ -36,13 +36,19 @@ public final class TransportClient {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null && !AdvancedDislocatorItem.held(minecraft.player).isEmpty()) minecraft.gui.setScreen(new AdvancedDislocatorScreen());
     }
-    private static void tick() {
+    /**
+     * The default key is also Minecraft's key for its Other Players screen, which on a server would open first and swallow the
+     * press. With an item in hand and a block in view the press places the item and that screen stays closed; otherwise the
+     * press is left to Minecraft.
+     */
+    private static void placeItem() {
         Minecraft minecraft = Minecraft.getInstance();
         while (PLACE_ITEM.consumeClick()) {
-            // Minecraft's Other Players screen is on the same default key and may have opened first; the item is still placed.
-            if (minecraft.player != null && minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
-                DraconicNext.platform().sendToServer(PlaceItemPayload.INSTANCE);
-            }
+            var player = minecraft.player;
+            if (player == null || player.isSpectator() || minecraft.gui.screen() != null || player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()
+                    || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) continue;
+            if (minecraft.options.keyOtherPlayers.same(PLACE_ITEM)) minecraft.options.keyOtherPlayers.consumeClick();
+            DraconicNext.platform().sendToServer(PlaceItemPayload.INSTANCE);
         }
     }
     /**

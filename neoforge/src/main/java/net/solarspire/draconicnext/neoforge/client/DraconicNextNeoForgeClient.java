@@ -110,6 +110,7 @@ public final class DraconicNextNeoForgeClient {
             entityRenderers.put(BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
         }
         @Override public void keyMapping(KeyMapping mapping) { keys.add(mapping); }
+        @Override public void clientTickStart(Runnable task) { NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> task.run()); }
         @Override public void clientTick(Runnable task) { NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> task.run()); }
     }
 }
