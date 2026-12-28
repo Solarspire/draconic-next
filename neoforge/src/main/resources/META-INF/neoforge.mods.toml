@@ -23,12 +23,12 @@ description='''Draconic Next is an unofficial, independent reimagining of Dracon
 [[dependencies.draconicnext]]
 modId="neoforge"
 type="required"
-versionRange="[26.4.1.0-beta,26.5)"
+versionRange="[26.4.0.28-beta,26.5)"
 side="BOTH"
 [[dependencies.draconicnext]]
 modId="minecraft"
 type="required"
-versionRange="[26.4.1,26.5)"
+versionRange="[26.4,26.5)"
 side="BOTH"
 [[dependencies.draconicnext]]
 modId="jade"
