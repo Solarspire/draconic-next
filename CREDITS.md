@@ -25,7 +25,7 @@ Assets derived from Draconic Evolution (including textures, models, sounds and l
 - Attribution: credit brandon3055 / Draconic Evolution as the original source.
 - NonCommercial: derived assets may not be used for commercial purposes.
 - ShareAlike: adaptations must be distributed under the same license.
-- Changes have been made to the original assets for Minecraft 26.2 and 26.3.
+- Changes have been made to the original assets for Minecraft 26.2, 26.3 and 26.4.
 
 The code of Draconic Next is licensed separately under the [Draconic Next License](LICENSE); see the License section of [README.md](README.md).
 

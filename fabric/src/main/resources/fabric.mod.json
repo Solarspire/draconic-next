@@ -3,7 +3,7 @@
   "id": "draconicnext",
   "version": "${version}",
   "name": "Draconic Next",
-  "description": "Draconic Next is an unofficial, independent reimagining of Draconic Evolution for Minecraft 26.3 on NeoForge and Fabric. Early alpha; rewrite in progress. Not affiliated with or endorsed by brandon3055.",
+  "description": "Draconic Next is an unofficial, independent reimagining of Draconic Evolution for Minecraft 26.4 on NeoForge and Fabric. Early alpha; rewrite in progress. Not affiliated with or endorsed by brandon3055.",
   "authors": [
     "Fade and the Draconic Next contributors"
   ],
@@ -42,10 +42,10 @@
   "depends": {
     "fabricloader": ">=0.20.1",
     "fabric-api": "*",
-    "minecraft": "26.3",
+    "minecraft": "~26.4.1",
     "java": ">=25"
   },
   "suggests": {
-    "jade": ">=26.3.0"
+    "jade": ">=26.4.0"
   }
 }

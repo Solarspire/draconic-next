@@ -1,6 +1,6 @@
 # Draconic Next
 
-Draconic Next is an **unofficial, independent reimagining of [Draconic Evolution](https://github.com/brandon3055/Draconic-Evolution)** (originally created by brandon3055) for Minecraft 26.3 on NeoForge and Fabric. It keeps the spirit of the original: powerful tools, items, weapons and armor built around the enigmatic ore Draconium, from simple machines and items up to the near-mystical Awakened Draconium gear.
+Draconic Next is an **unofficial, independent reimagining of [Draconic Evolution](https://github.com/brandon3055/Draconic-Evolution)** (originally created by brandon3055) for Minecraft 26.4 on NeoForge and Fabric. It keeps the spirit of the original: powerful tools, items, weapons and armor built around the enigmatic ore Draconium, from simple machines and items up to the near-mystical Awakened Draconium gear.
 
 Draconic Next is **not** an official Draconic Evolution release and is not affiliated with or endorsed by brandon3055. See [CREDITS.md](CREDITS.md).
 
