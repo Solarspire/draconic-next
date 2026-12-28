@@ -47,8 +47,8 @@ public final class ReactorContent {
         coreSound = platform.register(Registries.SOUND_EVENT, DraconicNext.id("core_sound"), () -> SoundEvent.createVariableRangeEvent(DraconicNext.id("core_sound")));
         explosionSound = platform.register(Registries.SOUND_EVENT, DraconicNext.id("reactor_explosion"), () -> SoundEvent.createVariableRangeEvent(DraconicNext.id("reactor_explosion")));
         menu = platform.register(Registries.MENU, DraconicNext.id("reactor"), () -> platform.createMenuType(ReactorMenu::new));
-        // Injectors accept energy from behind. Stabilizers only push the reservoir out, so nothing can pull from them.
-        EnergyEndpoints.register(componentEntity, (component, side) -> component.injector() && side == component.facing().getOpposite() ? component.energy() : null);
+        // Injectors accept energy on every face except the one aimed at the core. Stabilizers only push the reservoir out, so nothing can pull from them.
+        EnergyEndpoints.register(componentEntity, (component, side) -> side != null && component.acceptsEnergy(side) ? component.energy() : null);
         net.solarspire.draconicnext.common.network.DEPayloads.clientbound(ReactorCollapsePayload.TYPE, ReactorCollapsePayload.STREAM_CODEC,
                 payload -> net.solarspire.draconicnext.common.reactor.client.ReactorCollapse.accept(payload));
     }

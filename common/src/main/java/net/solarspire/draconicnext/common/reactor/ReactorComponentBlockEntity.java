@@ -69,17 +69,23 @@ public final class ReactorComponentBlockEntity extends BlockEntity implements En
         if (level == null || level.isClientSide()) return;
         var bound = core();
         if (bound != null) { bound.poke(this, facing().getOpposite()); return; }
+        var ahead = coreAhead(2);
+        if (ahead != null) ahead.poke(this, facing().getOpposite());
+    }
+    /** The unobstructed core this part faces, at least {@code nearest} blocks away. */
+    private ReactorCoreBlockEntity coreAhead(int nearest) {
         for (int distance = 1; distance < ReactorCoreBlockEntity.COMPONENT_MAX_DISTANCE; distance++) {
             BlockPos search = worldPosition.relative(facing(), distance);
             if (!level.hasChunkAt(search) || level.getBlockState(search).isAir()) continue;
-            if (distance > 1 && level.getBlockEntity(search) instanceof ReactorCoreBlockEntity core) core.poke(this, facing().getOpposite());
-            return;
+            return distance >= nearest && level.getBlockEntity(search) instanceof ReactorCoreBlockEntity core ? core : null;
         }
+        return null;
     }
     void open(ServerPlayer player) {
         pokeCore();
         var core = core();
         if (core != null) ReactorMenu.open(player, core, this);
+        else if (coreAhead(4) != null) player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.draconicnext.reactor.incomplete").withStyle(net.minecraft.ChatFormatting.RED));
         else player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.draconicnext.reactor.no_core",
                 ReactorCoreBlockEntity.COMPONENT_MAX_DISTANCE - 1).withStyle(net.minecraft.ChatFormatting.RED));
     }
