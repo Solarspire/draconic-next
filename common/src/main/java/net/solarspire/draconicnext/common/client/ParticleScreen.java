@@ -10,6 +10,7 @@ import net.solarspire.draconicnext.common.client.ui.Sheet;
 import net.solarspire.draconicnext.common.client.ui.UiMenuScreen;
 import net.solarspire.draconicnext.common.menu.ParticleMenu;
 import net.solarspire.draconicnext.common.particle.ParticleSettingsPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -178,9 +179,9 @@ public final class ParticleScreen extends UiMenuScreen<ParticleMenu> {
             g.blitSprite(GuiPipeline.TEXTURED, KNOB, knobX(base), getY(), KNOB_W, height);
             Paint.centred(g, Paint.fit(text(), width - 6, "..."), getX() + width / 2, getY() + (height - 8) / 2, isHovered ? Button.TEXT_HOVER : Button.TEXT, true);
         }
-        @Override protected boolean isValidClickButton(MouseButtonInfo info) { return info.button() == 0 || range && info.button() == 1; }
+        @Override protected boolean isValidClickButton(MouseButtonInfo info) { return info.button() == InputConstants.MOUSE_BUTTON_LEFT || range && info.button() == InputConstants.MOUSE_BUTTON_RIGHT; }
         @Override public void onClick(MouseButtonEvent event, boolean doubleClick) {
-            grabbed = event.button() == 1 ? 1 : 0;
+            grabbed = event.button() == InputConstants.MOUSE_BUTTON_RIGHT ? 1 : 0;
             set(valueAt(event.x()));
             held = this;
         }

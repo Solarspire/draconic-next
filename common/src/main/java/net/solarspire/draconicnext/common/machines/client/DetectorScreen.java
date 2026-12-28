@@ -17,6 +17,7 @@ import net.solarspire.draconicnext.common.machines.DetectorFilterPayload;
 import net.solarspire.draconicnext.common.machines.DetectorMenu;
 import net.solarspire.draconicnext.common.machines.DetectorSettings;
 import net.solarspire.draconicnext.common.machines.EntityDetectorBlockEntity;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
@@ -423,7 +424,7 @@ public final class DetectorScreen extends UiMenuScreen<DetectorMenu> {
             return inField;
         }
         @Override public boolean key(KeyEvent event) {
-            if (field.isFocused() && (event.key() == 257 || event.key() == 335)) { submit(); return true; }
+            if (field.isFocused() && (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER)) { submit(); return true; }
             return field.isFocused() && !event.isEscape() && (field.keyPressed(event) || field.canConsumeInput());
         }
         @Override public boolean typed(CharacterEvent event) { return field.isFocused() && field.charTyped(event); }

@@ -1,5 +1,6 @@
 package net.solarspire.draconicnext.common.client.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -70,7 +71,7 @@ public class Button extends AbstractWidget {
     public String label() { return label.get(); }
     /** Runs the action as if clicked (scripted use). */
     public void press() { action.accept(this); }
-    /** 0 left, 1 right, 2 middle: the mouse button of the last click. */
+    /** The mouse button of the last click, one of {@code InputConstants.MOUSE_BUTTON_*}. */
     public int lastMouseButton() { return lastMouseButton; }
     public void moveTo(int x, int y) { setX(x); setY(y); }
 
@@ -100,7 +101,7 @@ public class Button extends AbstractWidget {
     }
 
     @Override public boolean isActive() { return visible && !disabled; }
-    @Override protected boolean isValidClickButton(MouseButtonInfo info) { return anyMouseButton || info.button() == 0; }
+    @Override protected boolean isValidClickButton(MouseButtonInfo info) { return anyMouseButton || info.button() == InputConstants.MOUSE_BUTTON_LEFT; }
     @Override public void onClick(MouseButtonEvent event, boolean doubleClick) {
         lastMouseButton = event.button();
         action.accept(this);
