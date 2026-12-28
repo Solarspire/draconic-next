@@ -3,6 +3,8 @@ package net.solarspire.draconicnext.common.client.ui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
@@ -14,6 +16,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
+import java.util.Optional;
 
 /**
  * Base of the container screens. Subclasses paint in two passes with absolute coordinates: {@link #paintBack} under
@@ -75,6 +78,14 @@ public abstract class UiMenuScreen<M extends AbstractContainerMenu> extends Abst
 
     // region input
 
+    /**
+     * Buttons and fields get the pointer before the slots. A slot group covers the whole rectangle around its slots, also
+     * where they are hidden or far apart, and would swallow the clicks of every button inside it.
+     */
+    @Override public Optional<GuiEventListener> getChildAt(double x, double y) {
+        for (GuiEventListener child : children()) if (!(child instanceof SlotGroup) && child.isMouseOver(x, y)) return Optional.of(child);
+        return super.getChildAt(x, y);
+    }
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         return overlays.mouseClicked(event, doubleClick) || super.mouseClicked(event, doubleClick);
     }
