@@ -265,7 +265,7 @@ public class ToolItem extends Item implements EnergyItem, UpgradableItem, Config
         return cube.getDirection();
     }
     @Override public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity owner) {
-        if (level.isClientSide() || !(type().mining() || type() == ToolType.SWORD)) return false;
+        if (level.isClientSide()) return false;
         Breaking mode = breaking;
         if (mode == Breaking.NONE && type().mining() && owner instanceof ServerPlayer player && level instanceof ServerLevel server && effective(state)) {
             breakArea(stack, player, server, pos, state);

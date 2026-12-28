@@ -88,7 +88,8 @@ public final class ConfigureToolScreen extends UiScreen {
 
     // region field grid
 
-    private int fieldHeight() { return Math.min(20, 180 / Math.max(1, rows.size())); }
+    /** Two columns share the 90px above the adjuster strip. */
+    private int fieldHeight() { return Math.min(20, 90 / Math.max(1, (rows.size() + 1) / 2)); }
     private int fieldX(int index) { return cx() - 159 + index % 2 * 180; }
     private int fieldY(int index) { return cy() - 103 + index / 2 * fieldHeight(); }
     private int fieldAt(double mouseX, double mouseY) {
@@ -158,7 +159,8 @@ public final class ConfigureToolScreen extends UiScreen {
     // region input
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (profileName != null && !profileName.isMouseOver(event.x(), event.y())) profileName.setFocused(false);
+        // Through the screen: a field it still holds as focused would not take the focus again on the next click.
+        if (profileName != null && getFocused() == profileName && !profileName.isMouseOver(event.x(), event.y())) setFocused(null);
         if (event.button() == 0) {
             int field = fieldAt(event.x(), event.y());
             if (field >= 0 && field != selected) { click(1F); selected = field; adjuster.select(rows.get(field)); }
