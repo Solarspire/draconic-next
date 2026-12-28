@@ -50,6 +50,22 @@ public abstract class PortWorldChecks {
         checks++;
         if (!condition) throw new AssertionError(message);
     }
+    /**
+     * An unconnected player for the checks, always in survival. A new player takes the world's default game mode, and
+     * the NeoForge client fixture world is creative, where breaking drops nothing, tools use no energy and hunger never
+     * stops a lunge. The player has no connection, so setGameMode (which broadcasts the change) cannot be used on it.
+     */
+    private net.minecraft.server.level.ServerPlayer checkPlayer(ServerLevel level, String name) {
+        var server = level.getServer();
+        var defaultGameType = server.getDefaultGameType();
+        server.setDefaultGameType(net.minecraft.world.level.GameType.SURVIVAL);
+        try {
+            var player = new net.minecraft.server.level.ServerPlayer(server, level,
+                    new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
+            require(player.gameMode() == net.minecraft.world.level.GameType.SURVIVAL, name + " is a survival player");
+            return player;
+        } finally { server.setDefaultGameType(defaultGameType); }
+    }
     public int run(ServerLevel level) {
         checks = 0;
         checkConfig();
@@ -321,7 +337,7 @@ public abstract class PortWorldChecks {
         require(restored.controller().low() == 1000 && restored.controller().high() == 4000
                 && restored.controller().response() == net.solarspire.draconicnext.api.machine.FlowGateController.Response.INVERTED, "Flow rates and response must survive NBT reload");
         gate.configure(1000, 4000, net.solarspire.draconicnext.api.machine.FlowGateController.Response.SMOOTH);
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEFlowCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DEFlowCheck");
         player.setPos(.5, 260, 2.5);
         var menu = net.solarspire.draconicnext.common.menu.MachineMenu.forMachine(net.solarspire.draconicnext.common.menu.MachineMenu.Kind.FLUX_GATE, 1, player.getInventory(), gate);
         player.containerMenu = menu;
@@ -428,7 +444,7 @@ public abstract class PortWorldChecks {
             require(machine.energy().amount() == before + drained && capacitor.energy(machine.getItem(0)).amount() == 100_000 - drained, "Grinder must atomically discharge native energy item even while redstone disabled");
             var restored = (GrinderBlockEntity) BlockEntity.loadStatic(pos, machine.getBlockState(), machine.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
             require(restored.energy().amount() == machine.energy().amount() && capacitor.energy(restored.getItem(0)).amount() == 100_000 - drained, "Grinder inventory and energy must survive NBT reload");
-            var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEGrinderCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+            var player = checkPlayer(level, "DEGrinderCheck");
             player.setPos(.5, 250, 2.5);
             var menu = net.solarspire.draconicnext.common.menu.MachineMenu.forMachine(net.solarspire.draconicnext.common.menu.MachineMenu.Kind.GRINDER, 1, player.getInventory(), machine);
             require(menu.energy() == machine.energy().amount() && menu.capacity() == machine.energy().limits().capacity() && !menu.active(), "Grinder native menu must expose energy and redstone state");
@@ -785,8 +801,7 @@ public abstract class PortWorldChecks {
         level.setBlock(pos, DraconicNext.content().blocks.get("fusion_crafting_injector_basic").get().defaultBlockState(), 3);
         var injector = (FusionInjectorBlockEntity) level.getBlockEntity(pos);
         require(!injector.singleItem() && injector.getMaxStackSize() == 64, "Injectors start with single item mode inactive");
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEInjectorCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DEInjectorCheck");
         ItemStack held = new ItemStack(Items.IRON_INGOT, 16);
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
         injector.use(player, held);
@@ -1260,8 +1275,7 @@ public abstract class PortWorldChecks {
             }
             require(short_.isEmpty(), pair[0] + " harvests and digs at least like a netherite " + pair[1] + "; short on " + short_);
         }
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEPickCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DEPickCheck");
         BlockPos pos = new BlockPos(-48, 236, 96);
         player.setPos(pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5);
         player.setXRot(90);
@@ -1290,8 +1304,7 @@ public abstract class PortWorldChecks {
     }
     /** A maxed draconic set holds the original 2048 shield points; a strong shield or the last stand survive lethal hits (docs/next/gear.md section 5). */
     private void checkArmorShield(ServerLevel level, java.util.Map<String, java.util.function.Supplier<net.minecraft.world.item.Item>> items) {
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEArmorCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DEArmorCheck");
         player.setPos(.5, 215, .5);
         player.getAbilities().instabuild = false; player.getAbilities().invulnerable = false;
         float total = 0;
@@ -1344,8 +1357,7 @@ public abstract class PortWorldChecks {
         require(!UpgradableItem.upgrades(draconic).levels().containsKey("attack_aoe")
                 && !draconicSpear.validUpgrades(draconic).contains(net.solarspire.draconicnext.api.tools.ToolUpgrade.ATTACK_AOE), "Spears take no sweep upgrade");
 
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DESpearCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DESpearCheck");
         player.setPos(4.5, 232, 4.5);
         player.setYRot(0); player.setXRot(0);
         var spear = new ItemStack(items.get("draconic_spear").get());
@@ -1398,8 +1410,7 @@ public abstract class PortWorldChecks {
         level.setBlock(pylonPos.above(), Blocks.AIR.defaultBlockState(), 3);
     }
     private void checkArrowFromInsideHitbox(ServerLevel level) {
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEArrowCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DEArrowCheck");
         player.setPos(4.5, 232, 4.5);
         var stack = new ItemStack(DraconicNext.content().items.get("draconic_bow").get());
         var target = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
@@ -1419,8 +1430,7 @@ public abstract class PortWorldChecks {
     private void checkBows(ServerLevel level) {
         var items = DraconicNext.content().items;
         var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEBowCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DEBowCheck");
         player.setPos(.5, 215, .5); player.setXRot(-80);
         player.getAbilities().instabuild = false;
         var bow = (net.solarspire.draconicnext.common.armor.DraconicBowItem) items.get("draconic_bow").get();
@@ -1543,8 +1553,7 @@ public abstract class PortWorldChecks {
         require(infuser.energy().amount() == held && !infuser.charging(), "Unsupported infuser items must not consume energy");
     }
     private void checkMenus(ServerLevel level) {
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEPortCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DEPortCheck");
         var inventory = player.getInventory();
         var pos = new BlockPos(0, 100, 0);
         var generator = (GeneratorBlockEntity) level.getBlockEntity(pos);
@@ -1646,8 +1655,7 @@ public abstract class PortWorldChecks {
             level.setBlockEntity(core);
             require(core.usable() && core.energy().amount() == charge && core.controller().tier() == tier, "Formed core and 64-bit charge must survive world reload");
             if (tier == 8) {
-                var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                        new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DECoreCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+                var player = checkPlayer(level, "DECoreCheck");
                 player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.5);
                 var menu = net.solarspire.draconicnext.common.menu.MachineMenu.forMachine(
                         net.solarspire.draconicnext.common.menu.MachineMenu.Kind.ENERGY_CORE, 1, player.getInventory(), core);
@@ -1782,8 +1790,7 @@ public abstract class PortWorldChecks {
                 counts.merge(expected, 1, Integer::sum);
             }
             require((core.firstInvalidBlock() == null) == structure.isEmpty(), "Unbuilt shell must be reported at tier " + tier);
-            var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                    new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DECoreBuilder"), net.minecraft.server.level.ClientInformation.createDefault());
+            var player = checkPlayer(level, "DECoreBuilder");
             player.setPos(pos.getX() + 0.5, pos.getY() + 8, pos.getZ() + 0.5);
             var ticker = level.getBlockState(pos).getTicker(level, DraconicNext.content().energyCoreEntity.get());
             require(ticker != null, "Energy core must tick on the server");
@@ -2033,8 +2040,7 @@ public abstract class PortWorldChecks {
         require(machine.canPlaceItem(0, input) && !machine.canPlaceItem(0, new ItemStack(Items.DIAMOND_SWORD)) && machine.canPlaceItem(1, new ItemStack(Items.BOOK))
                 && !machine.canPlaceItem(2, new ItemStack(Items.BOOK)), "Disenchanter slots must validate enchanted tools, plain books and output access");
         machine.setItem(0, input); machine.setItem(1, new ItemStack(Items.BOOK, 2));
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEEnchantCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DEEnchantCheck");
         player.setPos(.5, 240, 2.5); player.getAbilities().instabuild = false;
         var menu = net.solarspire.draconicnext.common.menu.MachineMenu.forMachine(net.solarspire.draconicnext.common.menu.MachineMenu.Kind.DISENCHANTER, 1, player.getInventory(), machine);
         player.containerMenu = menu;
@@ -2089,8 +2095,7 @@ public abstract class PortWorldChecks {
         require(decoded.destinations().size() == 64 && decoded.fuel() == 512 && decoded.selected() == 0
                 && decoded.destinations().getFirst().name().length() == 32, "Older advanced dislocator data must load clamped");
         // List editing through the payload handler with a server-side player.
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DETransportCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DETransportCheck");
         player.setPos(.5, 236, .5);
         var advanced = new ItemStack(transport.advancedDislocator.get());
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, advanced);
@@ -2239,8 +2244,7 @@ public abstract class PortWorldChecks {
         guardian.setArenaOrigin(origin);
         guardian.snapTo(60.5, 216, 0.5);
         guardian.tickCount = 100;
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DELeashCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DELeashCheck");
         player.setPos(118.5, 181, 0.5);
         require(guardian.isAgroTarget(player), "The leash check needs a valid target");
         double worst = 0, lowest = Double.MAX_VALUE, highest = -Double.MAX_VALUE;
@@ -2301,7 +2305,7 @@ public abstract class PortWorldChecks {
             require(song.lengthInSeconds() > 260 && song.lengthInSeconds() < 450 && song.comparatorOutput() == 1,
                     "Guardian record must resolve native song with measured duration and legacy comparator strength");
             require(song.soundEvent().value().location().equals(DraconicNext.id("guardian_" + track)), "Guardian record must resolve matching sound event");
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3); level.setBlock(pos, Blocks.JUKEBOX.defaultBlockState(), 3);
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), CLEAR_JUKEBOX); level.setBlock(pos, Blocks.JUKEBOX.defaultBlockState(), 3);
             var jukebox = (net.minecraft.world.level.block.entity.JukeboxBlockEntity) level.getBlockEntity(pos);
             jukebox.setTheItem(stack);
             require(jukebox.getSongPlayer().isPlaying() && jukebox.getSongPlayer().getSong().equals(song), "Native jukebox must play guardian record");
@@ -2309,12 +2313,16 @@ public abstract class PortWorldChecks {
             require(restored.getTheItem().is(stack.getItem()) && restored.getSongPlayer().getSong().equals(song), "Jukebox must preserve guardian record and song state across reload");
             require(song.hasFinished(song.lengthInTicks() + 21), "Native guardian song must end after measured track duration");
         }
-        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), CLEAR_JUKEBOX);
     }
+    /**
+     * Removes the check jukebox without popping its record out. A popped record falls onto the client check player's
+     * dislocator landing spot below and is picked up into the empty main hand the pedestal stage waits for.
+     */
+    private static final int CLEAR_JUKEBOX = net.minecraft.world.level.block.Block.UPDATE_ALL | net.minecraft.world.level.block.Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
     private void checkUtilityItems(ServerLevel level) {
         var content = DraconicNext.content();
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEUtilityCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DEUtilityCheck");
         player.setPos(.5, 210, .5); player.setYRot(123); player.setXRot(-12); player.setHealth(20);
         player.getAbilities().instabuild = false;
         var item = (net.solarspire.draconicnext.common.item.DislocatorItem) content.items.get("dislocator").get();
@@ -2458,8 +2466,7 @@ public abstract class PortWorldChecks {
         require(drops.size() == 1 && configured.equals(drops.getFirst().get(DraconicNext.content().particleSettings.get())), "Particle generator loot must preserve configuration");
         machine.applyComponentsFromItemStack(drops.getFirst());
         require(machine.settings().equals(configured), "Placed particle-generator item must restore settings");
-        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DEParticleCheck"), net.minecraft.server.level.ClientInformation.createDefault());
+        var player = checkPlayer(level, "DEParticleCheck");
         player.setPos(.5, 190, 2.5);
         var payload = new net.solarspire.draconicnext.common.particle.ParticleSettingsPayload(pos, defaults);
         payload.handle(player);

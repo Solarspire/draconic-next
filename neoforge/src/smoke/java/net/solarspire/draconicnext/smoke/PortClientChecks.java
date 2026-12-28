@@ -24,8 +24,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Mod(value = "de_port_smoke", dist = Dist.CLIENT)
 public final class PortClientChecks {
     private int stage, screenTicks, checks;
+    /** What the current stage last saw while waiting, reported on timeout. */
+    private String waiting = "";
     /** Infuser charge and capacity on the server when its screen opens; the client menu must sync to these. */
     private volatile long infuserEnergy = -1, infuserCapacity = -1;
+    /** Grinder charge and capacity on the server when its screen opens. */
+    private volatile long grinderEnergy = -1, grinderCapacity = -1;
     private final AtomicInteger screenshots = new AtomicInteger();
     private CompletableFuture<?> work;
     private final long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.MINUTES.toNanos(4);
@@ -35,7 +39,7 @@ public final class PortClientChecks {
     private void tick(ClientTickEvent.Post event) {
         var client = Minecraft.getInstance();
         try {
-            if (System.nanoTime() > deadline) throw new AssertionError("NeoForge client check timed out at stage " + stage);
+            if (System.nanoTime() > deadline) throw new AssertionError("NeoForge client check timed out at stage " + stage + (waiting.isEmpty() ? "" : " (" + waiting + ")"));
             if (work != null) { if (!work.isDone()) return; work.join(); work = null; }
             switch (stage) {
                 case 0 -> {
@@ -140,7 +144,11 @@ public final class PortClientChecks {
                             .preparePlayerPedestal(client.getSingleplayerServer().getPlayerList().getPlayers().getFirst()));
                 }
                 case 12 -> {
+                    waiting = "hand " + client.player.getMainHandItem() + ", pedestal " + client.level.getBlockEntity(new net.minecraft.core.BlockPos(0, 219, 3))
+                            + " holding " + (client.level.getBlockEntity(new net.minecraft.core.BlockPos(0, 219, 3)) instanceof net.minecraft.world.Container pedestal ? pedestal.getItem(0) : "nothing")
+                            + ", block " + client.level.getBlockState(new net.minecraft.core.BlockPos(0, 219, 3)) + ", player at " + client.player.position();
                     if (!net.solarspire.draconicnext.verification.UtilityClientChecks.pedestalReady(client)) return;
+                    waiting = "";
                     net.solarspire.draconicnext.verification.UtilityClientChecks.inspectPedestal(client);
                     if (++screenTicks < 10) return;
                     screenshot(client, "pedestal"); net.solarspire.draconicnext.verification.UtilityClientChecks.usePedestal(client); stage = 13;
@@ -177,14 +185,24 @@ public final class PortClientChecks {
                 case 18 -> {
                     if (++screenTicks < 5) return;
                     stage = 19; screenTicks = 0;
-                    work = client.getSingleplayerServer().submit(() -> net.solarspire.draconicnext.verification.PortWorldChecks
-                            .preparePlayerGrinder(client.getSingleplayerServer().getPlayerList().getPlayers().getFirst()));
+                    work = client.getSingleplayerServer().submit(() -> {
+                        var player = client.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+                        net.solarspire.draconicnext.verification.PortWorldChecks.preparePlayerGrinder(player);
+                        var machine = (GrinderBlockEntity) player.level().getBlockEntity(new BlockPos(0, 250, 0));
+                        // The world check left one cow strike and one full-rate discharge of the capacitor in the grinder.
+                        long receive = machine.inputEnergy().limits().receive();
+                        grinderEnergy = machine.energy().amount(); grinderCapacity = machine.energy().limits().capacity();
+                        if (grinderEnergy != 2 * receive - machine.controller().strikeCost(10))
+                            throw new AssertionError("Grinder must keep the world check's charge, has " + grinderEnergy);
+                    });
                 }
                 case 19 -> {
+                    waiting = client.gui.screen() instanceof MachineScreen open ? "grinder menu " + open.getMenu().kind() + " energy " + open.getMenu().energy()
+                            + "/" + open.getMenu().capacity() + " active " + open.getMenu().active() : "screen " + client.gui.screen();
                     if (!(client.gui.screen() instanceof MachineScreen screen) || screen.getMenu().kind() != MachineMenu.Kind.GRINDER
-                            || screen.getMenu().capacity() != 500_000 || screen.getMenu().energy() != 63_200 || !screen.getMenu().active()) return;
+                            || screen.getMenu().capacity() != grinderCapacity || screen.getMenu().energy() != grinderEnergy || !screen.getMenu().active()) return;
                     if (++screenTicks < 5) return;
-                    screenshot(client, "grinder"); stage = 20;
+                    screenshot(client, "grinder"); waiting = ""; stage = 20;
                 }
                 case 20 -> {
                     if (screenshots.get() != 6) return;
