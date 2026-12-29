@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "chaotic",
+  "energy": 896000000,
+  "catalyst": "draconicnext:chaos_shard",
+  "ingredients": [
+    "#c:ingots/awakened_draconium",
+    "#c:ingots/draconium",
+    "draconicnext:draconic_block",
+    "#c:ingots/draconium",
+    "draconicnext:draconic_block",
+    "#c:ingots/draconium",
+    "#c:ingots/awakened_draconium"
+  ],
+  "result": {
+    "id": "draconicnext:reactor_core",
+    "count": 1
+  }
+}

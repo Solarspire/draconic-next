@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "ABA"
+  ],
+  "key": {
+    "A": "draconicnext:draconic_core",
+    "B": "draconicnext:particle_generator",
+    "C": "minecraft:ender_eye",
+    "D": "draconicnext:relay_crystal_draconic"
+  },
+  "result": {
+    "id": "draconicnext:wireless_crystal_draconic",
+    "count": 1
+  }
+}

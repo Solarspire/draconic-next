@@ -13,10 +13,14 @@ public interface FlowGateController {
         public Budget { if (spent < 0 || limit < 0) throw new IllegalArgumentException("Negative gate usage"); }
     }
 
+    long NO_OVERRIDE = -1;
+
     void configure(long low, long high, Response response);
     long low();
     long high();
     Response response();
+    /** Fixes the steady-state limit whatever the redstone signal; {@link #NO_OVERRIDE} returns to the configured rates. */
+    void override(long flow);
     /** Steady-state limit for a redstone signal (0-15). */
     long target(int redstoneSignal);
     /** Effective limit at {@code tick}, after soft start or hard stop. */

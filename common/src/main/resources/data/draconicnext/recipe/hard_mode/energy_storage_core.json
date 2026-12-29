@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "BCB",
+    "AAA"
+  ],
+  "key": {
+    "A": "#c:ingots/awakened_draconium",
+    "B": "draconicnext:draconic_energy_core",
+    "C": "draconicnext:awakened_core"
+  },
+  "result": {
+    "id": "draconicnext:energy_storage_core",
+    "count": 1
+  }
+}

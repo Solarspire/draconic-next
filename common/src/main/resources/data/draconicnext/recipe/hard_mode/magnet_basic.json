@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "A A",
+    "B B",
+    "BCB"
+  ],
+  "key": {
+    "A": "minecraft:redstone_block",
+    "B": "#c:ingots/draconium",
+    "C": "draconicnext:dislocator"
+  },
+  "result": {
+    "id": "draconicnext:magnet_basic",
+    "count": 1
+  }
+}

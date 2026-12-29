@@ -1,7 +1,30 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": false
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": false
+    }
+  ],
   "type": "minecraft:crafting_shaped",
-  "pattern": [" A ", "BCB", " D "],
-  "key": {"A": "draconicnext:wyvern_core", "B": "#c:ingots/draconium", "C": "minecraft:netherite_sword", "D": "draconicnext:wyvern_energy_core"},
+  "pattern": [
+    " A ",
+    "BCB",
+    " D "
+  ],
+  "key": {
+    "A": "draconicnext:wyvern_core",
+    "B": "#c:ingots/draconium",
+    "C": "minecraft:netherite_sword",
+    "D": "draconicnext:wyvern_energy_core"
+  },
   "result": {
     "id": "draconicnext:wyvern_sword",
     "count": 1

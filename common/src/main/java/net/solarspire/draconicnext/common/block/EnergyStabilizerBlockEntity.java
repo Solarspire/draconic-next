@@ -80,7 +80,7 @@ public final class EnergyStabilizerBlockEntity extends BlockEntity {
     /** Search range for cores, along the axes: the farthest any tier places its stabilizers. */
     private static int reach = -1;
     public static int coreReach() {
-        if (reach < 0) reach = DraconicNext.core().createEnergyCore(EnergyCoreController.MAX_TIER, false).stabilizerRule().maxDistance();
+        if (reach < 0) reach = EnergyCoreBlockEntity.rules(EnergyCoreController.MAX_TIER).stabilizerRule().maxDistance();
         return reach;
     }
     /** A plain stabilizer block that may join a ring: loaded, not part of a ring and not serving an active core. */

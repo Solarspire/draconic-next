@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "AEA"
+  ],
+  "key": {
+    "A": "#c:ingots/draconium",
+    "B": "draconicnext:particle_generator",
+    "C": "draconicnext:wyvern_core",
+    "D": "minecraft:enchanting_table",
+    "E": "draconicnext:draconic_core"
+  },
+  "result": {
+    "id": "draconicnext:energy_infuser",
+    "count": 1
+  }
+}

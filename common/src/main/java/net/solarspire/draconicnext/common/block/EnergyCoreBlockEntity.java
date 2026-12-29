@@ -40,7 +40,7 @@ import java.util.Map;
 public final class EnergyCoreBlockEntity extends MachineInventory implements EnergyOwner {
     /** Shell positions checked per tick while online; stabilizers are checked every {@link #STABILIZER_CHECK} ticks. */
     static final int VALIDATION_STRIDE = 128, STABILIZER_CHECK = 10, FORMING_CHECK = 10, ASSEMBLY_RATE = 2, ENERGY_SYNC = 20;
-    private final EnergyCoreController controller = DraconicNext.core().createEnergyCore(1, false);
+    private final EnergyCoreController controller = rules(1);
     /** Claimed stabilizer centres and the axis from the core to each; synced for the renderer. */
     private final Map<BlockPos, Direction.Axis> stabilizers = new LinkedHashMap<>();
     private Map<BlockPos, BlockState> materials;
@@ -59,6 +59,11 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
 
     public EnergyCoreBlockEntity(BlockPos pos, BlockState state) { super(DraconicNext.content().energyCoreEntity.get(), pos, state, 0); }
     public EnergyCoreController controller() { return controller; }
+    /** An idle core of a tier with the configured capacities and difficulty. */
+    public static EnergyCoreController rules(int tier) {
+        var pack = DraconicNext.config().tweaks().pack();
+        return DraconicNext.core().createEnergyCore(tier, pack.hardMode(), pack.coreCapacities());
+    }
     public Map<BlockPos, Direction.Axis> stabilizers() { return Collections.unmodifiableMap(stabilizers); }
     /** Custom core colour (0xRRGGBB) picked in the core screen, or -1 for the charge colour. */
     private int colour = -1;
@@ -489,7 +494,7 @@ public final class EnergyCoreBlockEntity extends MachineInventory implements Ene
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         int tier = Math.clamp(input.getIntOr("tier", 1), 1, EnergyCoreController.MAX_TIER);
-        var limits = DraconicNext.core().createEnergyCore(tier, false).energy().limits();
+        var limits = rules(tier).energy().limits();
         long amount = Math.clamp(input.getLongOr("energy", 0), 0, limits.capacity());
         boolean current = input.getIntOr("schema", 1) == EnergyCoreState.SCHEMA;
         Phase phase = Phase.IDLE;

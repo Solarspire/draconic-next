@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "ACA"
+  ],
+  "key": {
+    "A": "draconicnext:draconic_energy_core",
+    "B": "draconicnext:awakened_core",
+    "C": "draconicnext:draconic_block",
+    "D": "draconicnext:wyvern_capacitor"
+  },
+  "result": {
+    "id": "draconicnext:draconic_capacitor",
+    "count": 1
+  }
+}

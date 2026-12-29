@@ -61,6 +61,7 @@ public final class DEContent {
     public final Supplier<net.solarspire.draconicnext.common.particle.CustomParticleOptions.Type> customParticle;
     public final Supplier<BlockEntityType<net.solarspire.draconicnext.common.block.ParticleGeneratorBlockEntity>> particleGeneratorEntity;
     public final Supplier<net.minecraft.world.inventory.MenuType<net.solarspire.draconicnext.common.menu.ParticleMenu>> particleMenu;
+    public final Supplier<net.minecraft.world.inventory.MenuType<net.solarspire.draconicnext.common.menu.FusionBuilderMenu>> fusionBuilderMenu;
     public final Supplier<DataComponentType<net.solarspire.draconicnext.api.machine.ParticleSettings>> particleSettings;
     public final Supplier<DataComponentType<net.solarspire.draconicnext.common.item.DislocatorDestination>> dislocatorDestination;
     public final Supplier<DataComponentType<Boolean>> magnetEnabled;
@@ -97,6 +98,7 @@ public final class DEContent {
         magnetEnabled = platform.register(Registries.DATA_COMPONENT_TYPE, DraconicNext.id("magnet_enabled"), () ->
                 DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
         customParticle = platform.register(Registries.PARTICLE_TYPE, DraconicNext.id("custom"), net.solarspire.draconicnext.common.particle.CustomParticleOptions.Type::new);
+        fusionBuilderMenu = platform.register(Registries.MENU, DraconicNext.id("fusion_builder"), () -> platform.createMenuType(net.solarspire.draconicnext.common.menu.FusionBuilderMenu::new));
         particleMenu = platform.register(Registries.MENU, DraconicNext.id("particle_generator"), () -> platform.createMenuType(net.solarspire.draconicnext.common.menu.ParticleMenu::new));
         particleSettings = platform.register(Registries.DATA_COMPONENT_TYPE, DraconicNext.id("particle_settings"), () ->
                 DataComponentType.<net.solarspire.draconicnext.api.machine.ParticleSettings>builder()

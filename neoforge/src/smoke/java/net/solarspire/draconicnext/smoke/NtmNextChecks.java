@@ -22,8 +22,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,16 +43,13 @@ final class NtmNextChecks {
     }
 
     static void runServer(ServerStartedEvent event) {
-        String result;
         try {
-            result = "NTM NEXT checks passed: " + new NtmNextChecks(event.getServer().overworld()).run();
+            String summary = new NtmNextChecks(event.getServer().overworld()).run();
+            ModIntegrationChecks.runServer(event, "NTM NEXT checks passed: Curios and ComputerCraft, " + summary);
         } catch (Throwable failure) {
             failure.printStackTrace();
-            result = "FAILED: " + failure;
+            ModIntegrationChecks.report(event.getServer(), "FAILED: " + failure);
         }
-        System.out.println(result);
-        try { Files.writeString(Path.of("port-checks.txt"), result + System.lineSeparator()); } catch (Exception ignored) {}
-        event.getServer().halt(false);
     }
 
     /** Crusher recipes of every supported mod that is installed next to NTM NEXT. Drop Mekanism or Occultism into the mods folder to cover them. */

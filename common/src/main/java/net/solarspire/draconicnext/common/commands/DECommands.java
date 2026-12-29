@@ -42,6 +42,13 @@ public final class DECommands {
         dispatcher.register(Commands.literal("de_reload_custom_fusion")
                 .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
                 .executes(command -> reloadFusion(command.getSource())));
+        // Lays out a fusion recipe with real items and saves it to the world's data pack.
+        dispatcher.register(Commands.literal("de_fusion_builder")
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
+                .executes(command -> {
+                    net.solarspire.draconicnext.common.menu.FusionBuilderMenu.open(command.getSource().getPlayerOrException());
+                    return 1;
+                }));
         // Owner-only: edits upgrade levels of the held upgradable item, within its tier cap but ignoring its upgrade capacity.
         dispatcher.register(Commands.literal("de_upgrade")
                 .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS))

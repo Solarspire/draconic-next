@@ -45,7 +45,8 @@ public final class CapacitorItem extends Item implements EnergyItem, UpgradableI
     /** Charging mode, with out-of-range stored modes read as the last mode. */
     public int mode(ItemStack stack) { return Math.clamp(data(stack).mode(), 0, rules().modes() - 1); }
     public EnergyStore detachedEnergy(ItemStack stack) {
-        EnergyStore store = rules().create(tier, capacityLevel(stack));
+        EnergyStore store = tier == 2 ? rules().create(tier, 0)
+                : rules().create(tier, capacityLevel(stack), DraconicNext.config().tweaks().pack().capacitorCapacity(tier));
         if (tier != 2) store.restore(new EnergyState(Math.min(data(stack).energy(), store.limits().capacity()), store.limits()));
         return store;
     }
@@ -90,12 +91,19 @@ public final class CapacitorItem extends Item implements EnergyItem, UpgradableI
         }
         return InteractionResult.SUCCESS;
     }
+    /** A worn stack outside the vanilla inventory (Curios) and how to put a changed one back. */
+    public record WornSlot(ItemStack stack, Consumer<ItemStack> replace) {}
+    /** Worn stacks outside the vanilla inventory; set by the loader when a mod adds such slots. */
+    public static java.util.function.Function<Player, List<WornSlot>> wornElsewhere = player -> List.of();
+
+    @Override public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot equipmentSlot) {
+        if (entity instanceof Player player) charge(stack, player);
+    }
     /**
      * Charges eligible items with at most the capacitor's transfer rate per tick in total, emptiest Draconic energy item
      * first, then any other item that accepts energy.
      */
-    @Override public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot equipmentSlot) {
-        if (!(entity instanceof Player player)) return;
+    public void charge(ItemStack stack, Player player) {
         int mode = mode(stack);
         if (mode == 0) return;
         var inventory = player.getInventory();
@@ -106,11 +114,13 @@ public final class CapacitorItem extends Item implements EnergyItem, UpgradableI
             if (target.isEmpty() || target == stack || target.getItem() instanceof CapacitorItem) continue;
             if (!rules().shouldCharge(mode, slotKind(inventory, slot))) continue;
             slots.add(slot);
-            if (target.getItem() instanceof EnergyItem energyItem) {
-                EnergyStore store = energyItem.detachedEnergy(target);
-                long capacity = store.limits().capacity();
-                fills.add(capacity <= 0 ? 1 : (double) store.amount() / capacity);
-            } else fills.add(-1D);
+            fills.add(fill(target));
+        }
+        List<WornSlot> worn = !rules().shouldCharge(mode, CapacitorRules.Slot.WORN) ? List.of() : wornElsewhere.apply(player).stream()
+                .filter(slot -> slot.stack() != stack && !(slot.stack().getItem() instanceof CapacitorItem)).toList();
+        for (int i = 0; i < worn.size(); i++) {
+            slots.add(inventory.getContainerSize() + i);
+            fills.add(fill(worn.get(i).stack()));
         }
         if (slots.isEmpty()) return;
         double[] fill = fills.stream().mapToDouble(Double::doubleValue).toArray();
@@ -118,8 +128,23 @@ public final class CapacitorItem extends Item implements EnergyItem, UpgradableI
         long budget = Math.min(detachedEnergy(stack).limits().extract(), source.amount());
         for (int index : rules().chargeOrder(fill)) {
             if (budget <= 0) break;
-            budget -= Math.max(0, DraconicNext.platform().pushItemEnergy(inventory, slots.get(index), source, budget));
+            int slot = slots.get(index) - inventory.getContainerSize();
+            budget -= Math.max(0, slot < 0 ? DraconicNext.platform().pushItemEnergy(inventory, slots.get(index), source, budget)
+                    : chargeWorn(worn.get(slot), source, budget));
         }
+    }
+    /** Charge fraction for the charging order, -1 when unknown. */
+    private static double fill(ItemStack target) {
+        if (!(target.getItem() instanceof EnergyItem energyItem)) return -1;
+        EnergyStore store = energyItem.detachedEnergy(target);
+        long capacity = store.limits().capacity();
+        return capacity <= 0 ? 1 : (double) store.amount() / capacity;
+    }
+    private static long chargeWorn(WornSlot slot, EnergyStore source, long budget) {
+        var holder = new net.minecraft.world.SimpleContainer(slot.stack().copy());
+        long moved = DraconicNext.platform().pushItemEnergy(holder, 0, source, budget);
+        if (moved > 0) slot.replace().accept(holder.getItem(0));
+        return moved;
     }
     private static CapacitorRules.Slot slotKind(Inventory inventory, int slot) {
         var equipment = Inventory.EQUIPMENT_SLOT_MAPPING.get(slot);

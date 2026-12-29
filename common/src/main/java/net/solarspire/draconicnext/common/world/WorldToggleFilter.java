@@ -37,6 +37,8 @@ public final class WorldToggleFilter implements PlacementFilter {
             return world.worldGenEnabled() && enabled.test(world);
         }
 
+        private boolean ore() { return this == OVERWORLD_ORE || this == NETHER_ORE || this == END_ORE; }
+
         @Override public String getSerializedName() { return name; }
     }
 
@@ -48,7 +50,7 @@ public final class WorldToggleFilter implements PlacementFilter {
 
     public WorldToggleFilter(Toggle toggle) { this.toggle = toggle; }
 
-    @Override public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) { return toggle.enabled(); }
+    @Override public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) { return toggle.enabled() && (!toggle.ore() || DraconicNext.config().world().oreGen().allows(context.level().getLevel().dimension().identifier())); }
 
     @Override public MapCodec<WorldToggleFilter> codec() { return CODEC; }
 }

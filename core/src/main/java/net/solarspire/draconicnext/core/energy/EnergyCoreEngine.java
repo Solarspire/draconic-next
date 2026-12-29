@@ -8,13 +8,14 @@ import java.util.Objects;
 
 /** Reference energy core (docs/next/energy-core.md). */
 public final class EnergyCoreEngine implements EnergyCoreController {
-    static final long[] CAPACITY = {30_000_000L, 240_000_000L, 1_800_000_000L, 12_000_000_000L, 90_000_000_000L,
+    public static final long[] CAPACITY = {30_000_000L, 240_000_000L, 1_800_000_000L, 12_000_000_000L, 90_000_000_000L,
             640_000_000_000L, 4_800_000_000_000L, Long.MAX_VALUE};
     /** A core fills or drains in no less than this many ticks. */
     static final long BANDWIDTH_DIVISOR = 200;
     static final int PYLON_MARGIN = 14, STABILIZER_GAP = 2, STABILIZER_WINDOW = 8;
 
     private final boolean hardMode;
+    private final long[] capacities;
     private final MeteredEnergyStore energy;
     private int tier;
     private Phase phase = Phase.IDLE;
@@ -23,7 +24,10 @@ public final class EnergyCoreEngine implements EnergyCoreController {
     private int extent;
     private double shellRadius;
 
-    public EnergyCoreEngine(int tier, boolean hardMode) {
+    public EnergyCoreEngine(int tier, boolean hardMode, long[] capacities) {
+        if (capacities.length != MAX_TIER) throw new IllegalArgumentException("Energy core capacities need one entry per tier");
+        for (long capacity : capacities) if (capacity < 1) throw new IllegalArgumentException("Energy core capacities must be positive");
+        this.capacities = capacities.clone();
         this.tier = checkedTier(tier);
         this.hardMode = hardMode;
         energy = new MeteredEnergyStore(limits(tier));
@@ -33,8 +37,8 @@ public final class EnergyCoreEngine implements EnergyCoreController {
         if (tier < 1 || tier > MAX_TIER) throw new IllegalArgumentException("Invalid energy core tier");
         return tier;
     }
-    static EnergyLimits limits(int tier) {
-        long capacity = CAPACITY[checkedTier(tier) - 1], bandwidth = capacity / BANDWIDTH_DIVISOR;
+    private EnergyLimits limits(int tier) {
+        long capacity = capacities[checkedTier(tier) - 1], bandwidth = capacity / BANDWIDTH_DIVISOR;
         return new EnergyLimits(capacity, bandwidth, bandwidth);
     }
     private void layout() {

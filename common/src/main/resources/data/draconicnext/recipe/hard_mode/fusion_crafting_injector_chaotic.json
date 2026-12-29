@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 184000000,
+  "catalyst": "draconicnext:fusion_crafting_injector_draconic",
+  "ingredients": [
+    "minecraft:nether_star",
+    "minecraft:nether_star",
+    "draconicnext:chaotic_core",
+    "minecraft:dragon_egg",
+    "draconicnext:chaotic_core",
+    "minecraft:nether_star",
+    "minecraft:nether_star",
+    "draconicnext:chaos_shard"
+  ],
+  "result": {
+    "id": "draconicnext:fusion_crafting_injector_chaotic",
+    "count": 1
+  }
+}

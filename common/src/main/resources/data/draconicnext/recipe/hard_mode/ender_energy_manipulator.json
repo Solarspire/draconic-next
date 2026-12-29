@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "wyvern",
+  "energy": 320000000,
+  "catalyst": "minecraft:wither_skeleton_skull",
+  "ingredients": [
+    "draconicnext:draconic_core",
+    "draconicnext:wyvern_core",
+    "minecraft:ender_eye",
+    "draconicnext:wyvern_core",
+    "draconicnext:draconic_core",
+    "minecraft:ender_eye",
+    "draconicnext:draconic_core",
+    "draconicnext:wyvern_core",
+    "draconicnext:draconic_core",
+    "minecraft:ender_eye"
+  ],
+  "result": {
+    "id": "draconicnext:ender_energy_manipulator",
+    "count": 1
+  }
+}

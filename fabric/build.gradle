@@ -18,9 +18,20 @@ dependencies {
     implementation project(':core')
     implementation project(':common')
     compileOnly 'teamreborn:energy:5.0.0'
+    compileOnly "cc.tweaked:cc-tweaked-${rootProject.cc_minecraft_version}-fabric-api:${rootProject.cc_version}"
     testImplementation 'teamreborn:energy:5.0.0'
 }
-repositories { maven { url = 'https://maven.techreborn.ovh/' } }
+repositories {
+    maven {
+        url = 'https://maven.techreborn.ovh/'
+        content { includeGroup 'teamreborn' }
+    }
+    // Optional ComputerCraft peripherals; CC: Tweaked itself is never bundled.
+    maven {
+        url = 'https://maven.squiddev.cc'
+        content { includeGroup 'cc.tweaked' }
+    }
+}
 fabricApi {
     configureTests {
         createSourceSet = true

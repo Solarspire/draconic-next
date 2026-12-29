@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "wyvern",
+  "energy": 480000,
+  "catalyst": "draconicnext:particle_generator",
+  "ingredients": [
+    "minecraft:diamond",
+    "draconicnext:wyvern_core",
+    "minecraft:diamond",
+    "draconicnext:wyvern_core",
+    "minecraft:diamond",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "draconicnext:energy_core_stabilizer",
+    "count": 1
+  }
+}

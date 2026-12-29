@@ -158,8 +158,10 @@ public final class MachineMenu extends AbstractContainerMenu {
     }
     public boolean configureFlow(ServerPlayer player, long low, long high, net.solarspire.draconicnext.api.machine.FlowGateController.Response response) {
         return player.containerMenu == this && stillValid(player) && player.mayBuild() && container instanceof FlowGateBlockEntity gate
-                && gate.getLevel() == player.level() && player.level().mayInteract(player, gate.getBlockPos()) && gate.configure(low, high, response);
+                && !gate.overridden() && gate.getLevel() == player.level() && player.level().mayInteract(player, gate.getBlockPos()) && gate.configure(low, high, response);
     }
+    /** A computer holds this gate at a fixed rate. Server only. */
+    public boolean flowOverridden() { return container instanceof FlowGateBlockEntity gate && gate.overridden(); }
     /** Flow gate: response curve ordinal. */
     public int flowResponse() { return (int) value(L_EXTRA2); }
     @Override public boolean stillValid(Player player) { return container.stillValid(player); }
