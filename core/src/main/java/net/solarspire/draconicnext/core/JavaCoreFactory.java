@@ -27,7 +27,8 @@ import net.solarspire.draconicnext.core.machine.RedstoneEngine;
 public final class JavaCoreFactory implements CoreFactory {
     private final CapacitorRules capacitors = new CapacitorEngine();
     @Override public CapacitorRules capacitorRules() { return capacitors; }
-    @Override public EnergyCoreController createEnergyCore(int tier, boolean hardMode) { return new EnergyCoreEngine(tier, hardMode); }
+    @Override public EnergyCoreController createEnergyCore(int tier, boolean hardMode) { return new EnergyCoreEngine(tier, hardMode, EnergyCoreEngine.CAPACITY); }
+    @Override public EnergyCoreController createEnergyCore(int tier, boolean hardMode, long[] capacities) { return new EnergyCoreEngine(tier, hardMode, capacities); }
     private final OreRules ores = new DraconiumOreRules();
     private final RedstoneRules redstone = new RedstoneEngine();
     @Override public RedstoneRules redstoneRules() { return redstone; }

@@ -7,6 +7,11 @@ neoForge {
 }
 repositories {
     maven { url = 'https://maven.fabricmc.net/' }
+    // Optional ComputerCraft peripherals; CC: Tweaked itself is never bundled.
+    maven {
+        url = 'https://maven.squiddev.cc'
+        content { includeGroup 'cc.tweaked' }
+    }
     // Optional JEI integration (subtype interpreters); JEI itself is never bundled.
     maven { url = 'https://maven.blamejared.com/' }
     // Optional Jade integration (block tooltips); Jade itself is never bundled.
@@ -19,6 +24,7 @@ dependencies {
     api project(':api')
     // Supplied by both loaders; only the Minecraft adapter needs injection hooks.
     compileOnly 'net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7'
+    compileOnly "cc.tweaked:cc-tweaked-${rootProject.cc_minecraft_version}-common-api:${rootProject.cc_version}"
     compileOnly 'mezz.jei:jei-26.2-common-api:30.39.0.233'
     // Jade's API (snownee.jade.api) is identical on both loaders; compile against the NeoForge build.
     compileOnly 'maven.modrinth:jade:26.2.10+neoforge'

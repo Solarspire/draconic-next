@@ -7,6 +7,8 @@ public interface CapacitorRules {
 
     /** Store of a capacitor tier (0 wyvern, 1 draconic, 2 creative) with {@code capacityLevel} capacity upgrades. */
     EnergyStore create(int tier, int capacityLevel);
+    /** The same for tiers 0 and 1, with another capacity before upgrades. */
+    EnergyStore create(int tier, int capacityLevel, long baseCapacity);
     /** Highest capacity upgrade level of a tier (0 for creative). */
     int maxCapacityLevel(int tier);
     /** Number of charging modes; mode 0 is off. */

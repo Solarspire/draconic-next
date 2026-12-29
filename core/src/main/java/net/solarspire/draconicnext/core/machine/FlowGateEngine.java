@@ -9,7 +9,7 @@ import java.util.Objects;
  */
 public final class FlowGateEngine implements FlowGateController {
     private static final int SIGNALS = 15, SQUARE = SIGNALS * SIGNALS, RAMP_TICKS = 10;
-    private long low, high;
+    private long low, high, override = NO_OVERRIDE;
     private Response response = Response.SMOOTH;
     private Budget budget = Budget.IDLE;
 
@@ -18,12 +18,17 @@ public final class FlowGateEngine implements FlowGateController {
         this.low = low; this.high = high; this.response = Objects.requireNonNull(response);
         budget = Budget.IDLE; // new settings apply at once
     }
+    @Override public void override(long flow) {
+        if (flow < 0 && flow != NO_OVERRIDE) throw new IllegalArgumentException("Negative gate rate");
+        override = flow;
+    }
     @Override public long low() { return low; }
     @Override public long high() { return high; }
     @Override public Response response() { return response; }
 
     @Override public long target(int signal) {
         if (signal < 0 || signal > SIGNALS) throw new IllegalArgumentException("Invalid redstone signal");
+        if (override != NO_OVERRIDE) return override;
         return switch (response) {
             case SWITCH -> signal >= 1 ? high : low;
             case SMOOTH -> blend(signal * signal);

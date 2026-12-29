@@ -53,6 +53,8 @@ public abstract class PortWorldChecks {
     public int run(ServerLevel level) {
         checks = 0;
         checkConfig();
+        ClassicFeatureChecks.run(level, this::require);
+        if (DraconicNext.config().tweaks().pack().hardMode()) System.out.println("Hard mode: classic feature checks done, " + checks);
         checkFusion(level);
         checkRelay(level);
         checkGenerator(level);

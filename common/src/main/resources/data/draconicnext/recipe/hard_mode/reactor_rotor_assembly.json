@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " AB",
+    "CDD",
+    " AB"
+  ],
+  "key": {
+    "A": "draconicnext:reactor_inner_rotor",
+    "B": "draconicnext:reactor_outer_rotor",
+    "C": "draconicnext:awakened_core",
+    "D": "#c:ingots/awakened_draconium"
+  },
+  "result": {
+    "id": "draconicnext:reactor_rotor_assembly",
+    "count": 1
+  }
+}

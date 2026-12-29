@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "AEA"
+  ],
+  "key": {
+    "A": "minecraft:nether_star",
+    "B": "draconicnext:wyvern_core",
+    "C": "draconicnext:draconium_block",
+    "D": "minecraft:netherite_axe",
+    "E": "draconicnext:wyvern_energy_core"
+  },
+  "result": {
+    "id": "draconicnext:wyvern_axe",
+    "count": 1
+  }
+}

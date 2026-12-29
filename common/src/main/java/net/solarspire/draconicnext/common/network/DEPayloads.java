@@ -25,6 +25,8 @@ public final class DEPayloads {
             StreamCodec<RegistryFriendlyByteBuf, T> codec, Consumer<T> handler) {}
     private static final List<Serverbound<?>> SERVER = new ArrayList<>(List.of(
             new Serverbound<>(ParticleSettingsPayload.TYPE, ParticleSettingsPayload.STREAM_CODEC, ParticleSettingsPayload::handle),
+            new Serverbound<>(net.solarspire.draconicnext.common.menu.FusionBuilderPayload.TYPE,
+                    net.solarspire.draconicnext.common.menu.FusionBuilderPayload.STREAM_CODEC, net.solarspire.draconicnext.common.menu.FusionBuilderPayload::handle),
             new Serverbound<>(FlowSettingsPayload.TYPE, FlowSettingsPayload.STREAM_CODEC, FlowSettingsPayload::handle),
             new Serverbound<>(net.solarspire.draconicnext.common.item.MagnetTogglePayload.TYPE,
                     net.solarspire.draconicnext.common.item.MagnetTogglePayload.STREAM_CODEC, net.solarspire.draconicnext.common.item.MagnetTogglePayload::handle)));

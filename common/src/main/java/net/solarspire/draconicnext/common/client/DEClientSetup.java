@@ -16,6 +16,7 @@ public final class DEClientSetup {
         registrar.reloadListener(DraconicNext.id("obj_models"), resources -> net.solarspire.draconicnext.common.client.obj.ObjModels.clear());
         content.menus.values().forEach(type -> registrar.screen(type.get(), MachineScreen::create));
         registrar.screen(content.particleMenu.get(), ParticleScreen::new);
+        registrar.screen(content.fusionBuilderMenu.get(), net.solarspire.draconicnext.common.client.machine.FusionBuilderScreen::new);
         registrar.blockEntityRenderer(content.pedestalEntity.get(), DislocatorPedestalRenderer::new);
         MagnetClient.register(registrar);
         net.solarspire.draconicnext.common.client.render.EnergyRenderClient.register(registrar);

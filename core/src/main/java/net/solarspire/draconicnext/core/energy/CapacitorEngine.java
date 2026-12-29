@@ -11,12 +11,14 @@ public final class CapacitorEngine implements CapacitorRules {
     private static final long[] CAPACITY = {40_000_000L, 200_000_000L}, TRANSFER = {5_000_000L, 25_000_000L};
     private static final int[] MAX_LEVEL = {2, 3, 0};
 
-    @Override public EnergyStore create(int tier, int capacityLevel) {
+    @Override public EnergyStore create(int tier, int capacityLevel) { return create(tier, capacityLevel, tier >= 0 && tier < CAPACITY.length ? CAPACITY[tier] : 1); }
+    @Override public EnergyStore create(int tier, int capacityLevel, long baseCapacity) {
+        if (baseCapacity < 1) throw new IllegalArgumentException("Capacitor capacity must be positive");
         if (tier < 0 || tier > 2 || capacityLevel < 0 || capacityLevel > MAX_LEVEL[tier]) {
             throw new IllegalArgumentException("Invalid capacitor tier or capacity level");
         }
         if (tier == 2) return new CreativeStore();
-        return new LongEnergyStore(new EnergyLimits(ToolEngine.upgradedCapacity(CAPACITY[tier], capacityLevel), TRANSFER[tier], TRANSFER[tier]));
+        return new LongEnergyStore(new EnergyLimits(ToolEngine.upgradedCapacity(baseCapacity, capacityLevel), TRANSFER[tier], TRANSFER[tier]));
     }
     @Override public int maxCapacityLevel(int tier) {
         if (tier < 0 || tier > 2) throw new IllegalArgumentException("Invalid capacitor tier");

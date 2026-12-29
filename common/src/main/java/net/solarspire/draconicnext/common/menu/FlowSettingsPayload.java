@@ -16,6 +16,8 @@ public record FlowSettingsPayload(int menuId, long low, long high, int response)
     public void handle(ServerPlayer player) {
         var responses = net.solarspire.draconicnext.api.machine.FlowGateController.Response.values();
         if (response < 0 || response >= responses.length) return;
-        if (player.containerMenu instanceof MachineMenu menu && menu.containerId == menuId) menu.configureFlow(player, low, high, responses[response]);
+        if (player.containerMenu instanceof MachineMenu menu && menu.containerId == menuId && !menu.configureFlow(player, low, high, responses[response]) && menu.flowOverridden()) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.draconicnext.flow_gate_overridden").withStyle(net.minecraft.ChatFormatting.RED));
+        }
     }
 }

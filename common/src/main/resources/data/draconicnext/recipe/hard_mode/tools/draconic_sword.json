@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 2048000,
+  "catalyst": "draconicnext:wyvern_sword",
+  "ingredients": [
+    "draconicnext:draconic_energy_core",
+    "draconicnext:awakened_core",
+    "draconicnext:draconic_block",
+    "draconicnext:draconic_block"
+  ],
+  "result": {
+    "id": "draconicnext:draconic_sword",
+    "count": 1
+  },
+  "transform": {
+    "type": "copy_catalyst"
+  }
+}

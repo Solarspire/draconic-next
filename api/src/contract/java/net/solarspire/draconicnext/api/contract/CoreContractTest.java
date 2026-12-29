@@ -197,6 +197,12 @@ public final class CoreContractTest {
         equal(672, count(hardCore, EnergyCoreController.Material.AWAKENED));
         equal(21, hardCore.pylonReach());
         fails(IllegalArgumentException.class, () -> factory.createEnergyCore(9, false));
+        var custom = factory.createEnergyCore(2, false, new long[]{1_000, 2_000, 3_000, 4_000, 5_000, 6_000, 7_000, 8_000});
+        equal(2_000, custom.energy().limits().capacity());
+        equal(10, custom.bandwidth());
+        require(custom.selectTier(8), "An empty custom core changes tier");
+        equal(8_000, custom.energy().limits().capacity());
+        fails(IllegalArgumentException.class, () -> factory.createEnergyCore(1, false, new long[]{1_000}));
         fails(IllegalArgumentException.class, () -> hardCore.restore(new EnergyCoreState(EnergyCoreState.SCHEMA, 8, EnergyCoreController.Phase.ONLINE,
                 EnergyCoreController.FORMING_TICKS, new EnergyState(0, new EnergyLimits(1)))));
         fails(IllegalArgumentException.class, () -> new EnergyCoreState(1, 1, EnergyCoreController.Phase.IDLE, 0, new EnergyState(0, new EnergyLimits(1))));
@@ -1209,6 +1215,9 @@ public final class CoreContractTest {
                 equal(0, capacitor.amount());
             }
         }
+        equal(3_000, rules.create(0, 0, 3_000).limits().capacity());
+        equal(6_000, rules.create(0, 1, 3_000).limits().capacity());
+        fails(IllegalArgumentException.class, () -> rules.create(1, 0, 0));
         equal(4, rules.modes());
         for (int mode = 0; mode < rules.modes(); mode++) {
             equal((mode + 1) % 4, rules.cycleMode(mode));

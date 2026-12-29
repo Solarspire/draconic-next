@@ -30,7 +30,7 @@ public final class FusionInjectorBlockEntity extends MachineInventory implements
     public static final int EVENT_CHARGE = 1, CHARGE_STEPS = 50;
     private final EnergyStore storage = DraconicNext.core().createEnergyStore(new EnergyLimits(0));
     private FusionCoreBlockEntity owner;
-    private boolean singleItem;
+    private boolean singleItem = DraconicNext.config().tweaks().pack().injectorSingleItemDefault();
     /** Server: last charge step sent. Client: last charge fraction received (or loaded). */
     private int sentCharge = -1;
     private float chargeView;

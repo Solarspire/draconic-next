@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "ECE"
+  ],
+  "key": {
+    "A": "minecraft:diamond",
+    "B": "draconicnext:draconic_core",
+    "C": "draconicnext:draconium_block",
+    "D": "minecraft:iron_block",
+    "E": "minecraft:stone"
+  },
+  "result": {
+    "id": "draconicnext:fusion_crafting_injector_basic",
+    "count": 1
+  }
+}

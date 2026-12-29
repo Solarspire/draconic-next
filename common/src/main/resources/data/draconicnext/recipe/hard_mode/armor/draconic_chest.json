@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 15000000,
+  "catalyst": "draconicnext:wyvern_chest",
+  "ingredients": [
+    "draconicnext:draconic_block",
+    "draconicnext:awakened_core",
+    "draconicnext:draconic_energy_core"
+  ],
+  "result": {
+    "id": "draconicnext:draconic_chest",
+    "count": 1
+  },
+  "transform": {
+    "type": "copy_catalyst"
+  }
+}

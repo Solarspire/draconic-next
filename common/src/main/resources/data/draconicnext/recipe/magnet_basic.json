@@ -1,4 +1,18 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": false
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": false
+    }
+  ],
   "key": {
     "D": "draconicnext:dislocator",
     "B": "#c:ingots/draconium",

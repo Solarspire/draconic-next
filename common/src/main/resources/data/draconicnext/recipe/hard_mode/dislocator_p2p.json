@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "draconicnext:dislocator",
+    "draconicnext:wyvern_core",
+    "draconicnext:dislocator",
+    "minecraft:ghast_tear"
+  ],
+  "result": {
+    "id": "draconicnext:dislocator_p2p",
+    "count": 1
+  }
+}
