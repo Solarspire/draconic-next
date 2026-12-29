@@ -44,7 +44,7 @@ public final class RenderPathChecks {
     /** Camera position, the point it looks at, and whether the pictures are always kept. */
     private record View(String name, double x, double y, double z, double tx, double ty, double tz, boolean keep) {}
     private static final int Y = 160, SETTLE = 40;
-    private static final BlockPos RELAYS = new BlockPos(0, Y, 40);
+    private static final BlockPos RELAYS = new BlockPos(0, Y, 40), WEARERS = new BlockPos(0, Y + 30, -40);
 
     private final List<View> views = new ArrayList<>();
     private final List<String> report = new ArrayList<>(), failures = new ArrayList<>();
@@ -82,6 +82,8 @@ public final class RenderPathChecks {
                 client.options.pauseOnLostFocus = false;
                 if (!client.gui.hud.isHidden()) client.gui.hud.toggle();
                 client.options.renderDistance().set(8);
+                // Enchanted armor would otherwise shimmer from one picture to the next.
+                client.options.glintSpeed().set(0.0);
                 client.createWorldOpenFlows().createFreshLevel("de-render-" + UUID.randomUUID(),
                         new LevelSettings("DE Render Checks", GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
                         new WorldOptions(262, false, false), lookup -> lookup.lookupOrThrow(Registries.WORLD_PRESET)
@@ -96,6 +98,7 @@ public final class RenderPathChecks {
                         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
                     server.getPlayerList().getPlayers().getFirst().setNoGravity(true);
                     build(server.overworld());
+                    for (String command : wearers()) server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
                 });
                 wait = 100;
             }
@@ -121,6 +124,10 @@ public final class RenderPathChecks {
                 wait = 0;
                 report.add("backend=" + RenderSystem.getDevice().getDeviceInfo().backendName() + " device=" + RenderSystem.getDevice().getDeviceInfo().name() + " sodium=" + net.neoforged.fml.ModList.get().isLoaded("sodium") + " crystals=" + crystals(client).size());
                 String backend = RenderSystem.getDevice().getDeviceInfo().backendName(), wanted = System.getProperty("draconicnext.render_backend", "vulkan");
+                int dressed = client.level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(WEARERS).inflate(30),
+                        e -> e != client.player && e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem() instanceof net.solarspire.draconicnext.common.armor.DraconicArmorItem).size();
+                report.add("wearers of armor: " + dressed);
+                expect(dressed == 12, "12 bodies should wear armor, not " + dressed);
                 expect(backend.equalsIgnoreCase(wanted), "backend is " + backend + ", wanted " + wanted);
                 addViews();
                 view = 0; frame = -4 * SETTLE; stage = 4;
@@ -285,6 +292,20 @@ public final class RenderPathChecks {
         level.setBlock(far, block("relay_crystal_chaotic").defaultBlockState(), 3);
         link(level, RELAYS.offset(9, 0, 0), far);
     }
+    /** Armor stands, zombies and player bodies in both sets of armor, plain and enchanted. */
+    private static List<String> wearers() {
+        List<String> commands = new ArrayList<>(List.of("fill " + (WEARERS.getX() - 2) + " " + (WEARERS.getY() + 3) + " " + (WEARERS.getZ() - 2) + " " + (WEARERS.getX() + 25) + " " + (WEARERS.getY() + 3) + " " + (WEARERS.getZ() + 2) + " minecraft:light[level=15]"));
+        String[] entities = {"armor_stand", "zombie", "mannequin"}, tiers = {"wyvern", "draconic"};
+        for (int e = 0; e < entities.length; e++) for (int t = 0; t < tiers.length; t++) for (int glint = 0; glint < 2; glint++) {
+            StringBuilder worn = new StringBuilder();
+            for (String[] piece : new String[][]{{"head", "helm"}, {"chest", "chest"}, {"legs", "legs"}, {"feet", "boots"}})
+                worn.append(worn.isEmpty() ? "" : ",").append(piece[0]).append(":{id:\"draconicnext:").append(tiers[t]).append('_').append(piece[1])
+                        .append("\",components:{\"minecraft:enchantment_glint_override\":").append(glint == 1).append("}}");
+            commands.add("summon minecraft:" + entities[e] + " " + (WEARERS.getX() + e * 8 + t * 4 + glint * 2 + 0.5) + " " + WEARERS.getY() + " " + (WEARERS.getZ() + 0.5)
+                    + " {NoGravity:1b,NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:[\"wearer\"],Rotation:[" + (150 + 15 * t) + "f,0f],equipment:{" + worn + "}}");
+        }
+        return commands;
+    }
     private static void link(ServerLevel level, BlockPos a, BlockPos b) {
         for (BlockPos[] pair : new BlockPos[][]{{a, b}, {b, a}}) {
             var entity = level.getBlockEntity(pair[0]);
@@ -347,6 +368,10 @@ public final class RenderPathChecks {
         views.add(new View("crystals-close", cx, Y + 3, cz - 5, cx, Y + 2, cz + 3, true));
         views.add(new View("crystals-middle", cx, Y + 5, cz - 15, cx, Y + 2, cz + 3, true));
         views.add(new View("crystals-far", cx, Y + 9, cz - 38, cx, Y + 2, cz + 3, true));
+        for (int e = 0; e < 3; e++) for (int side = -1; side <= 1; side += 2) {
+            double wx = WEARERS.getX() + e * 8 + 3.5, wz = WEARERS.getZ() + 0.5;
+            views.add(new View("armor-" + e + (side < 0 ? "-front" : "-back"), wx + side, WEARERS.getY() + 1.6, wz + side * 4, wx, WEARERS.getY() + 1, wz, true));
+        }
         // Turning on the spot: whatever the culling drops must be off screen on the old path too.
         for (int i = 0; i < 24; i++) {
             double angle = i * Math.PI / 12;

@@ -163,7 +163,7 @@ public final class ArmorRenderer {
         if (mesh.quads().isEmpty()) return;
         collector.submitCustomGeometry(pose, type, (matrix, buffer) -> {
             PartPose part = bent == null ? null : bent.part(limb);
-            if (part == null) ObjModels.emit(matrix, buffer, mesh.quads(), light, OverlayTexture.NO_OVERLAY, -1);
+            if (part == null) mesh.emit(matrix, buffer, light, OverlayTexture.NO_OVERLAY, -1);
             else mesh.emit(part, buffer, light, OverlayTexture.NO_OVERLAY, -1);
         });
     }
