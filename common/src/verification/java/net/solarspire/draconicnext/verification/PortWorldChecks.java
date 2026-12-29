@@ -73,6 +73,7 @@ public abstract class PortWorldChecks {
         checkRelay(level);
         checkGenerator(level);
         checkOres(level);
+        checkMaterialTags();
         checkChaosWorldgen(level);
         checkRedstone(level);
         checkPortableEnergy(level);
@@ -1113,6 +1114,22 @@ public abstract class PortWorldChecks {
             }
         }
         for (var block : cage) level.setBlock(cagedSeat.offset(block.dx(), block.dy(), block.dz()), Blocks.AIR.defaultBlockState(), 3);
+    }
+    /** The shared tags other mods use to find draconium. */
+    private void checkMaterialTags() {
+        for (String[] entry : new String[][]{{"dusts/draconium", "draconium_dust"}, {"dusts", "draconium_dust"},
+                {"ingots/draconium", "draconium_ingot"}, {"ingots/awakened_draconium", "draconic_ingot"}, {"ingots", "draconic_ingot"},
+                {"nuggets/draconium", "draconium_nugget"}, {"nuggets/awakened_draconium", "awakened_nugget"}, {"nuggets", "awakened_nugget"},
+                {"storage_blocks/draconium", "draconium_block"}, {"storage_blocks/awakened_draconium", "draconic_block"}, {"storage_blocks", "draconic_block"},
+                {"ores/draconium", "draconium_ore"}, {"ores", "nether_draconium_ore"}, {"ores", "end_draconium_ore"}}) {
+            var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("c", entry[0]);
+            var stack = new ItemStack(DraconicNext.content().items.get(entry[1]).get());
+            require(stack.is(net.minecraft.tags.TagKey.create(Registries.ITEM, id)), entry[1] + " must be in the item tag " + id);
+            if (entry[0].startsWith("ores") || entry[0].startsWith("storage_blocks")) {
+                require(DraconicNext.content().blocks.get(entry[1]).get().defaultBlockState().is(net.minecraft.tags.TagKey.create(Registries.BLOCK, id)),
+                        entry[1] + " must be in the block tag " + id);
+            }
+        }
     }
     private void checkOres(ServerLevel level) {
         ItemStack ordinary = new ItemStack(Items.DIAMOND_PICKAXE), silk = ordinary.copy(), fortune = ordinary.copy();

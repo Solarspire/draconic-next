@@ -57,7 +57,30 @@ final class NtmNextChecks {
         event.getServer().halt(false);
     }
 
+    /** Crusher recipes of every supported mod that is installed next to NTM NEXT. Drop Mekanism or Occultism into the mods folder to cover them. */
+    private int checkCrusherRecipes() {
+        int found = 0;
+        for (String mod : List.of("hbm", "mekanism", "occultism")) {
+            boolean installed = net.neoforged.fml.ModList.get().isLoaded(mod);
+            for (String source : List.of("ore", "ingot")) {
+                var id = DraconicNext.id("compat/" + mod + "/draconium_dust_from_" + source);
+                boolean loaded = level.getServer().getRecipeManager()
+                        .byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id)).isPresent();
+                if (loaded != installed) throw new AssertionError(id + " loaded: " + loaded + ", mod installed: " + installed);
+                if (loaded) found++;
+            }
+        }
+        for (var entry : java.util.Map.of("draconium_ore", 7, "nether_draconium_ore", 7, "end_draconium_ore", 7, "draconium_ingot", 1).entrySet()) {
+            ItemStack dust = com.hbm.inventory.recipes.ShredderRecipes.getShredderResult(new ItemStack(DraconicNext.content().items.get(entry.getKey()).get()));
+            if (!dust.is(DraconicNext.content().items.get("draconium_dust").get()) || dust.getCount() != entry.getValue()) {
+                throw new AssertionError("Shredding " + entry.getKey() + " gave " + dust);
+            }
+        }
+        return found;
+    }
+
     private String run() {
+        int crusherRecipes = checkCrusherRecipes();
         for (int x = -3; x <= 3; x++) for (int z = -2; z <= 3; z++) level.setChunkForced(x, z, true);
         List<String> failures = new ArrayList<>(), skipped = new ArrayList<>();
         int charged = 0, drained = 0;
@@ -77,7 +100,7 @@ final class NtmNextChecks {
                 } finally { clear(); }
             }
         }
-        String summary = charged + " machines charged, " + drained + " drained, skipped " + skipped;
+        String summary = crusherRecipes + " crusher recipes, " + charged + " machines charged, " + drained + " drained, skipped " + skipped;
         if (!failures.isEmpty()) throw new AssertionError(failures.size() + " failures, " + summary + System.lineSeparator() + String.join(System.lineSeparator(), failures));
         require(charged > 20 && drained > 3, "Too few machines were checked: " + summary);
         checkOrdinaryBlock();
