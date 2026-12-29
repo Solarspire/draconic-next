@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "draconicnext:draconium_ore",
+    "draconicnext:nether_draconium_ore",
+    "draconicnext:end_draconium_ore"
+  ]
+}

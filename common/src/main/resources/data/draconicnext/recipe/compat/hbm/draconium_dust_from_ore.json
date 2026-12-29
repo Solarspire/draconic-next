@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "hbm"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "hbm"
+      ]
+    }
+  ],
+  "type": "hbm:shredder",
+  "input_items": [
+    {
+      "ingredient": "#c:ores/draconium"
+    }
+  ],
+  "order": 120000,
+  "output_items": [
+    {
+      "count": 7,
+      "id": "draconicnext:draconium_dust"
+    }
+  ]
+}
