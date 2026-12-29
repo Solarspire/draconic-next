@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "wyvern",
+  "energy": 320000,
+  "catalyst": "minecraft:obsidian",
+  "ingredients": [
+    "draconicnext:draconium_dust",
+    "#c:ingots/draconium",
+    "minecraft:diamond",
+    "#c:ingots/draconium",
+    "draconicnext:draconium_dust",
+    "draconicnext:draconium_dust",
+    "minecraft:blaze_powder",
+    "minecraft:diamond",
+    "minecraft:blaze_powder",
+    "draconicnext:draconium_dust"
+  ],
+  "result": {
+    "id": "draconicnext:infused_obsidian",
+    "count": 1
+  }
+}

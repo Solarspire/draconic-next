@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    " C ",
+    "A A"
+  ],
+  "key": {
+    "A": "minecraft:iron_ingot",
+    "B": "draconicnext:wyvern_core",
+    "C": "draconicnext:infused_obsidian"
+  },
+  "result": {
+    "id": "draconicnext:dislocator_receptacle",
+    "count": 1
+  }
+}

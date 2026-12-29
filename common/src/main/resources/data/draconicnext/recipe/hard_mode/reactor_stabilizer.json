@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "chaotic",
+  "energy": 704000000,
+  "catalyst": "draconicnext:reactor_stabilizer_frame",
+  "ingredients": [
+    "#c:ingots/awakened_draconium",
+    "draconicnext:reactor_rotor_assembly",
+    "draconicnext:reactor_focus_ring",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:draconic_energy_core",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:awakened_core",
+    "draconicnext:chaotic_core",
+    "draconicnext:awakened_core",
+    "#c:ingots/awakened_draconium",
+    "draconicnext:draconic_energy_core"
+  ],
+  "result": {
+    "id": "draconicnext:reactor_stabilizer",
+    "count": 1
+  }
+}

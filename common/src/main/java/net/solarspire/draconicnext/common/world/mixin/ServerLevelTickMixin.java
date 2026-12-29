@@ -8,12 +8,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.function.BooleanSupplier;
 
-/** Drives {@link WorldTasks} (chaos island implosion) and reactor blast scars at the end of each server level tick. */
+/** Drives {@link WorldTasks} (chaos island implosion), reactor blast scars and ore retro generation at the end of each server level tick. */
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelTickMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void de$worldTasks(BooleanSupplier haveTime, CallbackInfo callback) {
         WorldTasks.tick((ServerLevel) (Object) this);
         net.solarspire.draconicnext.common.world.scar.BlastScars.tick((ServerLevel) (Object) this);
+        net.solarspire.draconicnext.common.world.OreRetroGen.tick((ServerLevel) (Object) this);
     }
 }

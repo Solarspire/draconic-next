@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "clearDataRecipes",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "clearDataRecipes",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "draconicnext:fusion_crafting_injector_basic"
+  ],
+  "result": {
+    "id": "draconicnext:fusion_crafting_injector_basic",
+    "count": 1
+  }
+}

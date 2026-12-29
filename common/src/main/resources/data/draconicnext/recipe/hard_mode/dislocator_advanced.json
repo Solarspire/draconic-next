@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 80000000,
+  "catalyst": "draconicnext:dislocator",
+  "ingredients": [
+    "minecraft:ender_pearl",
+    "#c:ingots/draconium",
+    "minecraft:ender_pearl",
+    "#c:ingots/draconium",
+    "minecraft:ender_pearl",
+    "#c:ingots/draconium",
+    "minecraft:dragon_egg",
+    "#c:ingots/draconium"
+  ],
+  "result": {
+    "id": "draconicnext:dislocator_advanced",
+    "count": 1
+  }
+}

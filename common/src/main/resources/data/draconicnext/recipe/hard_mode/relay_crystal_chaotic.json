@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "chaotic",
+  "energy": 256000000,
+  "catalyst": "draconicnext:relay_crystal_draconic",
+  "catalyst_count": 4,
+  "ingredients": [
+    "draconicnext:draconic_energy_core",
+    "draconicnext:draconic_block",
+    "draconicnext:chaos_fragment_large",
+    "draconicnext:draconic_energy_core",
+    "draconicnext:draconic_block",
+    "draconicnext:chaos_fragment_large",
+    "draconicnext:awakened_core",
+    "draconicnext:awakened_core"
+  ],
+  "result": {
+    "id": "draconicnext:relay_crystal_chaotic",
+    "count": 4
+  }
+}

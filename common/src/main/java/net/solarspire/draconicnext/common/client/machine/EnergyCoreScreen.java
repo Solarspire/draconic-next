@@ -51,7 +51,7 @@ public final class EnergyCoreScreen extends MachineScreen {
     private boolean guideOn() { return (flags() & 4) != 0; }
     private boolean forming() { return (flags() & 8) != 0; }
     private int tier() { return menu.progress(); }
-    private StabilizerRule rule() { return DraconicNext.core().createEnergyCore(Math.clamp(tier(), 1, 8), false).stabilizerRule(); }
+    private StabilizerRule rule() { return net.solarspire.draconicnext.common.block.EnergyCoreBlockEntity.rules(Math.clamp(tier(), 1, 8)).stabilizerRule(); }
 
     @Override protected void init() {
         super.init();

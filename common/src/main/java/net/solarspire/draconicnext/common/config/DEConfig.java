@@ -20,7 +20,7 @@ public record DEConfig(Tweaks tweaks, EnergyNet energyNet, World world,
             double reactorFuelUsageMultiplier, boolean disableLargeReactorBoom, double reactorExplosionScale, int reactorCollapseSkyRadius,
             net.solarspire.draconicnext.common.machines.MachinesConfig machines,
             net.solarspire.draconicnext.common.transport.TransportConfig transport,
-            net.solarspire.draconicnext.common.guardian.GuardianConfig guardian) {
+            net.solarspire.draconicnext.common.guardian.GuardianConfig guardian, PackConfig pack) {
         public Tweaks {
             if (grinderEnergyPerHeart < 0) throw new IllegalArgumentException("grinderEnergyPerHeart must not be negative");
             if (reactorCollapseSkyRadius < 0 || reactorCollapseSkyRadius > 1_000_000) throw new IllegalArgumentException("reactorCollapseSkyRadius must be 0..1000000");
@@ -29,7 +29,7 @@ public record DEConfig(Tweaks tweaks, EnergyNet energyNet, World world,
             }
         }
         static final Tweaks DEFAULTS = new Tweaks(150, 1, 1, 1, false, 1, 10_000, net.solarspire.draconicnext.common.machines.MachinesConfig.DEFAULTS,
-                net.solarspire.draconicnext.common.transport.TransportConfig.DEFAULTS, net.solarspire.draconicnext.common.guardian.GuardianConfig.DEFAULTS);
+                net.solarspire.draconicnext.common.transport.TransportConfig.DEFAULTS, net.solarspire.draconicnext.common.guardian.GuardianConfig.DEFAULTS, PackConfig.DEFAULTS);
         static final Codec<Tweaks> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("grinderEnergyPerHeart").xmap(value -> value.orElse(DEFAULTS.grinderEnergyPerHeart), java.util.Optional::of).forGetter(Tweaks::grinderEnergyPerHeart),
                 Codec.doubleRange(0, 1_000_000).optionalFieldOf("dissenchnaterCostMultiplier").xmap(value -> value.orElse(DEFAULTS.disenchanterCostMultiplier), java.util.Optional::of).forGetter(Tweaks::disenchanterCostMultiplier),
@@ -38,10 +38,11 @@ public record DEConfig(Tweaks tweaks, EnergyNet energyNet, World world,
                 Codec.BOOL.optionalFieldOf("disableLargeReactorBoom").xmap(value -> value.orElse(DEFAULTS.disableLargeReactorBoom), java.util.Optional::of).forGetter(Tweaks::disableLargeReactorBoom),
                 Codec.doubleRange(0, 10).optionalFieldOf("reactorExplosionScale").xmap(value -> value.orElse(DEFAULTS.reactorExplosionScale), java.util.Optional::of).forGetter(Tweaks::reactorExplosionScale),
                 Codec.intRange(0, 1_000_000).optionalFieldOf("reactorCollapseSkyRadius").xmap(value -> value.orElse(DEFAULTS.reactorCollapseSkyRadius), java.util.Optional::of).forGetter(Tweaks::reactorCollapseSkyRadius),
-                // Machine, transport and guardian keys live flat in "tweaks".
+                // Machine, transport, guardian and pack keys live flat in "tweaks".
                 net.solarspire.draconicnext.common.machines.MachinesConfig.MAP_CODEC.forGetter(Tweaks::machines),
                 net.solarspire.draconicnext.common.transport.TransportConfig.MAP_CODEC.forGetter(Tweaks::transport),
-                net.solarspire.draconicnext.common.guardian.GuardianConfig.MAP_CODEC.forGetter(Tweaks::guardian)
+                net.solarspire.draconicnext.common.guardian.GuardianConfig.MAP_CODEC.forGetter(Tweaks::guardian),
+                PackConfig.MAP_CODEC.forGetter(Tweaks::pack)
         ).apply(instance, Tweaks::new));
     }
     /** Energy network settings (docs/next/energy-network.md): wireless per-receiver rates and crystal capacities (basic, wyvern, draconic, chaotic). */
@@ -74,7 +75,7 @@ public record DEConfig(Tweaks tweaks, EnergyNet energyNet, World world,
             boolean disableOreSpawnNether, boolean generateEnderComets, boolean generateChaosIslands, boolean chaosIslandVoidMode,
             int cometRarity, int chaosIslandSeparation, int chaosIslandYOffset, int chaosIslandSize,
             boolean disableChaosIslandExplosion, boolean dragonEggSpawnOverride, int dragonDustDrop,
-            net.solarspire.draconicnext.common.world.scar.BlastScarConfig blastScar) {
+            net.solarspire.draconicnext.common.world.scar.BlastScarConfig blastScar, OreGenConfig oreGen) {
         public World {
             if (cometRarity < 500 || cometRarity > 1_000_000) throw new IllegalArgumentException("cometRarity must be 500..1000000");
             if (chaosIslandSeparation < 500 || chaosIslandSeparation > 1_000_000) throw new IllegalArgumentException("chaosIslandSeparation must be 500..1000000");
@@ -83,7 +84,7 @@ public record DEConfig(Tweaks tweaks, EnergyNet energyNet, World world,
             if (dragonDustDrop < 0) throw new IllegalArgumentException("dragonDustDrop must not be negative");
         }
         static final World DEFAULTS = new World(true, false, false, false, true, true, false, 4000, 10000, 0, 200, false, true, 24,
-                net.solarspire.draconicnext.common.world.scar.BlastScarConfig.DEFAULTS);
+                net.solarspire.draconicnext.common.world.scar.BlastScarConfig.DEFAULTS, OreGenConfig.DEFAULTS);
         static final Codec<World> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.BOOL.optionalFieldOf("worldGenEnabled").xmap(value -> value.orElse(DEFAULTS.worldGenEnabled), java.util.Optional::of).forGetter(World::worldGenEnabled),
                 Codec.BOOL.optionalFieldOf("disableOreSpawnOverworld").xmap(value -> value.orElse(DEFAULTS.disableOreSpawnOverworld), java.util.Optional::of).forGetter(World::disableOreSpawnOverworld),
@@ -99,8 +100,9 @@ public record DEConfig(Tweaks tweaks, EnergyNet energyNet, World world,
                 Codec.BOOL.optionalFieldOf("disableChaosIslandExplosion").xmap(value -> value.orElse(DEFAULTS.disableChaosIslandExplosion), java.util.Optional::of).forGetter(World::disableChaosIslandExplosion),
                 Codec.BOOL.optionalFieldOf("dragonEggSpawnOverride").xmap(value -> value.orElse(DEFAULTS.dragonEggSpawnOverride), java.util.Optional::of).forGetter(World::dragonEggSpawnOverride),
                 Codec.intRange(0, 10_000).optionalFieldOf("dragonDustDrop").xmap(value -> value.orElse(DEFAULTS.dragonDustDrop), java.util.Optional::of).forGetter(World::dragonDustDrop),
-                // Blast scar keys live flat in "world".
-                net.solarspire.draconicnext.common.world.scar.BlastScarConfig.MAP_CODEC.forGetter(World::blastScar)
+                // Blast scar and ore keys live flat in "world".
+                net.solarspire.draconicnext.common.world.scar.BlastScarConfig.MAP_CODEC.forGetter(World::blastScar),
+                OreGenConfig.MAP_CODEC.forGetter(World::oreGen)
         ).apply(instance, World::new));
     }
     public static final DEConfig DEFAULTS = new DEConfig(Tweaks.DEFAULTS, EnergyNet.DEFAULTS, World.DEFAULTS,
@@ -134,6 +136,7 @@ public record DEConfig(Tweaks tweaks, EnergyNet energyNet, World world,
         for (String comment : net.solarspire.draconicnext.common.machines.MachinesConfig.COMMENTS) comments.add(comment);
         for (String comment : net.solarspire.draconicnext.common.transport.TransportConfig.COMMENTS) comments.add(comment);
         for (String comment : net.solarspire.draconicnext.common.guardian.GuardianConfig.COMMENTS) comments.add(comment);
+        for (String comment : PackConfig.COMMENTS) comments.add(comment);
         comment(json, "tweaks", comments);
         var energyNetComments = new JsonArray();
         energyNetComments.add("*WirelessMaxTransfer: maximum energy per wireless receiver per tick for each wireless crystal tier.");
@@ -150,6 +153,7 @@ public record DEConfig(Tweaks tweaks, EnergyNet energyNet, World world,
         worldComments.add("dragonEggSpawnOverride: a dragon egg spawns every time the dragon is killed, not only the first time.");
         worldComments.add("dragonDustDrop: draconium dust the Ender Dragon sheds in four fountains while dying (0 to 10000; the first kill of a world sheds 50% more).");
         for (String comment : net.solarspire.draconicnext.common.world.scar.BlastScarConfig.COMMENTS) worldComments.add(comment);
+        for (String comment : OreGenConfig.COMMENTS) worldComments.add(comment);
         comment(json, "world", worldComments);
         var armorComments = new JsonArray();
         for (String comment : net.solarspire.draconicnext.common.armor.ArmorSettings.COMMENTS) armorComments.add(comment);
@@ -158,6 +162,26 @@ public record DEConfig(Tweaks tweaks, EnergyNet energyNet, World world,
     }
     private static void comment(JsonObject json, String section, JsonArray lines) {
         if (json.get(section) instanceof JsonObject object) object.add("_comment", lines);
+    }
+    /**
+     * The file text with every option it lacks added at its current value, so settings of a newer build show up in an
+     * older file; null when nothing is missing. Values and unknown keys already in the file are kept.
+     */
+    public static String complete(String text, DEConfig config) {
+        JsonObject file = JsonParser.parseString(text).getAsJsonObject();
+        if (!addMissing(file, JsonParser.parseString(write(config)).getAsJsonObject())) return null;
+        return new GsonBuilder().setPrettyPrinting().create().toJson(file) + System.lineSeparator();
+    }
+    private static boolean addMissing(JsonObject file, JsonObject full) {
+        boolean added = false;
+        for (var entry : full.entrySet()) {
+            JsonElement present = file.get(entry.getKey());
+            if (present instanceof JsonObject inner && entry.getValue() instanceof JsonObject wanted) added |= addMissing(inner, wanted);
+            else if (present == null) { file.add(entry.getKey(), entry.getValue()); added = true; }
+        }
+        // The help text describes every option, so it follows the options that were added.
+        if (added && full.has("_comment")) file.add("_comment", full.get("_comment"));
+        return added;
     }
     /** Fails startup with the file location rather than running with partly applied settings. */
     public static DEConfig load(Path directory) {
@@ -168,7 +192,14 @@ public record DEConfig(Tweaks tweaks, EnergyNet energyNet, World world,
                 Files.writeString(file, write(DEFAULTS), StandardCharsets.UTF_8);
                 return DEFAULTS;
             }
-            return parse(Files.readString(file, StandardCharsets.UTF_8));
+            String text = Files.readString(file, StandardCharsets.UTF_8);
+            DEConfig config = parse(text);
+            String completed = complete(text, config);
+            if (completed != null) {
+                try { Files.writeString(file, completed, StandardCharsets.UTF_8); }
+                catch (IOException readOnly) { /* The settings are loaded; only the new options stay unlisted. */ }
+            }
+            return config;
         } catch (IOException | IllegalArgumentException e) {
             throw new IllegalStateException("Invalid Draconic Next configuration " + file.toAbsolutePath() + ": " + e.getMessage(), e);
         }

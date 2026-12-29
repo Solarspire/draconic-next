@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "AEA"
+  ],
+  "key": {
+    "A": "minecraft:iron_ingot",
+    "B": "#c:ingots/draconium",
+    "C": "draconicnext:wyvern_sword",
+    "D": "draconicnext:draconic_core",
+    "E": "minecraft:furnace"
+  },
+  "result": {
+    "id": "draconicnext:grinder",
+    "count": 1
+  }
+}

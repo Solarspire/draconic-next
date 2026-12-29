@@ -32,6 +32,7 @@ public final class DraconicNextFabric implements ModInitializer, Platform {
     @Override public java.nio.file.Path configDirectory() { return FabricLoader.getInstance().getConfigDir(); }
     @Override public void onInitialize() {
         DraconicNext.initialize(CoreFactories.load(), this);
+        net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions.register(ConfigCondition.TYPE);
         net.solarspire.draconicnext.fabric.world.FabricWorldgen.register();
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) ->
                 net.solarspire.draconicnext.common.commands.DECommands.register(dispatcher, context));
@@ -77,6 +78,7 @@ public final class DraconicNextFabric implements ModInitializer, Platform {
         net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.registerForBlockEntity((core, side) -> net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage.of(core,
                 side == null ? net.minecraft.core.Direction.UP : side), DraconicNext.content().fusionCoreEntity.get());
         if (FabricLoader.getInstance().isModLoaded("team_reborn_energy")) TeamRebornEnergyIntegration.register();
+        if (FabricLoader.getInstance().isModLoaded("computercraft")) ComputerCraftIntegration.register();
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES,
                 ResourceKey.create(Registries.PLACED_FEATURE, DraconicNext.id("draconium_overworld")));
         BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.UNDERGROUND_ORES,

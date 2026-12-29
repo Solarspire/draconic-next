@@ -17,6 +17,8 @@ public interface CoreFactory {
     EnergyStore createEnergyStore(EnergyLimits limits);
     CapacitorRules capacitorRules();
     EnergyCoreController createEnergyCore(int tier, boolean hardMode);
+    /** An energy core whose tiers hold {@code capacities} (one entry per tier, all positive) instead of the default amounts. */
+    EnergyCoreController createEnergyCore(int tier, boolean hardMode, long[] capacities);
     long transferEnergy(EnergyStore source, EnergyStore target, long limit, boolean simulate);
     default long transferEnergy(EnergyStore source, EnergyStore target, long limit) { return transferEnergy(source, target, limit, false); }
     /** Fusion craft state machine for one crafting core (docs/next/fusion.md). */

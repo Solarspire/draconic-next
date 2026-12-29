@@ -36,6 +36,10 @@ public final class DraconicNextNeoForge implements Platform {
         DraconicNext.initialize(CoreFactories.load(), this);
         bus.addListener(this::registerCapabilities);
         if (net.neoforged.fml.ModList.get().isLoaded("hbm")) NtmNextMachines.register();
+        if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(CuriosIntegration::register));
+        }
+        register(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.CONDITION_CODECS, DraconicNext.id("config"), () -> ConfigCondition.CODEC);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
                 net.solarspire.draconicnext.common.commands.DECommands.register(event.getDispatcher(), event.getBuildContext()));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
@@ -91,6 +95,7 @@ public final class DraconicNextNeoForge implements Platform {
                 endpoint.store().apply(owner, side) == null ? null : NeoForgeEnergyAdapter.forBlock(owner, () -> endpoint.store().apply(owner, side)));
     }
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        if (net.neoforged.fml.ModList.get().isLoaded("computercraft")) ComputerCraftIntegration.register(event);
         for (var endpoint : net.solarspire.draconicnext.common.block.EnergyEndpoints.ALL) registerEndpoint(event, endpoint);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, DraconicNext.content().flowGateEntity.get(), (gate, side) ->
                 !gate.fluid() && (side == gate.direction() || side == gate.direction().getOpposite()) ? new NeoForgeFluxGate(gate, side) : null);

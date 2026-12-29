@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "clearDataRecipes",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "clearDataRecipes",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "draconicnext:generator"
+  ],
+  "result": {
+    "id": "draconicnext:generator",
+    "count": 1
+  }
+}

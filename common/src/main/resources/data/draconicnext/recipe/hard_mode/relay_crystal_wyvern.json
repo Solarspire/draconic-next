@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ],
+  "key": {
+    "A": "draconicnext:wyvern_energy_core",
+    "B": "draconicnext:relay_crystal_basic",
+    "C": "draconicnext:wyvern_core"
+  },
+  "result": {
+    "id": "draconicnext:relay_crystal_wyvern",
+    "count": 4
+  }
+}

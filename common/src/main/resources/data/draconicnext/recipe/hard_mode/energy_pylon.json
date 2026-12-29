@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "AEA"
+  ],
+  "key": {
+    "A": "#c:ingots/draconium",
+    "B": "minecraft:ender_eye",
+    "C": "minecraft:emerald",
+    "D": "draconicnext:wyvern_core",
+    "E": "minecraft:diamond"
+  },
+  "result": {
+    "id": "draconicnext:energy_pylon",
+    "count": 2
+  }
+}

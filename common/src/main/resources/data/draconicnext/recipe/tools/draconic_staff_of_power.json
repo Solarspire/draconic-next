@@ -1,4 +1,18 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": false
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": false
+    }
+  ],
   "type": "draconicnext:fusion",
   "tier": "draconic",
   "energy": 128000,

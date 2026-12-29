@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "wyvern",
+  "energy": 90000000,
+  "catalyst": "minecraft:nether_star",
+  "ingredients": [
+    "draconicnext:wyvern_core",
+    "draconicnext:wyvern_core",
+    "draconicnext:draconic_block",
+    "draconicnext:draconic_block",
+    "draconicnext:wyvern_core",
+    "draconicnext:draconic_block",
+    "draconicnext:draconic_block",
+    "draconicnext:wyvern_core",
+    "draconicnext:wyvern_core"
+  ],
+  "result": {
+    "id": "draconicnext:awakened_core",
+    "count": 1
+  }
+}

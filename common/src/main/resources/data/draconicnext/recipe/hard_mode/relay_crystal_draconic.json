@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "draconicnext:config",
+      "option": "hardMode",
+      "value": true
+    }
+  ],
+  "type": "draconicnext:fusion",
+  "tier": "draconic",
+  "energy": 5120000,
+  "catalyst": "draconicnext:relay_crystal_wyvern",
+  "catalyst_count": 4,
+  "ingredients": [
+    "draconicnext:wyvern_energy_core",
+    "minecraft:diamond",
+    "draconicnext:wyvern_core",
+    "minecraft:diamond",
+    "draconicnext:wyvern_energy_core",
+    "draconicnext:wyvern_energy_core",
+    "minecraft:diamond",
+    "draconicnext:draconic_energy_core",
+    "minecraft:diamond",
+    "draconicnext:wyvern_energy_core"
+  ],
+  "result": {
+    "id": "draconicnext:relay_crystal_draconic",
+    "count": 4
+  }
+}
