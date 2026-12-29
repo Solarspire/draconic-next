@@ -54,7 +54,7 @@ public final class EnergyCrystalItemRenderer implements SpecialModelRenderer<Flo
 
     @Override public void getExtents(Consumer<Vector3fc> output) {
         float y = direct ? 0 : 0.5F;
-        for (List<ObjModel.Quad> list : direct ? List.of(models.base, models.half) : List.of(models.full)) {
+        for (List<ObjModel.Quad> list : direct ? List.of(models.base, models.half.quads) : List.of(models.full.quads)) {
             for (ObjModel.Quad quad : list) for (ObjModel.Vertex v : new ObjModel.Vertex[]{quad.a(), quad.b(), quad.c()}) {
                 output.accept(new Vector3f(v.x() + 0.5F, v.y() + y, v.z() + 0.5F));
             }

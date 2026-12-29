@@ -24,6 +24,7 @@
     "client.ReactorFogMixin",
     "client.ReactorCollapsePassMixin",
     "client.ReactorCameraShakeMixin",
-    "client.SubmitNodeCollectionMixin"
+    "client.SubmitNodeCollectionMixin",
+    "client.FeatureRenderDispatcherMixin"
   ]
 }

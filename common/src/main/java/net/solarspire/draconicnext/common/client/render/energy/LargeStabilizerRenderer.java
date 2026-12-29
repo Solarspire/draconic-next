@@ -3,7 +3,6 @@ package net.solarspire.draconicnext.common.client.render.energy;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.block.EnergyCoreBlockEntity;
 import net.solarspire.draconicnext.common.block.EnergyStabilizerBlockEntity;
-import net.solarspire.draconicnext.common.client.obj.ObjModel;
 import net.solarspire.draconicnext.common.client.obj.ObjModels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -21,7 +20,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import java.util.List;
 
 /**
  * Formed large stabilizer (docs/next/energy-core.md section 8), drawn on the ring centre whether or not a core uses
@@ -38,9 +36,9 @@ public final class LargeStabilizerRenderer implements BlockEntityRenderer<Energy
         float time;
     }
     private final ModelPart ring = LargeStabilizerModel.create();
-    private final List<ObjModel.Quad> sphere;
+    private final StaticObj sphere;
     public LargeStabilizerRenderer(BlockEntityRendererProvider.Context context) {
-        sphere = ObjModels.load(DraconicNext.id("models/obj/block/obj_models/stabilizer_sphere.obj"), false).quads();
+        sphere = new StaticObj("stabilizer sphere", ObjModels.load(DraconicNext.id("models/obj/block/obj_models/stabilizer_sphere.obj"), false).quads());
     }
     @Override public State createRenderState() { return new State(); }
     @Override public void extractRenderState(EnergyStabilizerBlockEntity entity, State state, float partialTick, Vec3 camera, ModelFeatureRenderer.CrumblingOverlay overlay) {
@@ -72,14 +70,12 @@ public final class LargeStabilizerRenderer implements BlockEntityRenderer<Energy
         pose.pushPose();
         pose.scale(0.9F, 0.9F, 0.9F);
         pose.mulPose(Axis.YN.rotationDegrees(time * 1.4F));
-        collector.submitCustomGeometry(pose, EnergyFx.opaque(SPHERE),
-                (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, sphere, 0, 0, 0xFFA24DFF, EnergyFx.FULL_BRIGHT, true));
+        EnergyFx.submitOpaque(pose, collector, sphere, SPHERE, 0xFFA24DFF);
         pose.popPose();
         pose.mulPose(Axis.YP.rotationDegrees(time * 0.7F));
         pose.scale(1.12F, 1.12F, 1.12F);
         int shell = state.powered ? 0x70A24DFF : 0x58A24DFF;
-        collector.submitCustomGeometry(pose, EnergyFx.glow(SPHERE),
-                (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, sphere, 0, 0, shell, EnergyFx.FULL_BRIGHT, true));
+        EnergyFx.submitGlow(pose, collector, sphere, SPHERE, shell, true);
         pose.popPose();
     }
     /** NeoForge {@code getRenderBoundingBox} (erased signature): the ring covers the 3x3 around the centre. */

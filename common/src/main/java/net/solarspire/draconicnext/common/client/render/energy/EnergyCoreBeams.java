@@ -5,6 +5,10 @@ import net.solarspire.draconicnext.common.block.EnergyCoreColour;
 import net.solarspire.draconicnext.common.block.EnergyCoreBlockEntity;
 import net.solarspire.draconicnext.common.client.ClientRegistrar;
 import net.solarspire.draconicnext.common.client.render.DERenderTypes;
+import net.solarspire.draconicnext.common.client.render.gpu.GpuDraw;
+import net.solarspire.draconicnext.common.client.render.gpu.GpuMesh;
+import net.solarspire.draconicnext.common.client.render.gpu.GpuMeshes;
+import net.solarspire.draconicnext.common.client.render.gpu.RenderPath;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
 import net.solarspire.draconicnext.common.client.shader.ShaderSettings;
 import net.solarspire.draconicnext.common.mixin.client.RenderTypeInvoker;
@@ -16,11 +20,14 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -82,8 +89,13 @@ public final class EnergyCoreBeams {
             .withDepthStencilState(TEST_NO_WRITE)
             .withCull(false))
             .build();
+    /** Not sorted: additive without depth writes, so the order of its faces does not show. */
     public static final RenderType TYPE = DERenderTypes.afterTerrain(RenderTypeInvoker.draconicnext$create(
-            DraconicNext.MOD_ID + ":energy_core_beam", RenderSetup.builder(PIPELINE).sortOnUpload().createRenderSetup()));
+            DraconicNext.MOD_ID + ":energy_core_beam", RenderSetup.builder(PIPELINE).createRenderSetup()));
+    /** {@link #TYPE} with the face sort it used to have, for the forced old render path. */
+    private static final RenderType SORTED_TYPE = DERenderTypes.afterTerrain(RenderTypeInvoker.draconicnext$create(
+            DraconicNext.MOD_ID + ":energy_core_beam_sorted", RenderSetup.builder(PIPELINE).sortOnUpload().createRenderSetup()));
+    private static final GpuDraw.Type STATIC_TYPE = new GpuDraw.Type(DEShaders.ENERGY_CORE_BEAM_STATIC, null, true);
 
     /** One conduit: stabilizer centre relative to the core block origin, and its index (pulse pattern seed, 0..7). */
     record Beam(float x, float y, float z, int index) {}
@@ -93,6 +105,11 @@ public final class EnergyCoreBeams {
         long amount = Long.MIN_VALUE, changedAt;
         double flow, phase, lastTime = Double.NaN;
         float level;
+        /** The formed core's conduits, and what they were baked from. */
+        @Nullable GpuMesh conduits;
+        List<Beam> beams = List.of();
+        boolean large;
+        float coreRadius;
     }
     private static final Map<EnergyCoreBlockEntity, Motion> MOTION = new WeakHashMap<>();
 
@@ -138,14 +155,23 @@ public final class EnergyCoreBeams {
      * Submits every conduit of one core (pose at the core block origin). {@code eye} is the camera relative to that
      * origin (it shades the plain tubes), {@code coreRadius} the current sphere radius, {@code growth} the forming growth
      * (the beams reach out with it), {@code intensity} the forming brightness, {@code clock} the 240 s shader clock.
+     * Once the core is formed its conduits no longer change shape and draw from a persistent mesh of their own.
      */
-    static void submit(PoseStack pose, SubmitNodeCollector collector, List<Beam> beams, Vector3f eye, boolean large,
+    static void submit(EnergyCoreBlockEntity core, PoseStack pose, SubmitNodeCollector collector, List<Beam> beams, Vector3f eye, boolean large,
             float coreRadius, float growth, int rgb, float intensity, float clock, float phase, float activity) {
         if (beams.isEmpty()) return;
         float[][] tubes = large ? LARGE_TUBES : SINGLE_TUBES;
         if (ShaderSettings.useShaders()) {
             float spacing = large ? SPACING_LARGE : SPACING;
-            collector.submitCustomGeometry(pose, TYPE, (matrix, buffer) -> {
+            // Cores in a preview level of another mod stay on the CPU path: meshes only live as long as the client level.
+            if (growth >= 1 && intensity >= 1 && core.getLevel() == Minecraft.getInstance().level && RenderPath.gpu(collector)) {
+                GpuMesh mesh = conduits(core, beams, large, coreRadius);
+                if (mesh != null) {
+                    new GpuDraw(STATIC_TYPE, mesh, GpuDraw.values(pose.last().pose(), clock, phase, activity * 0.99F), GpuDraw.colour(0xFF000000 | rgb)).submit(collector);
+                    return;
+                }
+            }
+            collector.submitCustomGeometry(pose, RenderPath.old() ? SORTED_TYPE : TYPE, (matrix, buffer) -> {
                 for (Beam beam : beams) {
                     Path path = Path.of(beam, large, coreRadius, growth, intensity);
                     if (path == null) continue;
@@ -170,6 +196,40 @@ public final class EnergyCoreBeams {
                 }
             });
         }
+    }
+
+    /**
+     * The conduits of a formed core relative to its block, baked again when its stabilizers or its size change. Null when
+     * there is nothing to draw or the mesh cannot be uploaded.
+     */
+    private static @Nullable GpuMesh conduits(EnergyCoreBlockEntity core, List<Beam> beams, boolean large, float coreRadius) {
+        Motion motion = MOTION.computeIfAbsent(core, key -> new Motion());
+        if (motion.conduits != null && !motion.conduits.isClosed() && motion.large == large && motion.coreRadius == coreRadius && motion.beams.equals(beams)) return motion.conduits;
+        GpuMeshes.free(motion.conduits);
+        motion.conduits = null;
+        motion.beams = List.copyOf(beams);
+        motion.large = large;
+        motion.coreRadius = coreRadius;
+        List<Path> paths = new ArrayList<>();
+        List<Integer> codes = new ArrayList<>();
+        for (Beam beam : beams) {
+            Path path = Path.of(beam, large, coreRadius, 1, 1);
+            if (path == null) continue;
+            paths.add(path);
+            codes.add(8 * path.axisIndex + (beam.index() & 7));
+        }
+        if (paths.isEmpty()) return null;
+        float spacing = large ? SPACING_LARGE : SPACING;
+        motion.conduits = GpuMeshes.bake("energy core conduits", DEShaders.BEAM_STATIC_FORMAT, core, buffer -> {
+            for (int i = 0; i < paths.size(); i++) {
+                int code = codes.get(i);
+                for (float[] tube : large ? LARGE_TUBES : SINGLE_TUBES) {
+                    paths.get(i).mesh(tube, SIDES, (around, s, alpha, x, y, z, nx, ny, nz) ->
+                            buffer.addVertex(x, y, z).setColor(alpha << 24 | 0xFFFFFF).setUv(around, s / spacing).setNormal(nx, ny, nz).setLineWidth(code));
+                }
+            }
+        });
+        return motion.conduits;
     }
 
     /** Vertex sink of a tube mesh: around (0..1), blocks from the stabilizer, brightness (0..255), position, normal. */

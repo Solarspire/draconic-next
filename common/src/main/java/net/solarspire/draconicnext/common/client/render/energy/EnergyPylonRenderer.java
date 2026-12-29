@@ -3,7 +3,6 @@ package net.solarspire.draconicnext.common.client.render.energy;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.block.EnergyPylonBlockEntity;
 import net.solarspire.draconicnext.common.block.EnergyStructureBlock;
-import net.solarspire.draconicnext.common.client.obj.ObjModel;
 import net.solarspire.draconicnext.common.client.obj.ObjModels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -18,7 +17,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import java.util.List;
 
 /**
  * Energy pylon sphere: with a lens (glass) on exactly one side, a rotating sphere sits in
@@ -31,9 +29,9 @@ public final class EnergyPylonRenderer implements BlockEntityRenderer<EnergyPylo
         boolean valid, onTop, output;
         float time;
     }
-    private final List<ObjModel.Quad> sphere;
+    private final StaticObj sphere;
     public EnergyPylonRenderer(BlockEntityRendererProvider.Context context) {
-        sphere = ObjModels.load(DraconicNext.id("models/obj/pylon_sphere.obj"), true).quads();
+        sphere = new StaticObj("pylon sphere", ObjModels.load(DraconicNext.id("models/obj/pylon_sphere.obj"), true).quads());
     }
     @Override public State createRenderState() { return new State(); }
     @Override public void extractRenderState(EnergyPylonBlockEntity entity, State state, float partialTick, Vec3 camera, ModelFeatureRenderer.CrumblingOverlay overlay) {
@@ -55,7 +53,7 @@ public final class EnergyPylonRenderer implements BlockEntityRenderer<EnergyPylo
         pose.pushPose();
         pose.mulPose(new Quaternionf().rotationAxis((float) Math.toRadians(state.time * 1.5F), new Vector3f(0.3F, 1, -0.4F).normalize()));
         collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE),
-                (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, sphere, 0, 0, -1, light, true));
+                (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, sphere.quads, 0, 0, -1, light, true));
         pose.popPose();
         // Input pylons send the halo outward, output pylons draw it inward (as the original did). It fades in and out at
         // both ends of its 24 tick cycle, so the restart never shows as a jump.
@@ -67,8 +65,7 @@ public final class EnergyPylonRenderer implements BlockEntityRenderer<EnergyPylo
         int colour = state.output ? EnergyFx.argb(alpha, 1, 0.62F, 0.3F) : EnergyFx.argb(alpha, 1, 1, 1);
         // Additive glow with no depth write: a translucent type that writes depth would cut a hole in whatever lies behind
         // the halo (the energy core's sphere showed a dark disc around the ball).
-        collector.submitCustomGeometry(pose, EnergyFx.glow(TEXTURE),
-                (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, sphere, 0, 0, colour, light, false));
+        EnergyFx.submitGlow(pose, collector, sphere, TEXTURE, colour, false);
         pose.popPose();
     }
 }

@@ -6,8 +6,13 @@ import net.solarspire.draconicnext.common.block.EnergyCoreBlockEntity;
 import net.solarspire.draconicnext.common.client.obj.ObjModel;
 import net.solarspire.draconicnext.common.client.obj.ObjModels;
 import net.solarspire.draconicnext.common.client.render.DERenderTypes;
+import net.solarspire.draconicnext.common.client.render.gpu.GpuDraw;
+import net.solarspire.draconicnext.common.client.render.gpu.GpuMesh;
+import net.solarspire.draconicnext.common.client.render.gpu.GpuMeshes;
+import net.solarspire.draconicnext.common.client.render.gpu.RenderPath;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
 import net.solarspire.draconicnext.common.client.shader.ShaderSettings;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -15,7 +20,9 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
@@ -28,6 +35,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,6 +61,10 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
             UNIT_SPHERE[j * (LON + 1) + i] = new float[]{(float) (Math.sin(polar) * Math.cos(around)), (float) Math.cos(polar), (float) (Math.sin(polar) * Math.sin(around))};
         }
     }
+    private static final GpuDraw.Type STATIC_CORE = new GpuDraw.Type(DEShaders.ENERGY_CORE_STATIC, null, false);
+    private static final GpuDraw.Type STATIC_SHELL = new GpuDraw.Type(DEShaders.ENERGY_CORE_SHELL_STATIC, null, true);
+    /** The unit sphere of every core and shell. */
+    private static @Nullable GpuMesh sphereMesh;
     private static final Identifier CORE_BASE = EnergyFx.texture("models/energy_core_base");
     private static final Identifier CORE_OVERLAY = EnergyFx.texture("models/energy_core_overlay");
     private static final Identifier SPHERE = EnergyFx.texture("blocks/obj_textures/stabilizer_sphere");
@@ -64,6 +76,8 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
     /** A missing (or wrongly filled) structure block: offset from the core and the expected block's texture. */
     record Guide(int x, int y, int z, Identifier texture, boolean invalid) {}
     public static final class State extends BlockEntityRenderState {
+        /** Only identifies whose persistent conduits to draw; nothing is read from it. */
+        EnergyCoreBlockEntity core;
         boolean visible, online, large;
         int tier;
         /** Custom core colour (0xRRGGBB), or -1 for the charge colour. */
@@ -77,25 +91,30 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
     }
     /** Blocks between the outermost shell block centre and the sphere surface. */
     private static final float CORE_MARGIN = 0.6F, MIN_CORE_RADIUS = 1.2F;
-    private final List<ObjModel.Quad> core, sphere;
+    private final List<ObjModel.Quad> core;
+    private final StaticObj sphere;
 
     public EnergyCoreRenderer(BlockEntityRendererProvider.Context context) {
         // Both meshes use unflipped UVs.
         core = ObjModels.load(DraconicNext.id("models/obj/block/energy_core_model.obj"), false).quads();
-        sphere = ObjModels.load(DraconicNext.id("models/obj/block/obj_models/stabilizer_sphere.obj"), false).quads();
+        sphere = new StaticObj("stabilizer sphere", ObjModels.load(DraconicNext.id("models/obj/block/obj_models/stabilizer_sphere.obj"), false).quads());
     }
     @Override public State createRenderState() { return new State(); }
+    private static float fill(EnergyCoreBlockEntity entity) {
+        long capacity = entity.energy().limits().capacity();
+        return capacity <= 0 ? 0 : (float) Math.min(1, entity.energy().amount() / (double) capacity);
+    }
 
     @Override public void extractRenderState(EnergyCoreBlockEntity entity, State state, float partialTick, Vec3 camera, ModelFeatureRenderer.CrumblingOverlay overlay) {
         BlockEntityRenderer.super.extractRenderState(entity, state, partialTick, camera, overlay);
         var controller = entity.controller();
+        state.core = entity;
         state.visible = controller.phase() != EnergyCoreController.Phase.IDLE;
         state.online = controller.active();
         state.tier = controller.tier();
         state.colour = entity.colour();
         state.large = controller.stabilizerRule().large();
-        long capacity = entity.energy().limits().capacity();
-        state.fill = capacity <= 0 ? 0 : (float) Math.min(1, entity.energy().amount() / (double) capacity);
+        state.fill = fill(entity);
         long gameTime = entity.getLevel() == null ? 0 : entity.getLevel().getGameTime();
         state.time = gameTime % 2_000_000L + partialTick;
         state.clock = (gameTime % CLOCK_TICKS + partialTick) / 20F;
@@ -104,8 +123,7 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
         float progress = (float) Math.clamp(controller.formingProgress() + (controller.phase() == EnergyCoreController.Phase.FORMING
                 ? partialTick / EnergyCoreController.FORMING_TICKS : 0), 0, 1);
         state.growth = progress * progress * (3 - 2 * progress);
-        // Covers the shell with a small margin; the shell-less tier 1 core still gets a ball larger than its block.
-        state.radius = Math.max((float) controller.shellRadius() + CORE_MARGIN, MIN_CORE_RADIUS);
+        state.radius = radius(controller);
         // Degrees per tick of the inner core: 0.4 when empty up to 2.4 when full.
         state.spin = 0.4F + 2.0F * state.fill;
         state.stabilizers.clear();
@@ -168,8 +186,7 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
         float inner = radius * 0.92F / MODEL_RADIUS;
         pose.scale(inner, inner, inner);
         if (shaders) {
-            collector.submitCustomGeometry(pose, DEShaders.ENERGY_CORE_TYPE,
-                    (matrix, buffer) -> shaderSphere(matrix, buffer, shaderColour, clock, fill, tier));
+            submitSphere(pose, collector, STATIC_CORE, DEShaders.ENERGY_CORE_TYPE, shaderColour, clock, fill, tier);
         } else {
             int innerColour = 0xFF000000 | charge, innerLight = EnergyFx.light(150 + 90 * pulse * (0.3F + 0.7F * f));
             collector.submitCustomGeometry(pose, RenderTypes.entityCutout(CORE_BASE),
@@ -178,7 +195,7 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
         pose.popPose();
 
         submitStabilizers(state, pose, collector);
-        EnergyCoreBeams.submit(pose, collector, state.beams, state.eye, state.large, radius, state.growth, charge,
+        EnergyCoreBeams.submit(state.core, pose, collector, state.beams, state.eye, state.large, radius, state.growth, charge,
                 intensity, clock, state.beamPhase, state.beamActivity);
 
         // Shell: counter-rotating at 35 % of the core speed about another tilt; cyan (tier 8 gold), pulsing gently.
@@ -188,8 +205,8 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
         float outer = radius / MODEL_RADIUS;
         pose.scale(outer, outer, outer);
         if (shaders) {
-            collector.submitCustomGeometry(pose, DEShaders.ENERGY_CORE_SHELL_TYPE,
-                    (matrix, buffer) -> shaderSphere(matrix, buffer, shaderColour, clock, fill, tier));
+            submitSphere(pose, collector, STATIC_SHELL, RenderPath.old() ? DEShaders.ENERGY_CORE_SHELL_SORTED_TYPE : DEShaders.ENERGY_CORE_SHELL_TYPE,
+                    shaderColour, clock, fill, tier);
         } else {
             float alpha = 0.55F + 0.3F * pulse;
             int outerColour = custom >= 0 ? EnergyFx.argb(alpha, Math.min(1, (custom >> 16 & 0xFF) / 255F * 0.65F + 0.35F),
@@ -199,6 +216,25 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
                     (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, core, 0, 0, outerColour, EnergyFx.light(220), false));
         }
         pose.popPose();
+    }
+
+    /** The shader sphere: one draw of the shared persistent mesh, or written vertex by vertex into {@code cpuType}. */
+    private static void submitSphere(PoseStack pose, SubmitNodeCollector collector, GpuDraw.Type type, RenderType cpuType, int colour, float clock, float fill, int tier) {
+        if (RenderPath.gpu(collector)) {
+            if (sphereMesh == null || sphereMesh.isClosed()) sphereMesh = GpuMeshes.bake("energy core sphere", DefaultVertexFormat.POSITION_TEX, null, EnergyCoreRenderer::bakeSphere);
+            if (sphereMesh != null) {
+                new GpuDraw(type, sphereMesh, GpuDraw.values(pose.last().pose(), clock, fill, tier), GpuDraw.colour(colour)).submit(collector);
+                return;
+            }
+        }
+        collector.submitCustomGeometry(pose, cpuType, (matrix, buffer) -> shaderSphere(matrix, buffer, colour, clock, fill, tier));
+    }
+    private static void bakeSphere(VertexConsumer buffer) {
+        for (int j = 0; j < LAT; j++) for (int i = 0; i < LON; i++) for (int corner = 0; corner < 4; corner++) {
+            int x = corner < 2 ? i : i + 1, y = corner == 0 || corner == 3 ? j : j + 1;
+            float[] p = UNIT_SPHERE[y * (LON + 1) + x];
+            buffer.addVertex(p[0], p[1], p[2]).setUv(x / (float) LON, y / (float) LAT);
+        }
     }
 
     /**
@@ -238,13 +274,11 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
             pose.pushPose();
             pose.scale(0.9F, 0.9F, 0.9F);
             pose.mulPose(Axis.YN.rotationDegrees(time * 1.4F));
-            collector.submitCustomGeometry(pose, EnergyFx.opaque(SPHERE),
-                    (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, sphere, 0, 0, 0xFFA24DFF, EnergyFx.FULL_BRIGHT, true));
+            EnergyFx.submitOpaque(pose, collector, sphere, SPHERE, 0xFFA24DFF);
             pose.popPose();
             pose.mulPose(Axis.YP.rotationDegrees(time * 0.7F));
             pose.scale(1.12F, 1.12F, 1.12F);
-            collector.submitCustomGeometry(pose, EnergyFx.glow(SPHERE),
-                    (matrix, buffer) -> EnergyFx.mesh(matrix, buffer, sphere, 0, 0, 0x58A24DFF, EnergyFx.FULL_BRIGHT, true));
+            EnergyFx.submitGlow(pose, collector, sphere, SPHERE, 0x58A24DFF, true);
             pose.popPose();
             pose.popPose();
         }
@@ -301,6 +335,35 @@ public final class EnergyCoreRenderer implements BlockEntityRenderer<EnergyCoreB
     /** The core and its beams reach far beyond the block (tier 8 stabilizers up to 16 blocks out). */
     @Override public boolean shouldRenderOffScreen() { return true; }
     @Override public int getViewDistance() { return 256; }
+    /** Covers the shell with a small margin; the shell-less tier 1 core still gets a ball larger than its block. */
+    private static float radius(EnergyCoreController controller) { return Math.max((float) controller.shellRadius() + CORE_MARGIN, MIN_CORE_RADIUS); }
+    /**
+     * Skips a core that is out of view with its whole sphere and every beam. Checked here because Sodium passes no
+     * frustum for renderers that draw off screen. The pulses keep running, so they do not jump when the core comes back
+     * into view. A removed core can still be listed until its section is rebuilt.
+     */
+    @Override public boolean shouldRender(EnergyCoreBlockEntity entity, Vec3 camera) {
+        if (entity.isRemoved() || !BlockEntityRenderer.super.shouldRender(entity, camera)) return false;
+        Frustum frustum = RenderPath.frustum(camera);
+        if (frustum == null || frustum.isVisible(bounds(entity))) return true;
+        var controller = entity.controller();
+        if (controller.phase() != EnergyCoreController.Phase.IDLE && entity.getLevel() != null) {
+            EnergyCoreBeams.animate(entity, entity.getLevel().getGameTime(), DEShaders.partialTick(), fill(entity), controller.stabilizerRule().large());
+        }
+        return false;
+    }
+    /** The sphere and the stabilizers with the beams between them; the whole structure for the build guide. */
+    private static AABB bounds(EnergyCoreBlockEntity entity) {
+        BlockPos pos = entity.getBlockPos();
+        if (entity.controller().phase() == EnergyCoreController.Phase.IDLE) return new AABB(pos).inflate(18);
+        double reach = radius(entity.controller()) + 0.5;
+        double x0 = pos.getX() + 0.5 - reach, y0 = pos.getY() + 0.5 - reach, z0 = pos.getZ() + 0.5 - reach, x1 = x0 + 2 * reach, y1 = y0 + 2 * reach, z1 = z0 + 2 * reach;
+        for (BlockPos stabilizer : entity.stabilizers().keySet()) {
+            x0 = Math.min(x0, stabilizer.getX() - 1); y0 = Math.min(y0, stabilizer.getY() - 1); z0 = Math.min(z0, stabilizer.getZ() - 1);
+            x1 = Math.max(x1, stabilizer.getX() + 2); y1 = Math.max(y1, stabilizer.getY() + 2); z1 = Math.max(z1, stabilizer.getZ() + 2);
+        }
+        return new AABB(x0, y0, z0, x1, y1, z1);
+    }
     /** NeoForge {@code getRenderBoundingBox} (erased signature); vanilla ignores it. */
     public AABB getRenderBoundingBox(BlockEntity entity) { return new AABB(entity.getBlockPos()).inflate(18); }
 }

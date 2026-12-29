@@ -34,6 +34,16 @@ neoForge {
             gameDirectory = file('build/packaged-client')
             systemProperty 'draconicnext.client_checks', 'true'
         }
+        // Compares the persistent GPU meshes with the CPU render path, pixel by pixel. Drop Sodium into its mods folder to
+        // test with it; -Prender_backend=opengl for the other backend (forced: the game leaves Vulkan by itself after a killed start).
+        renderClient {
+            client()
+            gameDirectory = file('build/render-client')
+            systemProperty 'draconicnext.render_checks', 'true'
+            systemProperty 'draconicnext.render.debug', 'true'
+            systemProperty 'draconicnext.render_backend', project.findProperty('render_backend') ?: 'vulkan'
+            programArguments.addAll '--width', '1280', '--height', '720', '--graphicsBackend', project.findProperty('render_backend') ?: 'vulkan'
+        }
     }
     mods {
         draconicnext {
@@ -49,6 +59,7 @@ neoForge.runs.client.loadedMods = [neoForge.mods.draconicnext]
 neoForge.runs.server.loadedMods = [neoForge.mods.draconicnext]
 neoForge.runs.packagedServer.loadedMods = [neoForge.mods.de_port_smoke]
 neoForge.runs.packagedClient.loadedMods = [neoForge.mods.de_port_smoke]
+neoForge.runs.renderClient.loadedMods = [neoForge.mods.de_port_smoke]
 repositories {
     // Optional NTM NEXT integration (multiblock energy ports); NTM NEXT itself is never bundled.
     maven {
@@ -164,6 +175,28 @@ tasks.named('runPackagedServer') {
         def report = file('build/packaged-server/port-checks.txt')
         if (!report.isFile() || !report.text.startsWith('Minecraft 26.2 server checks passed:')) {
             throw new GradleException(report.isFile() ? report.text : 'Packaged server checks did not run')
+        }
+    }
+}
+tasks.register('prepareRenderClient') {
+    dependsOn jar
+    doLast {
+        def directory = file('build/render-client')
+        delete new File(directory, 'render-checks')
+        // NeoForge's own early window is an OpenGL window, which stops the game with a message box on Vulkan.
+        def config = new File(directory, 'config')
+        config.mkdirs()
+        new File(config, 'fml.toml').text = 'earlyWindowControl = false\n'
+        new File(config, 'neoforge-client.toml').text = 'showLoadWarnings = false\n'
+        copy { from tasks.jar.archiveFile; into new File(directory, 'mods') }
+    }
+}
+tasks.named('runRenderClient') {
+    dependsOn prepareRenderClient
+    doLast {
+        def report = file('build/render-client/render-checks/report.txt')
+        if (!report.isFile() || !report.text.startsWith('Render checks passed')) {
+            throw new GradleException(report.isFile() ? report.text : 'Render checks did not run')
         }
     }
 }

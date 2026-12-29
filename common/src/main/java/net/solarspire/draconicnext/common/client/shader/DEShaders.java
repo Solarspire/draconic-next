@@ -93,6 +93,14 @@ public final class DEShaders {
             .build();
     /** Energy core sphere ({@code core/energy_core.vsh}): {@link #FX3N}, the normal feeding the facing and rim terms. */
     public static final VertexFormat ENERGY_CORE_FORMAT = FX3N;
+    /** Energy core conduits in a persistent buffer ({@code core/energy_core_beam_static.vsh}). */
+    public static final VertexFormat BEAM_STATIC_FORMAT = VertexFormat.builder(0)
+            .addAttribute("Position", GpuFormat.RGB32_FLOAT)
+            .addAttribute("Color", GpuFormat.RGBA8_UNORM)
+            .addAttribute("UV0", GpuFormat.RG32_FLOAT)
+            .addAttribute("Normal", GpuFormat.RGBA8_SNORM)
+            .addAttribute("LineWidth", GpuFormat.R32_FLOAT)
+            .build();
 
     private static final List<RenderPipeline> PIPELINES = new ArrayList<>();
     private static final DepthStencilState TEST_NO_WRITE = new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false);
@@ -197,6 +205,36 @@ public final class DEShaders {
             .withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).build());
 
     // endregion
+    // region World pipelines for meshes in persistent buffers (GpuDraw): the same fragment stages and states as above
+
+    public static final RenderPipeline ENERGY_CORE_STATIC = register(staticMesh("energy_core_static", DefaultVertexFormat.POSITION_TEX, "energy_core_static", "energy_core")
+            .withDepthStencilState(DepthStencilState.DEFAULT).build());
+    public static final RenderPipeline ENERGY_CORE_SHELL_STATIC = register(staticMesh("energy_core_shell_static", DefaultVertexFormat.POSITION_TEX, "energy_core_static", "energy_core")
+            .withShaderDefine("DE_CORE_SHELL").withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).build());
+    public static final RenderPipeline ENERGY_CORE_BEAM_STATIC = register(staticMesh("energy_core_beam_static", BEAM_STATIC_FORMAT, "energy_core_beam_static", "energy_core_beam")
+            .withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).build());
+    public static final RenderPipeline ENERGY_CRYSTAL_STATIC = register(staticMesh("energy_crystal_static", DefaultVertexFormat.POSITION_TEX, "energy_crystal_static", "energy_crystal")
+            .withDepthStencilState(DepthStencilState.DEFAULT).build());
+    /** The sparkle rings of a crystal, moved in the vertex stage. */
+    public static final RenderPipeline CRYSTAL_RING = register(staticMesh("crystal_ring", DefaultVertexFormat.POSITION_TEX, "crystal_ring", "de_glow")
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0).withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).build());
+    /** {@link #GLOW} for one tinted mesh. */
+    public static final RenderPipeline GLOW_STATIC = register(staticMesh("glow_static", DefaultVertexFormat.POSITION_TEX, "textured_static", "de_glow")
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0).withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).build());
+    /** Vanilla's opaque {@code beacon_beam} for one tinted mesh, seen from both sides. */
+    public static final RenderPipeline TEXTURED_STATIC = register(RenderPipeline.builder()
+            .withLocation(DraconicNext.id("pipeline/textured_static"))
+            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.FOG)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+            .withVertexShader(DraconicNext.id("core/textured_static"))
+            .withFragmentShader("core/rendertype_beacon_beam")
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+            .withCull(false).build());
+
+    // endregion
     // region GUI pipelines (no depth, alpha blend, no culling)
 
     /** {@code guardian_shield} in bar mode ({@code DE_SHIELD_BAR}): the boss bar's shield lane. */
@@ -248,7 +286,11 @@ public final class DEShaders {
     public static final RenderType CHAOS_TETHER_TYPE = type("chaos_tether", CHAOS_TETHER, true);
     public static final RenderType CHAOS_SIPHON_TYPE = type("chaos_siphon", CHAOS_SIPHON, true);
     public static final RenderType ENERGY_CORE_TYPE = type("energy_core", ENERGY_CORE, false);
-    public static final RenderType ENERGY_CORE_SHELL_TYPE = type("energy_core_shell", ENERGY_CORE_SHELL, true);
+    /** Not sorted: additive without depth writes, so the order of its faces does not show. */
+    public static final RenderType ENERGY_CORE_SHELL_TYPE = DERenderTypes.afterTerrain(RenderTypeInvoker.draconicnext$create(
+            DraconicNext.MOD_ID + ":energy_core_shell", RenderSetup.builder(ENERGY_CORE_SHELL).createRenderSetup()));
+    /** {@link #ENERGY_CORE_SHELL_TYPE} with the face sort it used to have, for the forced old render path. */
+    public static final RenderType ENERGY_CORE_SHELL_SORTED_TYPE = type("energy_core_shell_sorted", ENERGY_CORE_SHELL, true);
 
     // endregion
 
@@ -329,6 +371,18 @@ public final class DEShaders {
                 .withVertexShader(DraconicNext.id("core/energy_core"))
                 .withFragmentShader(DraconicNext.id("core/energy_core"))
                 .withVertexBinding(0, ENERGY_CORE_FORMAT)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                .withCull(false));
+    }
+
+    /** A two-sided world pipeline for quads in persistent buffers ({@code de_static.glsl}). */
+    private static RenderPipeline.Builder staticMesh(String name, VertexFormat format, String vertex, String fragment) {
+        return withFog(RenderPipeline.builder()
+                .withLocation(DraconicNext.id("pipeline/" + name))
+                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                .withVertexShader(DraconicNext.id("core/" + vertex))
+                .withFragmentShader(DraconicNext.id("core/" + fragment))
+                .withVertexBinding(0, format)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .withCull(false));
     }

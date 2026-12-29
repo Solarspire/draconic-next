@@ -3,15 +3,23 @@ package net.solarspire.draconicnext.common.client.render.energy;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.obj.ObjModel;
 import net.solarspire.draconicnext.common.client.render.DERenderTypes;
+import net.solarspire.draconicnext.common.client.render.gpu.GpuDraw;
+import net.solarspire.draconicnext.common.client.render.gpu.GpuMesh;
+import net.solarspire.draconicnext.common.client.render.gpu.RenderPath;
+import net.solarspire.draconicnext.common.client.shader.DEShaders;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Shared geometry for the energy network visuals, drawn as plain textured geometry:
@@ -40,7 +48,27 @@ final class EnergyFx {
     private EnergyFx() {}
     static Identifier texture(String path) { return DraconicNext.id("textures/" + path + ".png"); }
     static RenderType opaque(Identifier texture) { return RenderTypes.beaconBeam(texture, false); }
-    static RenderType glow(Identifier texture) { return DERenderTypes.glow(texture); }
+    /** Not sorted: additive without depth writes, so the order of the faces does not show. */
+    static RenderType glow(Identifier texture) { return RenderPath.old() ? DERenderTypes.glow(texture) : DERenderTypes.glowUnsorted(texture); }
+
+    private static final Map<Identifier, GpuDraw.Type> STATIC_OPAQUE = new HashMap<>(), STATIC_GLOW = new HashMap<>();
+
+    /** A full-bright opaque mesh in one tint, seen from both sides ({@link #opaque}). */
+    static void submitOpaque(PoseStack pose, SubmitNodeCollector collector, StaticObj obj, Identifier texture, int colour) {
+        GpuMesh mesh = RenderPath.gpu(collector) ? obj.mesh(false) : null;
+        if (mesh != null) {
+            new GpuDraw(STATIC_OPAQUE.computeIfAbsent(texture, id -> new GpuDraw.Type(DEShaders.TEXTURED_STATIC, id, false)), mesh,
+                    new Matrix4f(pose.last().pose()), GpuDraw.colour(colour)).submit(collector);
+        } else collector.submitCustomGeometry(pose, opaque(texture), (matrix, buffer) -> mesh(matrix, buffer, obj.quads, 0, 0, colour, FULL_BRIGHT, true));
+    }
+    /** An additive mesh in one tint ({@link #glow}). {@code doubleSided} draws every face twice, so twice as bright. */
+    static void submitGlow(PoseStack pose, SubmitNodeCollector collector, StaticObj obj, Identifier texture, int colour, boolean doubleSided) {
+        GpuMesh mesh = RenderPath.gpu(collector) ? obj.mesh(doubleSided) : null;
+        if (mesh != null) {
+            new GpuDraw(STATIC_GLOW.computeIfAbsent(texture, id -> new GpuDraw.Type(DEShaders.GLOW_STATIC, id, true)), mesh,
+                    new Matrix4f(pose.last().pose()), GpuDraw.colour(colour)).submit(collector);
+        } else collector.submitCustomGeometry(pose, glow(texture), (matrix, buffer) -> mesh(matrix, buffer, obj.quads, 0, 0, colour, FULL_BRIGHT, doubleSided));
+    }
     /** Both lightmap coordinates set to {@code value} (0..240). */
     static int light(float value) { int v = Math.max(0, Math.min(240, (int) value)); return v | v << 16; }
     static int argb(float a, float r, float g, float b) {
@@ -48,72 +76,96 @@ final class EnergyFx {
     }
     private static int channel(float value) { return Math.max(0, Math.min(255, (int) (value * 255F + 0.5F))); }
 
+    /** Reused between vertices; geometry is only written on the render thread. */
+    private static final Vector3f POSITION = new Vector3f(), NORMAL = new Vector3f();
     static void vertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z, float u, float v, int colour, int light, float nx, float ny, float nz) {
-        buffer.addVertex(pose, x, y, z).setColor(colour).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+        Vector3f p = pose.pose().transformPosition(x, y, z, POSITION), n = pose.transformNormal(nx, ny, nz, NORMAL);
+        buffer.addVertex(p.x, p.y, p.z, colour, u, v, OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
+    }
+    /** A vertex of the glow types, whose format has no normal. */
+    private static void glowVertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z, float u, float v, int colour) {
+        Vector3f p = pose.pose().transformPosition(x, y, z, POSITION);
+        buffer.addVertex(p.x, p.y, p.z, colour, u, v, OverlayTexture.NO_OVERLAY, FULL_BRIGHT, 0, 1, 0);
     }
 
     /** OBJ quads with a UV scroll; double-sided so asset winding and mirrored transforms never cull the mesh away. */
     static void mesh(PoseStack.Pose pose, VertexConsumer buffer, List<ObjModel.Quad> quads, float du, float dv, int colour, int light, boolean doubleSided) {
         for (ObjModel.Quad quad : quads) {
-            ObjModel.Vertex[] corners = {quad.a(), quad.b(), quad.c(), quad.d()};
-            for (ObjModel.Vertex v : corners) vertex(pose, buffer, v.x(), v.y(), v.z(), v.u() + du, v.v() + dv, colour, light, v.nx(), v.ny(), v.nz());
+            corner(pose, buffer, quad.a(), du, dv, colour, light, 1);
+            corner(pose, buffer, quad.b(), du, dv, colour, light, 1);
+            corner(pose, buffer, quad.c(), du, dv, colour, light, 1);
+            corner(pose, buffer, quad.d(), du, dv, colour, light, 1);
             if (!doubleSided) continue;
-            for (int i = 3; i >= 0; i--) {
-                ObjModel.Vertex v = corners[i];
-                vertex(pose, buffer, v.x(), v.y(), v.z(), v.u() + du, v.v() + dv, colour, light, -v.nx(), -v.ny(), -v.nz());
+            corner(pose, buffer, quad.d(), du, dv, colour, light, -1);
+            corner(pose, buffer, quad.c(), du, dv, colour, light, -1);
+            corner(pose, buffer, quad.b(), du, dv, colour, light, -1);
+            corner(pose, buffer, quad.a(), du, dv, colour, light, -1);
+        }
+    }
+    private static void corner(PoseStack.Pose pose, VertexConsumer buffer, ObjModel.Vertex v, float du, float dv, int colour, int light, int side) {
+        vertex(pose, buffer, v.x(), v.y(), v.z(), v.u() + du, v.v() + dv, colour, light, v.nx() * side, v.ny() * side, v.nz() * side);
+    }
+
+    /** The corners of a camera-facing sprite of half size 1, the same for every sprite of a frame. */
+    static final class Billboard {
+        private final float[] corners = new float[12];
+        Billboard(Quaternionf camera) {
+            Vector3f corner = new Vector3f();
+            for (int i = 0; i < 4; i++) {
+                corner.set(i < 2 ? 1 : -1, i == 1 || i == 2 ? 1 : -1, 0).rotate(camera);
+                corners[i * 3] = corner.x;
+                corners[i * 3 + 1] = corner.y;
+                corners[i * 3 + 2] = corner.z;
+            }
+        }
+        /**
+         * The sprite centred at (x, y, z) in pose space. The back side comes too, so a flipped camera basis (mirrored
+         * views) still shows the sprite; the glow types do not cull, so both sides add up and set its brightness.
+         */
+        void draw(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z, float size, float u0, float v0, float u1, float v1, int colour) {
+            for (int n = 0; n < 8; n++) {
+                int i = n < 4 ? n : 7 - n;
+                glowVertex(pose, buffer, corners[i * 3] * size + x, corners[i * 3 + 1] * size + y, corners[i * 3 + 2] * size + z,
+                        i < 2 ? u1 : u0, i == 1 || i == 2 ? v0 : v1, colour);
             }
         }
     }
 
-    /** A double-sided quad from four corners in pose space. */
-    static void quad(PoseStack.Pose pose, VertexConsumer buffer, Vector3f a, Vector3f b, Vector3f c, Vector3f d,
-                     float u0, float v0, float u1, float v1, int colour, int light) {
-        vertex(pose, buffer, a.x, a.y, a.z, u0, v0, colour, light, 0, 1, 0);
-        vertex(pose, buffer, b.x, b.y, b.z, u0, v1, colour, light, 0, 1, 0);
-        vertex(pose, buffer, c.x, c.y, c.z, u1, v1, colour, light, 0, 1, 0);
-        vertex(pose, buffer, d.x, d.y, d.z, u1, v0, colour, light, 0, 1, 0);
-        vertex(pose, buffer, d.x, d.y, d.z, u1, v0, colour, light, 0, 1, 0);
-        vertex(pose, buffer, c.x, c.y, c.z, u1, v1, colour, light, 0, 1, 0);
-        vertex(pose, buffer, b.x, b.y, b.z, u0, v1, colour, light, 0, 1, 0);
-        vertex(pose, buffer, a.x, a.y, a.z, u0, v0, colour, light, 0, 1, 0);
+    private static final float[] BEAM_COS = new float[3], BEAM_SIN = new float[3];
+    static {
+        for (int i = 0; i < 3; i++) {
+            BEAM_COS[i] = (float) Math.cos(i * Math.PI / 3);
+            BEAM_SIN[i] = (float) Math.sin(i * Math.PI / 3);
+        }
     }
-
-    /** Camera-facing sprite centred at (x, y, z) in pose space. */
-    static void billboard(PoseStack.Pose pose, VertexConsumer buffer, Quaternionf camera, float x, float y, float z, float size,
-                          float u0, float v0, float u1, float v1, int colour) {
-        Vector3f[] corners = {new Vector3f(1, -1, 0), new Vector3f(1, 1, 0), new Vector3f(-1, 1, 0), new Vector3f(-1, -1, 0)};
-        for (Vector3f corner : corners) corner.rotate(camera).mul(size).add(x, y, z);
-        vertex(pose, buffer, corners[0].x, corners[0].y, corners[0].z, u1, v1, colour, FULL_BRIGHT, 0, 1, 0);
-        vertex(pose, buffer, corners[1].x, corners[1].y, corners[1].z, u1, v0, colour, FULL_BRIGHT, 0, 1, 0);
-        vertex(pose, buffer, corners[2].x, corners[2].y, corners[2].z, u0, v0, colour, FULL_BRIGHT, 0, 1, 0);
-        vertex(pose, buffer, corners[3].x, corners[3].y, corners[3].z, u0, v1, colour, FULL_BRIGHT, 0, 1, 0);
-        // Back side, so a flipped camera basis (mirrored views) still shows the sprite.
-        vertex(pose, buffer, corners[3].x, corners[3].y, corners[3].z, u0, v1, colour, FULL_BRIGHT, 0, 1, 0);
-        vertex(pose, buffer, corners[2].x, corners[2].y, corners[2].z, u0, v0, colour, FULL_BRIGHT, 0, 1, 0);
-        vertex(pose, buffer, corners[1].x, corners[1].y, corners[1].z, u1, v0, colour, FULL_BRIGHT, 0, 1, 0);
-        vertex(pose, buffer, corners[0].x, corners[0].y, corners[0].z, u1, v1, colour, FULL_BRIGHT, 0, 1, 0);
-    }
+    private static final Vector3f DIRECTION = new Vector3f(), PLANE_A = new Vector3f(), PLANE_B = new Vector3f();
 
     /**
      * Energy beam: three planes at 60 degree steps around the source-target axis using the beam strip (u 0.5..1,
      * v scrolling at {@code -time / 12}, repeating every 4 blocks), with optional camera-facing glows at either end.
+     * Every plane is drawn twice (both windings), which sets its brightness.
      */
-    static void beam(PoseStack.Pose pose, VertexConsumer buffer, Quaternionf camera, Vector3f source, Vector3f target, float scale,
+    static void beam(PoseStack.Pose pose, VertexConsumer buffer, Billboard billboard, Vector3f source, Vector3f target, float scale,
                      boolean terminateSource, boolean terminateTarget, float time, int colour) {
-        Vector3f dir = new Vector3f(source).sub(target);
+        Vector3f dir = DIRECTION.set(source).sub(target);
         float length = dir.length();
         if (length < 1.0E-4F) return;
         dir.div(length);
-        Vector3f planeA = Math.abs(dir.y) < 0.99F ? new Vector3f(dir).cross(0, 1, 0).normalize() : new Vector3f(dir).cross(1, 0, 0).normalize();
-        Vector3f planeB = new Vector3f(dir).cross(planeA).normalize();
-        float repeat = 0.25F * length, scroll = time / -12F;
+        Vector3f planeA = (Math.abs(dir.y) < 0.99F ? PLANE_A.set(dir).cross(0, 1, 0) : PLANE_A.set(dir).cross(1, 0, 0)).normalize();
+        Vector3f planeB = PLANE_B.set(dir).cross(planeA).normalize();
+        float scroll = time / -12F, end = 0.25F * length + scroll;
         for (int i = 0; i < 3; i++) {
-            double angle = i * Math.PI / 3;
-            Vector3f offset = new Vector3f(planeA).mul((float) Math.cos(angle)).add(new Vector3f(planeB).mul((float) Math.sin(angle))).mul(scale);
-            quad(pose, buffer, new Vector3f(source).add(offset), new Vector3f(target).add(offset),
-                    new Vector3f(target).sub(offset), new Vector3f(source).sub(offset), 0.5F, scroll, 1.0F, repeat + scroll, colour, FULL_BRIGHT);
+            float c = BEAM_COS[i], s = BEAM_SIN[i];
+            float ox = (planeA.x * c + planeB.x * s) * scale, oy = (planeA.y * c + planeB.y * s) * scale, oz = (planeA.z * c + planeB.z * s) * scale;
+            for (int n = 0; n < 8; n++) {
+                int corner = n < 4 ? n : 7 - n;
+                boolean far = corner == 1 || corner == 2;
+                int side = corner < 2 ? 1 : -1;
+                Vector3f at = far ? target : source;
+                glowVertex(pose, buffer, at.x + ox * side, at.y + oy * side, at.z + oz * side, corner < 2 ? 0.5F : 1, far ? end : scroll, colour);
+            }
         }
-        if (terminateSource) billboard(pose, buffer, camera, source.x, source.y, source.z, scale * 2.4F, 0, 0, 0.5F, 0.5F, colour);
-        if (terminateTarget) billboard(pose, buffer, camera, target.x, target.y, target.z, scale * 2.4F, 0, 0, 0.5F, 0.5F, colour);
+        if (terminateSource) billboard.draw(pose, buffer, source.x, source.y, source.z, scale * 2.4F, 0, 0, 0.5F, 0.5F, colour);
+        if (terminateTarget) billboard.draw(pose, buffer, target.x, target.y, target.z, scale * 2.4F, 0, 0, 0.5F, 0.5F, colour);
     }
 }

@@ -21,6 +21,7 @@ public final class EnergyRenderClient {
         registrar.blockEntityRenderer(content.relayEntity.get(), CrystalRenderer::new);
         registrar.blockEntityRenderer(content.energyCoreEntity.get(), EnergyCoreRenderer::new);
         EnergyCoreBeams.register(registrar);
+        net.solarspire.draconicnext.common.client.render.gpu.RenderPath.register(registrar);
         registrar.blockEntityRenderer(content.pylonEntity.get(), EnergyPylonRenderer::new);
         registrar.blockEntityRenderer(content.stabilizerEntity.get(), LargeStabilizerRenderer::new);
         registrar.specialItemModel(EnergyCrystalItemRenderer.TYPE, EnergyCrystalItemRenderer.Unbaked.MAP_CODEC);
