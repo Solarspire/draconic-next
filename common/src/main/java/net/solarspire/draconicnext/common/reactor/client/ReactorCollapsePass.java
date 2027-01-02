@@ -65,7 +65,7 @@ public final class ReactorCollapsePass {
         pass.executes(() -> execute(mainHandle.get(), scene.get(), frame));
     }
 
-    /** {@code LevelRenderer.render} tail: draws the pass over the image a shader pack has just finished. */
+    /** After {@code LevelRenderer.render} and {@code DeferredEffects}: draws the pass over the image a shader pack has just finished. */
     public static void afterShaderPack() {
         if (!ReactorCollapse.active() || !ShaderSettings.useScreenShaders() || !ShaderPacks.inUse()) return;
         Frame frame = prepare(DEShaders.partialTick());

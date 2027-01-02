@@ -175,6 +175,16 @@ public final class DEShaders {
                     .withUniform("CollapseInfo", UniformType.UNIFORM_BUFFER).build())
             .build());
 
+    /** Blends opaque effects that are behind water or stained glass into a shader pack's image ({@link DeferredEffects}). */
+    public static final RenderPipeline BEHIND_TRANSLUCENT = register(RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+            .withLocation(DraconicNext.id("pipeline/behind_translucent"))
+            .withVertexShader("core/screentriangle")
+            .withFragmentShader(DraconicNext.id("post/behind_translucent"))
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withBindGroupLayout(BindGroupLayout.builder().withUniform("EffectSampler", UniformType.COMBINED_IMAGE_SAMPLER).build())
+            .build());
+
     /** Draconic Next {@code chaos_tether}: guardian crystal to guardian link, additive camera-facing ribbon. */
     public static final RenderPipeline CHAOS_TETHER = translucent(() -> world("chaos_tether", FX3, "chaos_tether").withCull(false),
             BlendFunction.LIGHTNING, TEST_NO_WRITE);
@@ -451,6 +461,6 @@ public final class DEShaders {
     private static RenderType type(String name, RenderSetup.RenderSetupBuilder setup, boolean translucent) {
         if (translucent) setup.sortOnUpload();
         RenderType type = RenderTypeInvoker.draconicnext$create(DraconicNext.MOD_ID + ":" + name, setup.createRenderSetup());
-        return translucent ? DERenderTypes.afterTerrain(type) : type;
+        return translucent ? DERenderTypes.afterTerrain(type) : DERenderTypes.opaqueEffect(type);
     }
 }

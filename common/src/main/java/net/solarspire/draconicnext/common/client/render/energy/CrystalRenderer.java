@@ -184,7 +184,7 @@ public final class CrystalRenderer<T extends BlockEntity> implements BlockEntity
         }
         for (Beam beam : state.beams) {
             // The chaotic strip is nearly black, and shader packs darken it until it is gone: a dark violet one stands in for it.
-            boolean standIn = beam.tier() == 3 && beam.colour() != LINK_COLOUR && ShaderPacks.inUse();
+            boolean standIn = beam.tier() == 3 && beam.colour() != LINK_COLOUR && ShaderPacks.plain();
             var texture = beam.colour() == LINK_COLOUR ? EnergyFx.BEAM[0] : EnergyFx.BEAM[standIn ? 1 : beam.tier()];
             int colour = standIn ? 0xFF9030E0 : beam.colour();
             collector.submitCustomGeometry(pose, EnergyFx.glow(texture), (matrix, buffer) -> EnergyFx.beam(matrix, buffer, orientation,
