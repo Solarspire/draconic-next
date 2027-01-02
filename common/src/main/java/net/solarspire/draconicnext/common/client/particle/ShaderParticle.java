@@ -36,7 +36,9 @@ public final class ShaderParticle extends SingleQuadParticle {
 
     private final int kind, seed;
     private final float heat, glow, baseSize, phase, spin, baseAlpha;
-    private final boolean shader, infall;
+    private final boolean infall;
+    /** Asked every frame: a shader pack can be switched on while the particle lives. */
+    private boolean shader;
     private final double targetX, targetY, targetZ;
     private float size, sizeO, partialTick;
     private int worldLight = LightCoordsUtil.FULL_SKY;
@@ -81,7 +83,6 @@ public final class ShaderParticle extends SingleQuadParticle {
             }
         }
         if (options.life() > 0) lifetime = options.life();
-        shader = ShaderSettings.useShaders();
         updateShape();
         sizeO = size;
         sampleLight();
@@ -183,6 +184,7 @@ public final class ShaderParticle extends SingleQuadParticle {
 
     @Override
     public void extract(QuadParticleRenderState state, Camera camera, float partialTickTime) {
+        shader = ShaderSettings.useShaders();
         partialTick = partialTickTime;
         Quaternionf rotation = new Quaternionf(camera.rotation());
         Vec3 eye = camera.position();

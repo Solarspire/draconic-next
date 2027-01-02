@@ -392,10 +392,12 @@ public final class DEShaders {
      * write) unless {@code depth} always passes, and pick the shader blend mode from {@code blend}
      * ({@code shaders/include/de_output.glsl}): {@link BlendFunction#LIGHTNING} is additive ({@code OIT_ADDITIVE}),
      * {@link BlendFunction#TRANSLUCENT_PREMULTIPLIED_ALPHA} premultiplied ({@code DE_PREMULTIPLIED}), anything else alpha
-     * blended. All four pipelines are registered for validation ({@link #pipelines()}).
+     * blended. All four pipelines are registered for validation ({@link #pipelines()}). Shader packs draw the pipeline too when
+     * it uses a vanilla vertex format ({@link ShaderPacks#assign}).
      */
     public static RenderPipeline translucent(Supplier<RenderPipeline.Builder> base, BlendFunction blend, DepthStencilState depth) {
         RenderPipeline pipeline = register(base.get().withColorTargetState(new ColorTargetState(blend)).withDepthStencilState(depth).build());
+        ShaderPacks.assign(pipeline);
         String path = pipeline.getLocation().getPath();
         String name = path.substring(path.lastIndexOf('/') + 1);
         boolean depthTest = depth.depthTest() != CompareOp.ALWAYS_PASS;

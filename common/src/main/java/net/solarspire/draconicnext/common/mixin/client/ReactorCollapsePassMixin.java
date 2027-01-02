@@ -1,5 +1,6 @@
 package net.solarspire.draconicnext.common.mixin.client;
 
+import net.solarspire.draconicnext.common.client.shader.ShaderPacks;
 import net.solarspire.draconicnext.common.reactor.client.ReactorCollapsePass;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
@@ -26,5 +27,17 @@ public abstract class ReactorCollapsePassMixin {
     private void draconicnext$reactorCollapse(FrameGraphBuilder frame, FeatureRenderDispatcher.PreparedFrame featureFrame, GpuBufferSlice fog,
             ChunkSectionsToRender chunkSections, boolean consistentDepthRequired, CallbackInfo callback) {
         ReactorCollapsePass.addToFrame(frame, targets);
+    }
+
+    @Inject(method = "render", at = @At("HEAD"))
+    private void draconicnext$levelStarts(CallbackInfo callback) {
+        ShaderPacks.renderingLevel(true);
+    }
+
+    /** Iris finishes its image late in {@code render}, over anything the frame graph drew into the main target. */
+    @Inject(method = "render", at = @At("RETURN"))
+    private void draconicnext$reactorCollapseAfterShaderPack(CallbackInfo callback) {
+        ShaderPacks.renderingLevel(false);
+        ReactorCollapsePass.afterShaderPack();
     }
 }

@@ -150,7 +150,7 @@ public final class GuardianBossBar {
         bar.step(System.nanoTime());
         GuardianBarPayload info = bar.info;
         float time = GuardianClient.clientTicks() + DEShaders.partialTick();
-        boolean shader = ShaderSettings.useShaders();
+        boolean shader = ShaderSettings.useScreenShaders();
         int shieldY = y + SHIELD_ROW, healthY = y + HEALTH_ROW;
 
         GuiMesh.Builder mesh = GuiMesh.builder();

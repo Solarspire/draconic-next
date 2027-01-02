@@ -1,6 +1,7 @@
 package net.solarspire.draconicnext.common.reactor.client;
 
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
+import net.solarspire.draconicnext.common.client.shader.ShaderPacks;
 import net.solarspire.draconicnext.common.client.shader.ShaderSettings;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -8,6 +9,7 @@ import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.resource.RenderTargetDescriptor;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.renderpearl.api.commands.RenderPass;
@@ -27,7 +29,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The reactor collapse screen pass ({@code shaders/post/reactor_collapse.fsh}, docs/next/explosion.md "Stellar
  * collapse"): added to the level frame graph after weather and the transparency composite, before the always-on-top pass
- * and the hand, only while a collapse is in range and shaders are on. It copies the level image, then redraws it through
+ * and the hand, only while a collapse is in range and shaders are on. Under an Iris shader pack the level image is only
+ * finished after the whole frame graph, so the pass runs then instead ({@link #afterShaderPack}). It copies the level image, then redraws it through
  * a full-screen triangle that bends the space around a collapsing core (a gravitational-lens ring and heat shimmer that
  * only touch what lies behind the core), glitches the sky (sky pixels: the level depth is still clear there), lays the
  * bright point of the core on the sky, whitens it at the detonation and rolls the supernova shell across it.
@@ -39,6 +42,8 @@ public final class ReactorCollapsePass {
     private static final int UBO_SIZE = 64 + 7 * 16;
     private static final Vector4f CLEAR = new Vector4f(0, 0, 0, 0);
     private static @Nullable MappableRingBuffer ubo;
+    /** Copy of the level image under a shader pack; the frame graph provides it otherwise. */
+    private static @Nullable RenderTarget scene;
 
     private ReactorCollapsePass() {}
 
@@ -47,7 +52,7 @@ public final class ReactorCollapsePass {
 
     /** {@code LevelRenderer.addMainPass} tail: adds the pass when there is anything to draw. */
     public static void addToFrame(FrameGraphBuilder graph, LevelTargetBundle targets) {
-        if (!ReactorCollapse.active() || !ShaderSettings.useShaders()) return;
+        if (!ReactorCollapse.active() || !ShaderSettings.useScreenShaders() || ShaderPacks.inUse()) return;
         Frame frame = prepare(DEShaders.partialTick());
         if (frame == null) return;
         RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
@@ -58,6 +63,17 @@ public final class ReactorCollapsePass {
         ResourceHandle<RenderTarget> scene = pass.createsInternal("draconicnext_collapse_scene",
                 new RenderTargetDescriptor(main.width, main.height, new RenderTargetDescriptor.TextureProperties(CLEAR, main.getColorTexture().getFormat()), null));
         pass.executes(() -> execute(mainHandle.get(), scene.get(), frame));
+    }
+
+    /** {@code LevelRenderer.render} tail: draws the pass over the image a shader pack has just finished. */
+    public static void afterShaderPack() {
+        if (!ReactorCollapse.active() || !ShaderSettings.useScreenShaders() || !ShaderPacks.inUse()) return;
+        Frame frame = prepare(DEShaders.partialTick());
+        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        if (frame == null || main.getColorTexture() == null || main.getDepthTexture() == null) return;
+        if (scene == null) scene = new TextureTarget("draconicnext_collapse_scene", main.width, main.height, main.getColorTexture().getFormat(), null);
+        else if (scene.width != main.width || scene.height != main.height) scene.resize(main.width, main.height);
+        execute(main, scene, frame);
     }
 
     private static @Nullable Frame prepare(float partialTick) {

@@ -3,7 +3,9 @@ package net.solarspire.draconicnext.common.reactor.client;
 import net.solarspire.draconicnext.api.reactor.ReactorPhase;
 import net.solarspire.draconicnext.common.client.obj.ObjModel;
 import net.solarspire.draconicnext.common.client.obj.ObjModels;
+import net.solarspire.draconicnext.common.client.render.DERenderTypes;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
+import net.solarspire.draconicnext.common.client.shader.ShaderPacks;
 import net.solarspire.draconicnext.common.client.shader.ShaderSettings;
 import net.solarspire.draconicnext.common.reactor.ReactorCoreBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -16,7 +18,9 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -56,6 +60,8 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
      */
     /** Core radii before the field beam's end over which it dissolves into the core. */
     private static final float FIELD_DISSOLVE = 1.1F;
+    /** Strength of the non-shader beams under a shader pack. */
+    private static final float PACK_BEAM = 0.35F;
     private static final float[] FIELD_MOUTH = {0.62F, 0.72F}, EXTRACT_MOUTH = {0.85F, 0.4F}, INJECTOR_MOUTH = {0.82F, 0.45F};
     private final List<ObjModel.Quad> sphere;
     /** The detonation's flattened shapes are hundreds of blocks wide: a fine sphere keeps their edges round. */
@@ -114,7 +120,7 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
         core(pose, collector, sphere, state.animation, state.heat, state.unrest, state.collapse);
         if (state.shieldState > 0) shield(pose, collector, sphere, state.shieldTime, state.power);
         pose.popPose();
-        if (state.collapse > 0 && ShaderSettings.useShaders()) collapse(state, pose, collector, camera.orientation);
+        if (state.collapse > 0) collapse(state, pose, collector, camera.orientation);
         pose.popPose();
     }
 
@@ -127,10 +133,28 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
      */
     private static void collapse(State state, PoseStack pose, SubmitNodeCollector collector, Quaternionf orientation) {
         float radius = state.diameter / 2;
+        if (!ShaderSettings.useShaders()) {
+            float glow = Math.clamp(state.collapse, 0, 1);
+            halo(pose, collector, orientation, radius * CORONA_EXTENT, ARGB.colorFromFloat(0.75F * glow, 0.45F, 0.65F, 1));
+            halo(pose, collector, orientation, radius * 2, ARGB.colorFromFloat(0.9F * glow, 0.9F, 0.95F, 1));
+            return;
+        }
         Vector3f right = orientation.transform(new Vector3f(1, 0, 0)), up = orientation.transform(new Vector3f(0, 1, 0));
         square(pose, collector, DEShaders.REACTOR_ACCRETION_TYPE, axisVector(state.ringAxis, true), axisVector(state.ringAxis, false), radius,
                 ACCRETION_EXTENT, state.collapseTime, state.collapse);
         square(pose, collector, DEShaders.REACTOR_CORONA_TYPE, right, up, radius, CORONA_EXTENT, state.collapseTime, state.collapse);
+    }
+    /** Non-shader glow: a soft camera-facing disc, both windings. */
+    private static void halo(PoseStack pose, SubmitNodeCollector collector, Quaternionf orientation, float size, int colour) {
+        Vector3f right = orientation.transform(new Vector3f(size, 0, 0)), up = orientation.transform(new Vector3f(0, size, 0));
+        collector.submitCustomGeometry(pose, DERenderTypes.halo(ReactorRendering.HALO), (matrix, buffer) -> {
+            int[] order = {0, 1, 2, 3, 3, 2, 1, 0};
+            for (int corner : order) {
+                float u = corner == 1 || corner == 2 ? 1 : 0, v = corner > 1 ? 1 : 0, a = u * 2 - 1, b = v * 2 - 1;
+                buffer.addVertex(matrix, right.x * a + up.x * b, right.y * a + up.y * b, right.z * a + up.z * b).setColor(colour).setUv(u, v)
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(matrix, 0, 1, 0);
+            }
+        });
     }
     /** The two in-plane unit vectors of the plane perpendicular to {@code axis}. */
     private static Vector3f axisVector(Direction.Axis axis, boolean first) {
@@ -161,11 +185,11 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
     }
     /** As above for a collapsing core: vertex green = 1 - collapse (the world shader turns it blue-white, then white-hot). */
     static void core(PoseStack pose, SubmitNodeCollector collector, List<ObjModel.Quad> sphere, float time, float heat, float unrest, float collapse) {
-        if (ShaderSettings.useShaders()) {
+        if (ShaderSettings.useItemShaders()) {
             ReactorRendering.submitShaderMesh(pose, collector, DEShaders.REACTOR_CORE_TYPE, sphere, DEShaders.wrap(time, ReactorRendering.CORE_PERIOD),
                     heat, unrest, ARGB.colorFromFloat(1, 1, 1 - Math.clamp(collapse, 0, 1), 1), false);
         } else {
-            ReactorRendering.submitMesh(pose, collector, ReactorRendering.CORE_FALLBACK, sphere, 1, -1, true);
+            ReactorRendering.submitMesh(pose, collector, ReactorRendering.CORE_FALLBACK, sphere, 1, ReactorRendering.plainCoreColour(heat, unrest, collapse), true);
         }
     }
     /**
@@ -197,6 +221,8 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
         boolean shaders = ShaderSettings.useReactorBeamShaders();
         float time = DEShaders.wrap(state.time * 0.02, ReactorRendering.BEAM_PERIOD);
         float texOffset = state.time / -120F;
+        // Shader packs light the additive strips up until they are plain white.
+        float plainBeam = ShaderPacks.inUse() ? PACK_BEAM : 1;
         for (int i = 0; i < state.beamCount; i++) {
             Direction f = state.beamFacing[i];
             float[] o = state.beamOffsets[i];
@@ -222,15 +248,15 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
                 float collar = 0.55F, tx = sx + f.getStepX() * collar, ty = sy + f.getStepY() * collar, tz = sz + f.getStepZ() * collar;
                 float longLength = Math.max(0, dist - collar - coreSize * 1.1F), end = coreSize * 0.6F;
                 texturePiece(collector, pose, ReactorRendering.ENERGY_BEAM_FALLBACK, sx, sy, sz, tx, ty, tz, f, ENERGY_WIDTH, ENERGY_WIDTH, collar,
-                        ENERGY_WIDTH, end, longLength, texOffset, ENERGY_BEAM, fx);
+                        ENERGY_WIDTH, end, longLength, texOffset, ENERGY_BEAM, fx * plainBeam);
                 continue;
             }
             float collar = 0.75F, tx = sx + f.getStepX() * collar, ty = sy + f.getStepY() * collar, tz = sz + f.getStepZ() * collar;
             float innerLength = Math.max(0, dist - collar - coreSize * 1.2F), outerLength = Math.max(0, dist - collar - coreSize * 0.9F);
             texturePiece(collector, pose, ReactorRendering.BEAM_FALLBACK, sx, sy, sz, tx, ty, tz, f, FIELD_WIDTH, FIELD_WIDTH, collar, FIELD_WIDTH,
-                    coreSize * 0.95F, outerLength, texOffset, FIELD_BEAM, fx);
+                    coreSize * 0.95F, outerLength, texOffset, FIELD_BEAM, fx * plainBeam);
             texturePiece(collector, pose, ReactorRendering.BEAM_FALLBACK, sx, sy, sz, tx, ty, tz, f, EXTRACT_WIDTH, EXTRACT_WIDTH, collar,
-                    EXTRACT_WIDTH, coreSize * 0.45F, innerLength, -texOffset, EXTRACT_BEAM, fx);
+                    EXTRACT_WIDTH, coreSize * 0.45F, innerLength, -texOffset, EXTRACT_BEAM, fx * plainBeam);
         }
     }
     /** A shader beam cone of at least half a block (a component pressed against a swollen core still shows its beam start). */
@@ -260,7 +286,7 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
      * ({@code explosion_core_effect}) that swells and then burns out, three leading shock waves
      * ({@code explosion_leading_wave}) racing to the blast radius, and four blast waves ({@code explosion_blast_wave})
      * that roll out behind them, each taller than the last. All are two-sided flattened spheres scaled from the blast
-     * radius; the shaded parts need shaders.
+     * radius; without shaders the same shapes are drawn in flat colours.
      */
     private void explosion(State state, PoseStack pose, SubmitNodeCollector collector) {
         float age = state.detonation, radius = state.radius;
@@ -277,19 +303,25 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
                 if (alpha > 0.002F) flattened(pose, collector, width, height, ARGB.colorFromFloat(alpha, 1, 1, 1));
             }
         }
-        if (!ShaderSettings.useShaders()) return;
+        boolean shaders = ShaderSettings.useShaders();
         if (age <= FIREBALL_END) {
             float grow = Math.min(1, age / FIREBALL_GROW), size = radius * 0.3F * (1 - (1 - grow) * (1 - grow));
             float alpha = age > FIREBALL_GROW ? 1 - (age - FIREBALL_GROW) / (FIREBALL_END - FIREBALL_GROW) : 1;
             float burn = Math.clamp((age - 25) / 30F, 0, 1) * 1.8F;
-            flattened(pose, collector, DEShaders.EXPLOSION_CORE_EFFECT_TYPE, size, size * 0.6F, explosionTime(state.time, 0), burn, alpha);
+            if (shaders) flattened(pose, collector, DEShaders.EXPLOSION_CORE_EFFECT_TYPE, size, size * 0.6F, explosionTime(state.time, 0), burn, alpha);
+            else {
+                float cool = Math.min(1, burn);
+                flattened(pose, collector, size * 0.8F, size * 0.48F, ARGB.colorFromFloat(alpha * 0.9F, 1, 0.95F - 0.35F * cool, 0.8F - 0.65F * cool));
+                flattened(pose, collector, size, size * 0.6F, ARGB.colorFromFloat(alpha * 0.55F, 1, 0.6F - 0.3F * cool, 0.2F - 0.15F * cool));
+            }
         }
         for (int i = 0; i < LEADING_WAVES.length; i++) {
             float local = age - LEADING_WAVES[i][0], life = LEADING_WAVES[i][1];
             if (local < 0 || local > life) continue;
             float t = local / life, reach = 1 - (1 - t) * (1 - t);
-            flattened(pose, collector, DEShaders.EXPLOSION_LEADING_WAVE_TYPE, radius * reach * 2, 1.5F, explosionTime(state.time, (i + 1) * 2711F), t * 2.5F,
+            if (shaders) flattened(pose, collector, DEShaders.EXPLOSION_LEADING_WAVE_TYPE, radius * reach * 2, 1.5F, explosionTime(state.time, (i + 1) * 2711F), t * 2.5F,
                     (1 - t) * (1 - t));
+            else flattened(pose, collector, radius * reach * 2, 1.5F, ARGB.colorFromFloat(0.5F * (1 - t) * (1 - t), 1, 0.95F, 0.85F));
         }
         for (int wave = 0; wave < BLAST_WAVES; wave++) {
             float local = age - BLAST_START - wave * BLAST_SPACING, life = BLAST_LIFE + wave * BLAST_LIFE_STEP;
@@ -298,8 +330,9 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
             // Fade out while the ring cools to smoke, so no dark band is left standing over the crater.
             float alpha = Math.min(Math.clamp(local / 25F, 0, 1), 1 - t) * (1 - smooth(Math.clamp((t - 0.45F) / 0.55F, 0, 1)));
             if (alpha <= 0.002F) continue;
-            flattened(pose, collector, DEShaders.EXPLOSION_BLAST_WAVE_TYPE, radius * t * 2, radius * 0.18F * t * (wave + 1),
-                    explosionTime(state.time, (wave + 1) * 1543F), t, alpha);
+            float width = radius * t * 2, height = radius * 0.18F * t * (wave + 1), smoke = Math.min(1, t * 1.6F);
+            if (shaders) flattened(pose, collector, DEShaders.EXPLOSION_BLAST_WAVE_TYPE, width, height, explosionTime(state.time, (wave + 1) * 1543F), t, alpha);
+            else flattened(pose, collector, width, height, ARGB.colorFromFloat(0.35F * alpha, 1 - 0.5F * smoke, 0.6F - 0.14F * smoke, 0.25F + 0.17F * smoke));
         }
     }
     private static float smooth(float t) { return t * t * (3 - 2 * t); }
