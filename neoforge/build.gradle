@@ -1,5 +1,5 @@
 plugins { id 'net.neoforged.moddev' }
-base { archivesName = "${rootProject.archive_base_name}-neoforge" }
+base { archivesName = "${rootProject.archive_base_name}-neoforge-${rootProject.jar_minecraft}" }
 sourceSets { smoke }
 sourceSets.smoke.java.srcDir(project(':common').file('src/verification/java'))
 sourceSets.smoke.compileClasspath += sourceSets.main.runtimeClasspath

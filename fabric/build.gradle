@@ -1,5 +1,5 @@
 plugins { id 'net.fabricmc.fabric-loom' }
-base { archivesName = "${rootProject.archive_base_name}-fabric" }
+base { archivesName = "${rootProject.archive_base_name}-fabric-${rootProject.jar_minecraft}" }
 loom {
     mods {
         draconicnext {
