@@ -12,6 +12,8 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.Identifier;
+import net.solarspire.draconicnext.common.client.shader.DeferredEffects;
 
 /**
  * Particle layers for the DE particles. Energy effects are depth tested like any particle, so solid geometry (blocks, the
@@ -34,12 +36,17 @@ public final class DEParticleLayers {
                 .withDepthStencilState(new DepthStencilState(depthTest ? CompareOp.GREATER_THAN_OR_EQUAL : CompareOp.ALWAYS_PASS, false))
                 .build());
     }
+
+    /** A translucent particle layer, kept visible under shader packs. */
+    public static SingleQuadParticle.Layer layer(Identifier atlas, RenderPipeline pipeline) {
+        return DeferredEffects.layer(new SingleQuadParticle.Layer(true, atlas, pipeline));
+    }
     /** Translucent particle-atlas sprites for energy effects; depth tested, never written. */
-    public static final SingleQuadParticle.Layer OVERLAY = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, pipeline("de_overlay_particle", true));
+    public static final SingleQuadParticle.Layer OVERLAY = layer(TextureAtlas.LOCATION_PARTICLES, pipeline("de_overlay_particle", true));
     /** Translucent block-atlas sprites drawn over everything (the axe selection ghost). */
-    public static final SingleQuadParticle.Layer OVERLAY_BLOCKS = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_BLOCKS, pipeline("de_overlay_block_particle", false));
+    public static final SingleQuadParticle.Layer OVERLAY_BLOCKS = layer(TextureAtlas.LOCATION_BLOCKS, pipeline("de_overlay_block_particle", false));
     /** Translucent particle-atlas sprites drawn over everything: the stars falling into a dislocator portal's surface. */
-    public static final SingleQuadParticle.Layer THROUGH = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, pipeline("de_through_particle", false));
+    public static final SingleQuadParticle.Layer THROUGH = layer(TextureAtlas.LOCATION_PARTICLES, pipeline("de_through_particle", false));
     /** Ordinary depth-tested translucent particle-atlas sprites. */
     public static final SingleQuadParticle.Layer DEPTH = SingleQuadParticle.Layer.TRANSLUCENT;
     private DEParticleLayers() {}

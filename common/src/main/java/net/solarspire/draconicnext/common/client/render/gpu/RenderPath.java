@@ -38,7 +38,7 @@ public final class RenderPath {
 
     /** True when draws submitted to {@code collector} may come from persistent meshes. */
     public static boolean gpu(SubmitNodeCollector collector) {
-        return !old && GpuMeshes.available() && ShaderSettings.useShaders() && GpuDraw.accepts(collector);
+        return !old && GpuMeshes.available() && ShaderSettings.useShaders() && !ShaderPacks.inUse() && GpuDraw.accepts(collector);
     }
 
     /** The old path is forced ({@code draconicnext.render.cpu}). */

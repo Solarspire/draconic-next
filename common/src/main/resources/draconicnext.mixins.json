@@ -25,6 +25,10 @@
     "client.ReactorCollapsePassMixin",
     "client.ReactorCameraShakeMixin",
     "client.SubmitNodeCollectionMixin",
-    "client.FeatureRenderDispatcherMixin"
+    "client.SubmitNodeStorageMixin",
+    "client.FeatureRenderDispatcherMixin",
+    "client.DeferredEffectsMixin",
+    "client.SolidDepthMixin",
+    "client.QuadParticleRenderStateMixin"
   ]
 }

@@ -1,5 +1,6 @@
 package net.solarspire.draconicnext.common.guardian.client;
 
+import net.solarspire.draconicnext.common.client.particle.DEParticleLayers;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.render.DERenderTypes;
 import net.solarspire.draconicnext.common.client.shader.ShaderPacks;
@@ -45,7 +46,7 @@ public final class GuardianRenderTypes {
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build());
 
-    public static final SingleQuadParticle.Layer ADDITIVE_PARTICLES = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES,
+    public static final SingleQuadParticle.Layer ADDITIVE_PARTICLES = DEParticleLayers.layer(TextureAtlas.LOCATION_PARTICLES,
             ADDITIVE_PARTICLE_PIPELINE);
 
     private GuardianRenderTypes() {}
