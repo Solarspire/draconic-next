@@ -31,9 +31,10 @@ public final class ReactorRendering {
     public static final Identifier WHITE_TEXTURE = DraconicNext.id("textures/models/white.png");
     public static final RenderType HAZE = DERenderTypes.translucentBeam(WHITE_TEXTURE);
     /** Non-shader looks: the reactor core and shield textures and the particle beam strips. */
-    static final RenderType CORE_FALLBACK = RenderTypes.beaconBeam(DraconicNext.id("textures/models/reactor_core.png"), false);
+    static final RenderType CORE_FALLBACK = RenderTypes.beaconBeam(DraconicNext.id("textures/models/reactor_core_heat.png"), false);
     static final RenderType SHIELD_FALLBACK = DERenderTypes.translucentBeam(DraconicNext.id("textures/models/reactor_shield.png"));
     static final RenderType BEAM_FALLBACK = DERenderTypes.additive(DraconicNext.id("textures/particle/reactor_beam.png"));
+    static final Identifier HALO = DraconicNext.id("textures/particle/crystal_glow.png");
     static final RenderType ENERGY_BEAM_FALLBACK = DERenderTypes.additive(DraconicNext.id("textures/particle/reactor_energy_beam.png"));
 
     /** Shader noise periods (in shader time units) used to wrap the clocks without a seam. */
@@ -68,6 +69,21 @@ public final class ReactorRendering {
     public static float shellPower(float field, float shellState, boolean failed) {
         if (failed) return 0.05F;
         return 0.15F + 0.6F * Mth.clamp(field, 0, 1) - (1 - shellState);
+    }
+    /** Non-shader core tint on the grey {@link #CORE_FALLBACK}: the colour bands of {@code reactor.fsh}. */
+    static int plainCoreColour(float heat, float unrest, float collapse) {
+        float awake = smoothstep(0.05F, 1.5F, heat), hot = smoothstep(6, 8.5F, heat), critical = Math.max(smoothstep(8.5F, 11, heat), unrest * unrest);
+        float[] colour = {0.14F, 0.2F, 0.32F};
+        mix(colour, awake, Mth.lerp(critical, Mth.lerp(hot, 0.12F, 0.66F), 1), Mth.lerp(critical, Mth.lerp(hot, 0.48F, 0.46F), 0.4F), Mth.lerp(critical, 1, 0.08F));
+        mix(colour, smoothstep(0.3F, 0.9F, collapse), 0.82F, 0.9F, 1);
+        return ARGB.colorFromFloat(1, colour[0], colour[1], colour[2]);
+    }
+    private static void mix(float[] colour, float share, float r, float g, float b) {
+        colour[0] = Mth.lerp(share, colour[0], r); colour[1] = Mth.lerp(share, colour[1], g); colour[2] = Mth.lerp(share, colour[2], b);
+    }
+    private static float smoothstep(float from, float to, float value) {
+        float t = Mth.clamp((value - from) / (to - from), 0, 1);
+        return t * t * (3 - 2 * t);
     }
     /** Non-shader core preview tint (brightness, brightness^2 * 0.4i, brightness^3 * 0.15i). */
     public static int coreColour(float intensity) {

@@ -276,7 +276,7 @@ public final class ReactorScreen extends UiMenuScreen<ReactorMenu> {
         float coreHeat = ReactorRendering.coreHeat(menu.temperature()), unrest = ReactorRendering.coreUnrest(menu.stress(), phase() == ReactorPhase.BEYOND_HOPE);
         float field = menu.maxContainment() > 0 ? (float) (menu.containment() / menu.maxContainment()) : 0;
         float shell = ReactorRendering.shellPower(field, Math.min(1, field * 4), false);
-        if (ShaderSettings.useShaders()) {
+        if (ShaderSettings.useScreenShaders()) {
             var sphere = ObjModels.get(ReactorRendering.CORE_MESH).quads();
             float cx = leftPos + imageWidth / 2F, cy = topPos + 70.5F, turn = DEShaders.time() / 400F;
             float time = DEShaders.wrap(clock / 20D, ReactorRendering.CORE_PERIOD);

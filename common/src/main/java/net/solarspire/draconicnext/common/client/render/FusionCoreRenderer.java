@@ -1,9 +1,11 @@
 package net.solarspire.draconicnext.common.client.render;
 
+import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.block.FusionCoreBlockEntity;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
 import net.solarspire.draconicnext.common.client.shader.ShaderSettings;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -14,6 +16,8 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +35,8 @@ import java.util.List;
  */
 public final class FusionCoreRenderer implements BlockEntityRenderer<FusionCoreBlockEntity, FusionCoreRenderer.State> {
     private static final Vec3 CENTRE = new Vec3(.5, .5, .5);
+    /** Smooth radial glow, for the halos without shaders. */
+    private static final Identifier HALO = DraconicNext.id("textures/particle/crystal_glow.png");
     /** Furthest an effect reaches from the core: the longest injector reach plus the ball over it. */
     private static final double REACH = 17;
 
@@ -152,7 +158,29 @@ public final class FusionCoreRenderer implements BlockEntityRenderer<FusionCoreB
                 }
             });
         }
+        if (!ShaderSettings.useShaders() && (!state.balls.isEmpty() || state.glow > 0 || state.flash > 0)) {
+            // The same halos as plain soft sprites.
+            collector.submitCustomGeometry(pose, DERenderTypes.halo(HALO), (matrix, buffer) -> {
+                for (Ball ball : state.balls) {
+                    float halo = .5F * ball.alpha() * (1 - ball.dark());
+                    if (halo > .01F) halo(buffer, matrix, ball.pos(), camera.orientation, ball.radius() * 2.4F, ball.tint(), halo);
+                }
+                if (state.glow > 0) halo(buffer, matrix, CENTRE, camera.orientation, .5F + .5F * state.glow, 0x9A0E14, .8F * state.glow);
+                if (state.flash > 0) halo(buffer, matrix, CENTRE, camera.orientation, 1.4F, FusionCraftingEffects.ARC_GLOW, state.flash);
+            });
+        }
         DEEffects.submitSparks(pose, collector, camera, state.sparks);
+    }
+
+    /** A soft camera-facing disc of half size {@code size} (glow vertex format), both windings. */
+    private static void halo(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, org.joml.Quaternionf facing, float size, int rgb, float alpha) {
+        int colour = Math.clamp((int) (alpha * 255), 0, 255) << 24 | rgb & 0xFFFFFF;
+        for (int corner : new int[]{0, 1, 2, 3, 3, 2, 1, 0}) {
+            float u = corner == 1 || corner == 2 ? 1 : 0, v = corner > 1 ? 1 : 0;
+            org.joml.Vector3f at = new org.joml.Vector3f((u * 2 - 1) * size, (v * 2 - 1) * size, 0).rotate(facing);
+            buffer.addVertex(pose, (float) centre.x + at.x, (float) centre.y + at.y, (float) centre.z + at.z).setColor(colour).setUv(u, v)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        }
     }
 
     @Override public boolean shouldRenderOffScreen() { return true; }

@@ -1,6 +1,7 @@
 package net.solarspire.draconicnext.common.transport.client;
 
 import net.solarspire.draconicnext.common.DraconicNext;
+import net.solarspire.draconicnext.common.client.render.DERenderTypes;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
 import net.solarspire.draconicnext.common.client.shader.ShaderSettings;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,7 +11,9 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SkullBlock;
 import org.joml.Vector3fc;
@@ -26,6 +29,7 @@ public final class EnderEnergyManipulatorItemRenderer implements SpecialModelRen
     public static final Identifier TYPE = DraconicNext.id("ender_energy_manipulator");
     /** {@code reactor_shield} repeats after 1500 time units. */
     private static final double SHIMMER_PERIOD = 1500;
+    private static final RenderType PLAIN_SHIMMER = DERenderTypes.additive(DraconicNext.id("textures/models/white.png"));
     private final SkullModelBase model;
     private final RenderType skull;
 
@@ -46,8 +50,14 @@ public final class EnderEnergyManipulatorItemRenderer implements SpecialModelRen
      * field power 0.07) under a faint one drifting forwards ({@code ticks / 120}, 0.03). {@code pose} is the skull's pose.
      */
     static void shimmer(PoseStack pose, SubmitNodeCollector collector, SkullModelBase model, float ticks) {
-        if (!ShaderSettings.useShaders()) return;
         SkullModelBase.State state = new SkullModelBase.State();
+        if (!ShaderSettings.useItemShaders()) {
+            // A faint violet-blue glow on the skull, breathing slowly.
+            int strength = (int) (34 + 14 * Math.sin(ticks / 20D));
+            collector.submitModel(model, state, pose, PLAIN_SHIMMER, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                    0xFF000000 | strength << 16 | strength / 2 << 8 | strength * 2, null, 0);
+            return;
+        }
         collector.submitModel(model, state, pose, DEShaders.REACTOR_SHIELD_TYPE, DEShaders.bits(0.07F),
                 DEShaders.bits(DEShaders.wrap(ticks / -80D, SHIMMER_PERIOD)), -1, null, 0);
         collector.submitModel(model, state, pose, DEShaders.REACTOR_SHIELD_TYPE, DEShaders.bits(0.03F),

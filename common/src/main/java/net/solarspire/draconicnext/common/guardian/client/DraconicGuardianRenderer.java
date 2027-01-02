@@ -4,6 +4,7 @@ import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.obj.ObjModel;
 import net.solarspire.draconicnext.common.client.obj.ObjModels;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
+import net.solarspire.draconicnext.common.client.shader.ShaderPacks;
 import net.solarspire.draconicnext.common.client.shader.ShaderSettings;
 import net.solarspire.draconicnext.common.guardian.DraconicGuardian;
 import net.solarspire.draconicnext.common.guardian.GuardianCrystal;
@@ -184,12 +185,17 @@ public final class DraconicGuardianRenderer extends EntityRenderer<DraconicGuard
      * body (front faces only, depth tested against the model, masked to the skin's cutout with the eyes left clear; see
      * {@link DEShaders#GUARDIAN_SHIELD}) with a base colour of cyan while immune, otherwise blue scaled by the shield
      * fraction. The vertex alpha carries half the base alpha; the clock travels in the overlay slot ({@link DEShaders#FXN}).
-     * Without shaders: the same shell in a flat tint.
+     * Without shaders: the same shell in a flat tint, or under a shader pack (which cannot draw that shell) an additive
+     * tint on the model itself.
      */
     private void submitShield(State state, PoseStack pose, SubmitNodeCollector collector) {
         if (ShaderSettings.useShaders()) {
             int color = siphonTint(state, state.immune ? GuardianRenderTypes.argb(0F, 1F, 1F, 1F) : GuardianRenderTypes.argb(0.1F, 0.5F, 1F, 0.75F * state.shield));
             collector.submitModel(model, state, pose, DEShaders.GUARDIAN_SHIELD_TYPE, DEShaders.bits(1F), DEShaders.bits(state.shieldTime), color, null, 0);
+        } else if (ShaderPacks.inUse()) {
+            int color = siphonTint(state, state.immune ? GuardianRenderTypes.argb(0F, 1F, 1F, 0.4F) : GuardianRenderTypes.argb(0.1F, 0.5F, 1F, 0.35F * state.shield));
+            int glow = GuardianRenderTypes.premultiplied((color >> 16 & 0xFF) / 255F, (color >> 8 & 0xFF) / 255F, (color & 0xFF) / 255F, (color >>> 24) / 255F);
+            collector.submitModel(model, state, pose, GuardianRenderTypes.additive(WHITE), LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glow, null, 0);
         } else {
             int color = siphonTint(state, state.immune ? GuardianRenderTypes.argb(0F, 1F, 1F, 0.4F) : GuardianRenderTypes.argb(0.1F, 0.5F, 1F, 0.35F * state.shield));
             collector.submitModel(model, state, pose, DEShaders.GUARDIAN_SHIELD_FLAT_TYPE, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color,
