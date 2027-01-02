@@ -13,7 +13,7 @@ import java.nio.file.Path;
 /**
  * The client shader toggles in {@code config/draconicnext-client.json}, next to the HUD settings: {@code useShaders}
  * (every effect shader), {@code useCrystalShaders} (energy crystals only) and {@code useReactorBeamShaders} (reactor beams
- * only). With a toggle off, or while an Iris shader pack is in use ({@link ShaderPacks}), the effect falls back to its plain
+ * only). With a toggle off, or where an Iris shader pack leaves no other way ({@link ShaderPacks#plain}), the effect falls back to its plain
  * non-shader look. {@code reactorCameraShake} and
  * {@code reactorFlashes} are accessibility switches for the reactor collapse (docs/next/explosion.md): the first turns the
  * camera shake off, the second softens every reactor flash (the detonation white-out, the white sky, the flickering sky
@@ -30,10 +30,10 @@ public final class ShaderSettings {
 
     private ShaderSettings() {}
 
-    /** Effect shaders in the world. Off under a shader pack, which cannot draw them. */
-    public static boolean useShaders() { return get()[0] && !ShaderPacks.inUse(); }
-    /** Effect shaders on items: as in the world, but icons on screens keep them under a shader pack. Ask while submitting. */
-    public static boolean useItemShaders() { return get()[0] && !ShaderPacks.drawing(); }
+    /** Effect shaders in the world. */
+    public static boolean useShaders() { return get()[0] && !ShaderPacks.plain(); }
+    /** Effect shaders on items: as in the world, but icons on screens always keep them. Ask while submitting. */
+    public static boolean useItemShaders() { return get()[0] && !(ShaderPacks.drawing() && ShaderPacks.plain()); }
     /** Effect shaders on screens, the HUD and the finished level image, where shader packs do not interfere. */
     public static boolean useScreenShaders() { return get()[0]; }
     public static boolean useCrystalShaders() { return useShaders() && get()[1]; }

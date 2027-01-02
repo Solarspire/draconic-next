@@ -222,7 +222,7 @@ public final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCor
         float time = DEShaders.wrap(state.time * 0.02, ReactorRendering.BEAM_PERIOD);
         float texOffset = state.time / -120F;
         // Shader packs light the additive strips up until they are plain white.
-        float plainBeam = ShaderPacks.inUse() ? PACK_BEAM : 1;
+        float plainBeam = ShaderPacks.plain() ? PACK_BEAM : 1;
         for (int i = 0; i < state.beamCount; i++) {
             Direction f = state.beamFacing[i];
             float[] o = state.beamOffsets[i];

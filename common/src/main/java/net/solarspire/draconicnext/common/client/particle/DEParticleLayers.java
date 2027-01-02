@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
+import net.solarspire.draconicnext.common.client.shader.DeferredEffects;
 
 /**
  * Particle layers for the DE particles. Energy effects are depth tested like any particle, so solid geometry (blocks, the
@@ -36,7 +37,7 @@ public final class DEParticleLayers {
 
     /** A translucent particle layer with the improved transparency set of its pipeline. */
     public static SingleQuadParticle.Layer layer(Identifier atlas, RenderPipeline pipeline) {
-        return new SingleQuadParticle.Layer(true, atlas, pipeline, DEShaders.oit(pipeline));
+        return DeferredEffects.layer(new SingleQuadParticle.Layer(true, atlas, pipeline, DEShaders.oit(pipeline)));
     }
     /** Translucent particle-atlas sprites for energy effects; depth tested, never written. */
     public static final SingleQuadParticle.Layer OVERLAY = layer(TextureAtlas.LOCATION_PARTICLES, pipeline("de_overlay_particle", true));

@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * setup), so vanilla's own uses of those types are untouched.
  */
 public final class DERenderTypes {
-    private static final Set<RenderType> AFTER_TERRAIN = ConcurrentHashMap.newKeySet();
+    private static final Set<RenderType> AFTER_TERRAIN = ConcurrentHashMap.newKeySet(), OPAQUE = ConcurrentHashMap.newKeySet();
     private static final Map<Identifier, RenderType> GLOW = new ConcurrentHashMap<>(), TRANSLUCENT_BEAM = new ConcurrentHashMap<>(),
             ADDITIVE = new ConcurrentHashMap<>(), EMISSIVE = new ConcurrentHashMap<>(), TRANSLUCENT_ENTITY = new ConcurrentHashMap<>();
     /** Untextured additive position/colour quads (vanilla {@code lightning}). */
@@ -43,6 +43,15 @@ public final class DERenderTypes {
 
     /** True for the effect types that draw after translucent terrain ({@code SubmitNodeCollectionMixin}). */
     public static boolean isAfterTerrain(RenderType type) { return AFTER_TERRAIN.contains(type); }
+
+    /** Marks an opaque {@code type} with a shader of its own. Returns it. */
+    public static RenderType opaqueEffect(RenderType type) {
+        OPAQUE.add(type);
+        return type;
+    }
+
+    /** True for every Draconic Next effect type: those after terrain and the opaque ones. */
+    public static boolean isEffect(RenderType type) { return AFTER_TERRAIN.contains(type) || OPAQUE.contains(type); }
 
     /**
      * Additive textured glow ({@link DEShaders#GLOW}, block vertex format): texture x vertex colour, added in proportion to
@@ -62,10 +71,10 @@ public final class DERenderTypes {
     }
 
     /**
-     * Soft round glow sprites: {@link #glow}, or {@link #emissive} under a shader pack, whose beacon beam program (used for
+     * Soft round glow sprites: {@link #glow}, or {@link #emissive} where a shader pack draws it, whose beacon beam program (used for
      * {@code glow}) flattens low alpha and turns a soft glow into a hard disc. Write the full entity vertex.
      */
-    public static RenderType halo(Identifier texture) { return ShaderPacks.inUse() ? emissive(texture) : glow(texture); }
+    public static RenderType halo(Identifier texture) { return ShaderPacks.plain() ? emissive(texture) : glow(texture); }
 
     /** Alpha-blended textured beam (vanilla translucent {@code beacon_beam}). */
     public static RenderType translucentBeam(Identifier texture) {

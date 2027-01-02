@@ -34,10 +34,8 @@ public abstract class ReactorCollapsePassMixin {
         ShaderPacks.renderingLevel(true);
     }
 
-    /** Iris finishes its image late in {@code render}, over anything the frame graph drew into the main target. */
     @Inject(method = "render", at = @At("RETURN"))
-    private void draconicnext$reactorCollapseAfterShaderPack(CallbackInfo callback) {
+    private void draconicnext$levelEnds(CallbackInfo callback) {
         ShaderPacks.renderingLevel(false);
-        ReactorCollapsePass.afterShaderPack();
     }
 }
