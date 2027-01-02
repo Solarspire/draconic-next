@@ -1,6 +1,7 @@
 package net.solarspire.draconicnext.common.client.particle;
 
 import net.solarspire.draconicnext.common.DraconicNext;
+import net.solarspire.draconicnext.common.client.shader.ShaderPacks;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
@@ -18,7 +19,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
  */
 public final class DEParticleLayers {
     private static RenderPipeline pipeline(String name, boolean depthTest) {
-        return RenderPipeline.builder()
+        return ShaderPacks.assign(RenderPipeline.builder()
                 .withLocation(DraconicNext.id("pipeline/" + name))
                 .withBindGroupLayout(BindGroupLayouts.GLOBALS)
                 .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
@@ -31,7 +32,7 @@ public final class DEParticleLayers {
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                 // 26.2 uses a reversed depth range: nearer is greater.
                 .withDepthStencilState(new DepthStencilState(depthTest ? CompareOp.GREATER_THAN_OR_EQUAL : CompareOp.ALWAYS_PASS, false))
-                .build();
+                .build());
     }
     /** Translucent particle-atlas sprites for energy effects; depth tested, never written. */
     public static final SingleQuadParticle.Layer OVERLAY = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, pipeline("de_overlay_particle", true));

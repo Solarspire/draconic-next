@@ -2,6 +2,7 @@ package net.solarspire.draconicnext.common.guardian.client;
 
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.render.DERenderTypes;
+import net.solarspire.draconicnext.common.client.shader.ShaderPacks;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
@@ -30,7 +31,7 @@ import net.minecraft.util.LightCoordsUtil;
  */
 public final class GuardianRenderTypes {
     /** Additive particle pipeline for the DE particle sheet; built from public parts only. */
-    private static final RenderPipeline ADDITIVE_PARTICLE_PIPELINE = RenderPipeline.builder()
+    private static final RenderPipeline ADDITIVE_PARTICLE_PIPELINE = ShaderPacks.assign(RenderPipeline.builder()
             .withLocation(DraconicNext.id("pipeline/guardian_additive_particle"))
             .withBindGroupLayout(BindGroupLayouts.GLOBALS)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
@@ -42,7 +43,7 @@ public final class GuardianRenderTypes {
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-            .build();
+            .build());
 
     public static final SingleQuadParticle.Layer ADDITIVE_PARTICLES = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES,
             ADDITIVE_PARTICLE_PIPELINE);

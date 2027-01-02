@@ -6,7 +6,9 @@ import net.solarspire.draconicnext.api.crystal.WirelessReceiver;
 import net.solarspire.draconicnext.common.block.CrystalBlockEntity;
 import net.solarspire.draconicnext.common.block.CrystalRelayBlock;
 import net.solarspire.draconicnext.common.client.render.gpu.RenderPath;
+import net.solarspire.draconicnext.common.client.render.DERenderTypes;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
+import net.solarspire.draconicnext.common.client.shader.ShaderPacks;
 import net.solarspire.draconicnext.common.client.shader.ShaderSettings;
 import net.solarspire.draconicnext.common.item.CrystalBinderItem;
 import net.solarspire.draconicnext.common.wireless.CrystalEffects;
@@ -168,9 +170,12 @@ public final class CrystalRenderer<T extends BlockEntity> implements BlockEntity
         if (state.beams.isEmpty() && state.sparkCount == 0) return;
         var billboard = new EnergyFx.Billboard(orientation);
         for (Beam beam : state.beams) {
-            var texture = beam.colour() == LINK_COLOUR ? EnergyFx.BEAM[0] : EnergyFx.BEAM[beam.tier()];
+            // The chaotic strip is nearly black, and shader packs darken it until it is gone: a dark violet one stands in for it.
+            boolean standIn = beam.tier() == 3 && beam.colour() != LINK_COLOUR && ShaderPacks.inUse();
+            var texture = beam.colour() == LINK_COLOUR ? EnergyFx.BEAM[0] : EnergyFx.BEAM[standIn ? 1 : beam.tier()];
+            int colour = standIn ? 0xFF9030E0 : beam.colour();
             collector.submitCustomGeometry(pose, EnergyFx.glow(texture), (matrix, buffer) -> EnergyFx.beam(matrix, buffer, billboard,
-                    beam.source(), beam.target(), beam.scale(), beam.terminateSource(), beam.terminateTarget(), state.time, beam.colour()));
+                    beam.source(), beam.target(), beam.scale(), beam.terminateSource(), beam.terminateTarget(), state.time, colour));
         }
         if (state.sparkCount > 0) {
             // Wireless sparks: sparkles from the particle sheet's animated row in the tier colour.
@@ -209,7 +214,7 @@ public final class CrystalRenderer<T extends BlockEntity> implements BlockEntity
             int colour = EnergyFx.argb(1, EnergyFx.FX_R[state.tier], EnergyFx.FX_G[state.tier], EnergyFx.FX_B[state.tier]);
             int core = EnergyFx.argb(0.9F, 1, 0.5F + 0.5F * EnergyFx.FX_G[state.tier], 0.35F + 0.65F * EnergyFx.FX_B[state.tier]);
             var billboard = new EnergyFx.Billboard(orientation);
-            collector.submitCustomGeometry(pose, EnergyFx.glow(EnergyFx.SOFT_GLOW), (matrix, buffer) -> {
+            collector.submitCustomGeometry(pose, DERenderTypes.halo(EnergyFx.SOFT_GLOW), (matrix, buffer) -> {
                 billboard.draw(matrix, buffer, 0.5F, 0.5F, 0.5F, 0.24F, 0, 0, 1, 1, colour);
                 billboard.draw(matrix, buffer, 0.5F, 0.5F, 0.5F, 0.1F, 0, 0, 1, 1, core);
             });

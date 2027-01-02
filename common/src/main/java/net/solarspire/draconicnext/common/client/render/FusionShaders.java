@@ -3,6 +3,7 @@ package net.solarspire.draconicnext.common.client.render;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.ClientRegistrar;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
+import net.solarspire.draconicnext.common.client.shader.ShaderPacks;
 import net.solarspire.draconicnext.common.mixin.client.RenderTypeInvoker;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.BlendFunction;
@@ -55,7 +56,7 @@ public final class FusionShaders {
     }
 
     private static RenderPipeline vanilla(String name, BlendFunction blend, DepthStencilState depth) {
-        return RenderPipeline.builder()
+        return ShaderPacks.assign(RenderPipeline.builder()
                 .withLocation(DraconicNext.id("pipeline/" + name))
                 .withBindGroupLayout(BindGroupLayouts.GLOBALS)
                 .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
@@ -67,7 +68,7 @@ public final class FusionShaders {
                 .withColorTargetState(new ColorTargetState(blend))
                 .withDepthStencilState(depth)
                 .withCull(false)
-                .build();
+                .build());
     }
 
     private static RenderType type(String name, RenderPipeline pipeline) {

@@ -3,6 +3,8 @@ package net.solarspire.draconicnext.common.tools.client;
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.obj.ObjModel;
 import net.solarspire.draconicnext.common.client.obj.ObjModels;
+import net.solarspire.draconicnext.common.client.render.FusionShaders;
+import net.solarspire.draconicnext.common.client.shader.ShaderPacks;
 import net.solarspire.draconicnext.common.tools.ArrowShockwave;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -78,7 +80,7 @@ public final class ArrowShockwaveRenderer extends EntityRenderer<ArrowShockwave,
         pose.pushPose();
         pose.mulPose(Axis.YP.rotation(spin));
         pose.scale(width, height, width);
-        collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (shellPose, buffer) -> {
+        collector.submitCustomGeometry(pose, (ShaderPacks.inUse() ? FusionShaders.CRYSTAL_TYPE : RenderTypes.debugQuads()), (shellPose, buffer) -> {
             for (ObjModel.Quad quad : sphere) {
                 for (ObjModel.Vertex v : new ObjModel.Vertex[]{quad.a(), quad.b(), quad.c(), quad.d()}) {
                     buffer.addVertex(shellPose, v.x(), v.y(), v.z()).setColor(colour);

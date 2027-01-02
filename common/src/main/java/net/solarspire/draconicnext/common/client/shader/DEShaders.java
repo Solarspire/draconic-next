@@ -174,7 +174,7 @@ public final class DEShaders {
      * {@code de_glow}: additive textured glow sprites, beams and shells ({@link DERenderTypes#glow}); vanilla block vertex
      * format, texture x vertex colour added in proportion to alpha, faded by fog.
      */
-    public static final RenderPipeline GLOW = register(withFog(RenderPipeline.builder()
+    public static final RenderPipeline GLOW = register(ShaderPacks.assign(withFog(RenderPipeline.builder()
             .withLocation(DraconicNext.id("pipeline/glow"))
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withVertexShader(DraconicNext.id("core/de_glow"))
@@ -182,7 +182,7 @@ public final class DEShaders {
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withVertexBinding(0, DefaultVertexFormat.BLOCK)
             .withPrimitiveTopology(PrimitiveTopology.QUADS))
-            .withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).withCull(false).build());
+            .withColorTargetState(ADDITIVE).withDepthStencilState(TEST_NO_WRITE).withCull(false).build()));
     /**
      * {@code de_particle}: the shader particles ({@code ShaderParticle}): procedural plasma embers, sparks and smoke on the
      * vanilla particle vertex format (data packed into UV0, colour and the light slot; the lightmap shades the smoke).

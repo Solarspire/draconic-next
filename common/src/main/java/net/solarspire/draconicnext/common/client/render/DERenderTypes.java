@@ -2,6 +2,7 @@ package net.solarspire.draconicnext.common.client.render;
 
 import net.solarspire.draconicnext.common.DraconicNext;
 import net.solarspire.draconicnext.common.client.shader.DEShaders;
+import net.solarspire.draconicnext.common.client.shader.ShaderPacks;
 import net.solarspire.draconicnext.common.mixin.client.RenderTypeInvoker;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
@@ -60,6 +61,12 @@ public final class DERenderTypes {
     public static RenderType glowUnsorted(Identifier texture) {
         return GLOW_UNSORTED.computeIfAbsent(texture, id -> afterTerrain(create("glow_unsorted", RenderSetup.builder(DEShaders.GLOW).withTexture("Sampler0", id))));
     }
+
+    /**
+     * Soft round glow sprites: {@link #glow}, or {@link #emissive} under a shader pack, whose beacon beam program (used for
+     * {@code glow}) flattens low alpha and turns a soft glow into a hard disc. Write the full entity vertex.
+     */
+    public static RenderType halo(Identifier texture) { return ShaderPacks.inUse() ? emissive(texture) : glow(texture); }
 
     /** Alpha-blended textured beam (vanilla translucent {@code beacon_beam}). */
     public static RenderType translucentBeam(Identifier texture) {

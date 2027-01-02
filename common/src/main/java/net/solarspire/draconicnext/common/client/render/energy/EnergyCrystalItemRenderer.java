@@ -37,17 +37,17 @@ public final class EnergyCrystalItemRenderer implements SpecialModelRenderer<Flo
     @Override public void submit(@Nullable Float argument, PoseStack pose, SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline) {
         float time = argument == null ? DEShaders.time() : argument;
         float shaderTicks = DEShaders.wrap(time, 15_000);
-        boolean shader = ShaderSettings.useShaders();
+        boolean shader = ShaderSettings.useItemShaders();
         pose.pushPose();
         if (direct) {
             pose.translate(0.5, 0, 0.5);
             CrystalModels.base(pose, collector, models.base, light);
             CrystalModels.spin(pose, time);
-            CrystalModels.body(pose, collector, models.half, tier, shaderTicks, 0, shader, false, true);
+            CrystalModels.body(pose, collector, models.half, tier, shaderTicks, 0, shader, !shader, true);
         } else {
             pose.translate(0.5, 0.5, 0.5);
             CrystalModels.spin(pose, time);
-            CrystalModels.body(pose, collector, models.full, tier, shaderTicks, 0, shader, false, true);
+            CrystalModels.body(pose, collector, models.full, tier, shaderTicks, 0, shader, !shader, true);
         }
         pose.popPose();
     }
