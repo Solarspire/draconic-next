@@ -20,7 +20,7 @@ The build targets NeoForge and Fabric, using a Java-only replaceable core (`core
 ./gradlew :neoforge:runPackagedServer :neoforge:runPackagedClient :fabric:runProductionWorldTest -Pnative_energy
 ```
 
-Loader jars and source jars are written to `neoforge/build/libs` and `fabric/build/libs` (named `Draconic-Next-neoforge-<version>.jar` and `Draconic-Next-fabric-<version>.jar`). Install the jar for the chosen loader. Fabric API is required on Fabric; Team Reborn Energy is optional and enables interoperability with other energy mods.
+Loader jars and source jars are written to `neoforge/build/libs` and `fabric/build/libs` (named `Draconic-Next-neoforge-<minecraft>-<version>.jar` and `Draconic-Next-fabric-<minecraft>-<version>.jar`). Install the jar for the chosen loader. Fabric API is required on Fabric; Team Reborn Energy is optional and enables interoperability with other energy mods.
 
 `runSmokeServer` creates its own development world under `neoforge/build/smoke-server`, binds localhost on port 25585, runs checks, and stops. `runPackagedServer` exercises the NeoForge mod jar on port 25586. `runPackagedClient` and `runProductionWorldTest` launch NeoForge/Fabric jars in isolated integrated worlds, check native screens and rendering, and execute real interaction packets. `-Pnative_energy` includes the optional Team Reborn Energy bridge during Fabric checks. Tests are excluded from production jars and normal development runs. `:neoforge:runClient`, `:neoforge:runServer`, `:fabric:runClient` and `:fabric:runServer` launch ordinary development sessions.
 
